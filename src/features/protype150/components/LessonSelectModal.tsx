@@ -43,34 +43,34 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="relative w-full max-w-4xl max-h-[85vh] bg-[#0c1222] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.8)] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
+      <div className="relative w-full max-w-4xl max-h-[85vh] bg-white border border-purple-100 rounded-[32px] p-6 sm:p-8 shadow-[0_30px_90px_rgba(109,40,217,0.18)] flex flex-col">
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-6 border-b border-white/5">
+        <div className="flex items-center justify-between pb-6 border-b border-purple-100">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#ccff00] bg-[#ccff00]/10 px-2.5 py-0.5 rounded-full border border-[#ccff00]/20">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#6d28d9] bg-purple-50 px-3 py-0.5 rounded-full border border-purple-200">
                 COURSE MAP
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">150 Lessons Curriculum</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">150 Lessons Curriculum</h2>
             </div>
-            <div className="text-xs text-slate-400 font-semibold flex items-center gap-1.5">
+            <div className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
               <span>Total Stars:</span>
-              <span className="text-amber-400 font-extrabold">★ {totalEarnedStars}</span>
-              <span className="text-slate-600">/ {totalPossibleStars}</span>
+              <span className="text-amber-500 font-black">★ {totalEarnedStars}</span>
+              <span className="text-slate-400">/ {totalPossibleStars}</span>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center text-lg transition-colors cursor-pointer border border-white/5"
+            className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center text-sm font-bold transition-colors cursor-pointer border border-slate-200/60"
           >
             ✕
           </button>
         </div>
 
         {/* Scrollable Stage Grid */}
-        <div className="overflow-y-auto pr-2 mt-6 space-y-8 scrollbar-thin scrollbar-thumb-white/10">
+        <div className="overflow-y-auto pr-2 mt-6 space-y-7 scrollbar-thin scrollbar-thumb-purple-200">
           {stages.map((st) => (
             <div key={st.stage}>
               <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-3">
@@ -87,22 +87,22 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                     <button
                       key={les.id}
                       onClick={() => onSelectLesson(les.id)}
-                      className={`h-14 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all cursor-pointer border ${
+                      className={`h-14 rounded-2xl flex flex-col items-center justify-center text-xs font-bold transition-all cursor-pointer border ${
                         isCurrent
-                          ? "bg-[#ccff00] text-black border-[#ccff00] shadow-[0_0_15px_rgba(204,255,0,0.4)]"
+                          ? "bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white border-[#6d28d9] shadow-[0_6px_18px_rgba(109,40,217,0.35)] scale-105"
                           : isCompleted
-                          ? "bg-white/10 text-white border-white/15 hover:bg-white/15"
-                          : "bg-white/[0.02] text-slate-500 border-white/5 hover:border-white/10"
+                          ? "bg-purple-50/70 text-slate-800 border-purple-200/80 hover:bg-purple-100/70"
+                          : "bg-slate-50 text-slate-400 border-slate-200/60 hover:border-purple-200 hover:bg-white"
                       }`}
                     >
-                      <span>#{les.id}</span>
+                      <span className="font-extrabold">#{les.id}</span>
                       <div className="text-[10px] mt-0.5 leading-none">
                         {isCompleted ? (
-                          <span className={isCurrent ? "text-black" : "text-amber-400"}>
+                          <span className={isCurrent ? "text-white" : "text-amber-500"}>
                             {"★".repeat(Math.min(4, stars))}
                           </span>
                         ) : (
-                          <span className="text-slate-600 font-mono text-[9px]">-</span>
+                          <span className="text-slate-300 font-mono text-[9px]">-</span>
                         )}
                       </div>
                     </button>
