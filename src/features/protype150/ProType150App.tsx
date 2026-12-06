@@ -56,14 +56,14 @@ export const ProType150App: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-4 md:py-6">
-      {/* Dentelle Studio Cobalt Blue Canvas */}
-      <div className="bg-gradient-to-b from-[#1868e8] via-[#165fd8] to-[#114eb8] rounded-[36px] md:rounded-[44px] p-4 sm:p-8 md:p-10 shadow-[0_25px_80px_rgba(20,95,225,0.35)] border border-white/20 text-white">
+    /* Full-Bleed Edge-to-Edge Dentelle Cobalt Blue Canvas */
+    <div className="w-full min-h-screen bg-[#1868e8] text-white px-3 sm:px-6 md:px-8 py-6 md:py-8 transition-colors duration-300">
+      <div className="max-w-5xl mx-auto">
         
         {/* Top Header Bento Row */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
           {/* Stage Info Card */}
-          <div className="md:col-span-6 bg-white rounded-3xl p-6 md:p-8 shadow-[0_10px_35px_rgba(0,0,0,0.1)] flex flex-col justify-between text-slate-900 border border-white">
+          <div className="md:col-span-6 bg-white rounded-3xl p-6 md:p-8 shadow-[0_12px_36px_rgba(0,0,0,0.12)] flex flex-col justify-between text-slate-900 border border-white">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-black uppercase tracking-widest text-[#1868e8] bg-blue-50 px-3.5 py-1 rounded-full border border-blue-100">
                 STAGE {currentLesson.stage} / 10
@@ -81,7 +81,7 @@ export const ProType150App: React.FC = () => {
           </div>
 
           {/* Target Speed Card */}
-          <div className="md:col-span-3 bg-white rounded-3xl p-6 md:p-8 shadow-[0_10px_35px_rgba(0,0,0,0.1)] flex flex-col justify-between text-slate-900 border border-white">
+          <div className="md:col-span-3 bg-white rounded-3xl p-6 md:p-8 shadow-[0_12px_36px_rgba(0,0,0,0.12)] flex flex-col justify-between text-slate-900 border border-white">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Target Speed</span>
             <div className="my-2 flex items-baseline gap-2">
               <span className="text-4xl font-black text-slate-900 tracking-tight">{targetWpmValue}</span>
@@ -91,10 +91,10 @@ export const ProType150App: React.FC = () => {
           </div>
 
           {/* Curriculum Map Card */}
-          <div className="md:col-span-3 bg-white rounded-3xl p-6 md:p-8 shadow-[0_10px_35px_rgba(0,0,0,0.1)] flex flex-col justify-between text-slate-900 border border-white">
+          <div className="md:col-span-3 bg-white rounded-3xl p-6 md:p-8 shadow-[0_12px_36px_rgba(0,0,0,0.12)] flex flex-col justify-between text-slate-900 border border-white">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Curriculum</span>
-              <div className="flex items-center gap-1 text-amber-600 font-black text-xs bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+              <div className="flex items-center gap-1 text-amber-600 font-black text-xs bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
                 ★ {totalStars}
               </div>
             </div>
@@ -110,7 +110,7 @@ export const ProType150App: React.FC = () => {
         </div>
 
         {/* Typing Surface Card */}
-        <div className="bg-white rounded-3xl md:rounded-[36px] p-6 md:p-14 shadow-[0_15px_45px_rgba(0,0,0,0.12)] border border-white mb-6">
+        <div className="bg-white rounded-3xl md:rounded-[36px] p-6 md:p-14 shadow-[0_16px_48px_rgba(0,0,0,0.15)] border border-white mb-6">
           <TypingSurface
             key={currentLesson.id}
             lesson={currentLesson}
@@ -119,10 +119,11 @@ export const ProType150App: React.FC = () => {
           />
         </div>
 
-        {/* Keyboard Frame */}
-        <div className="bg-white/15 backdrop-blur-xl rounded-3xl md:rounded-[36px] p-4 md:p-6 border border-white/30 shadow-[0_10px_35px_rgba(0,0,0,0.1)]">
+        {/* Keyboard Frame - Frosted Glass on Cobalt Blue */}
+        <div className="bg-white/15 backdrop-blur-xl rounded-3xl md:rounded-[36px] p-4 md:p-6 border border-white/30 shadow-[0_12px_36px_rgba(0,0,0,0.1)]">
           <VirtualKeyboard activeKey={activeKey} />
         </div>
+
       </div>
 
       {/* Modals */}
