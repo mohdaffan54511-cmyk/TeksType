@@ -1,7 +1,7 @@
 import React from "react";
 
 interface VirtualKeyboardProps {
-  activeKey: string;
+  activeKey?: string | null;
 }
 
 const KEYBOARD_ROWS = [
@@ -12,47 +12,44 @@ const KEYBOARD_ROWS = [
   ["Space"]
 ];
 
-export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey }) => {
-  const normalizedActive = activeKey === " " ? "space" : activeKey.toLowerCase();
+export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey = null }) => {
+  const normalizedActive = activeKey ? activeKey.toLowerCase() : null;
 
-  const isHighlighted = (k: string) => {
-    const keyLower = k.toLowerCase();
-    if (keyLower === "space" && normalizedActive === "space") return true;
-    return keyLower === normalizedActive;
+  const isKeyActive = (key: string) => {
+    if (!normalizedActive) return false;
+    if (key === "Space" && normalizedActive === " ") return true;
+    return key.toLowerCase() === normalizedActive;
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto p-4 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl select-none">
-      <div className="flex flex-col gap-2">
-        {KEYBOARD_ROWS.map((row, rIdx) => (
-          <div key={rIdx} className="flex justify-center gap-1.5 w-full">
-            {row.map((keyVal, kIdx) => {
-              const active = isHighlighted(keyVal);
-              const isSpecial = ["Backspace", "Tab", "Caps", "Enter", "Shift"].includes(keyVal);
-              const isSpace = keyVal === "Space";
+    <div className="flex flex-col items-center gap-1.5 p-4 bg-slate-950/60 rounded-2xl border border-white/5 select-none max-w-4xl mx-auto">
+      {KEYBOARD_ROWS.map((row, rowIndex) => (
+        <div key={rowIndex} className="flex gap-1.5 w-full justify-center">
+          {row.map((key, keyIndex) => {
+            const active = isKeyActive(key);
+            let widthClass = "w-10 md:w-12";
 
-              let widthClass = "w-10 sm:w-12 h-11";
-              if (isSpace) widthClass = "w-64 sm:w-80 h-11";
-              else if (keyVal === "Backspace" || keyVal === "Enter") widthClass = "w-20 h-11 text-xs";
-              else if (keyVal === "Shift") widthClass = "w-24 h-11 text-xs";
-              else if (isSpecial) widthClass = "w-16 h-11 text-xs";
+            if (key === "Space") widthClass = "w-64 md:w-80";
+            else if (key === "Backspace" || key === "Tab" || key === "Caps" || key === "Enter") widthClass = "w-16 md:w-20 text-[10px]";
+            else if (key === "Shift") widthClass = "w-20 md:w-24 text-[10px]";
 
-              return (
-                <div
-                  key={`${rIdx}-${kIdx}`}
-                  className={`flex items-center justify-center font-mono text-sm rounded-lg transition-all duration-100 ${widthClass} ${
-                    active
-                      ? "bg-amber-400 text-black font-bold shadow-md shadow-amber-400/40 scale-105 border border-amber-300"
-                      : "bg-slate-800 text-slate-300 border border-slate-700/60 hover:border-slate-600"
-                  }`}
-                >
-                  {keyVal}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+            return (
+              <div
+                key={`${rowIndex}-${keyIndex}`}
+                className={`h-10 md:h-12 ${widthClass} flex items-center justify-center rounded-lg font-mono text-xs font-semibold transition-all duration-100 ${
+                  active
+                    ? "bg-[#ccff00] text-black shadow-[0_0_15px_rgba(204,255,0,0.5)] scale-95"
+                    : "bg-slate-900 text-slate-300 border border-white/10 hover:border-white/20"
+                }`}
+              >
+                {key}
+              </div>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 };
+
+export default VirtualKeyboard;
