@@ -1,72 +1,86 @@
-import React, { useState, useEffect } from "react";
-import { LESSONS, Lesson } from "./curriculum";
+import React, { useState, useEffect, useMemo } from "react";
+import { Lesson, LessonResult } from "./types/lessonTypes";
+import { generate150Curriculum } from "./engine/curriculumEngine";
+import { loadUserProgress, saveLessonResult, UserProgress } from "./services/storageService";
 import { TypingSurface } from "./components/TypingSurface";
 import { VirtualKeyboard } from "./components/VirtualKeyboard";
 import { LessonsModal } from "./components/LessonsModal";
 import { ResultModal } from "./components/ResultModal";
 
 export const ProType150App: React.FC = () => {
-  const [currentLessonIndex, setCurrentLessonIndex] = useState<number>(0);
-  const [completedLessons, setCompletedLessons] = useState<Record<number, number>>({});
+  const curriculum = useMemo(() => generate150Curriculum(), []);
+  const [progress, setProgress] = useState<UserProgress>(() => loadUserProgress());
+  const [currentLessonId, setCurrentLessonId] = useState<number>(1);
   const [isMapOpen, setIsMapOpen] = useState<boolean>(false);
-  const [result, setResult] = useState<any | null>(null);
+  const [activeResult, setActiveResult] = useState<LessonResult | null>(null);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
 
-  const lesson: Lesson = LESSONS[currentLessonIndex] || LESSONS[0];
+  const currentLesson = useMemo(() => {
+    return curriculum.find((l) => l.id === currentLessonId) || curriculum[0];
+  }, [curriculum, currentLessonId]);
 
-  useEffect(() => {
-    const saved = localStorage.getItem("protype150_progress");
-    if (saved) {
-      try {
-        setCompletedLessons(JSON.parse(saved));
-      } catch (e) {
-        console.error(e);
+  const totalStars = useMemo(() => {
+    if (!progress) return 0;
+    if (typeof (progress as any).totalStars === "number") return (progress as any).totalStars;
+    if (progress.completedLessons) {
+      if (Array.isArray(progress.completedLessons)) {
+        return progress.completedLessons.length * 3;
       }
+      return Object.values(progress.completedLessons).reduce((acc: number, val: any) => {
+        const stars = typeof val === "number" ? val : val?.stars || 0;
+        return acc + stars;
+      }, 0);
     }
-  }, []);
+    return 0;
+  }, [progress]);
 
-  const totalStars = Object.values(completedLessons).reduce((a, b) => a + b, 0);
+  const handleLessonComplete = (result: LessonResult) => {
+    saveLessonResult(result);
+    const updated = loadUserProgress();
+    setProgress(updated);
+    setActiveResult(result);
+  };
 
-  const handleLessonComplete = (stats: any) => {
-    setResult(stats);
-    if (stats.passed) {
-      const updated = { ...completedLessons, [lesson.id]: Math.max(completedLessons[lesson.id] || 0, stats.stars) };
-      setCompletedLessons(updated);
-      localStorage.setItem("protype150_progress", JSON.stringify(updated));
+  const handleNextLesson = () => {
+    setActiveResult(null);
+    if (currentLessonId < curriculum.length) {
+      setCurrentLessonId((prev) => prev + 1);
     }
+  };
+
+  const handleRetry = () => {
+    setActiveResult(null);
   };
 
   return (
     <div className="max-w-5xl mx-auto px-4 mt-6">
-      {/* Hero Header & Bento Bar */}
+      {/* Bento Grid Header */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
-        {/* Main Stage Info Card */}
-        <div className="md:col-span-2 bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#ccff00]/5 rounded-full blur-2xl pointer-events-none" />
-          
+        {/* Stage Card */}
+        <div className="md:col-span-2 bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl relative overflow-hidden">
           <div className="flex items-center gap-2">
             <span className="text-[10px] uppercase tracking-widest font-extrabold text-[#ccff00] bg-[#ccff00]/10 border border-[#ccff00]/20 px-2.5 py-1 rounded-full">
-              STAGE {lesson.stage} / 10
+              STAGE {currentLesson.stage} / 10
             </span>
-            <span className="text-xs text-slate-400 font-medium">Lesson #{lesson.id}</span>
+            <span className="text-xs text-slate-400 font-medium">Lesson #{currentLesson.id}</span>
           </div>
-
           <div className="mt-3">
-            <h1 className="text-2xl font-black text-white tracking-tight">{lesson.title}</h1>
-            <p className="text-xs text-slate-400 mt-1 line-clamp-1">{lesson.description}</p>
+            <h1 className="text-2xl font-black text-white tracking-tight">{currentLesson.title}</h1>
+            <p className="text-xs text-slate-400 mt-1 line-clamp-1">{currentLesson.description}</p>
           </div>
         </div>
 
-        {/* Bento Stat: Target */}
+        {/* Target Speed Card */}
         <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
           <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400">Target Speed</span>
           <div className="flex items-baseline gap-1 mt-2">
-            <span className="text-3xl font-black text-white">{lesson.targetWPM}</span>
+            <span className="text-3xl font-black text-white">{currentLesson.targetWPM}</span>
             <span className="text-xs font-bold text-[#ccff00]">WPM</span>
           </div>
-          <span className="text-[11px] text-slate-500 font-medium">Min Accuracy: {lesson.minAccuracy}%</span>
+          <span className="text-[11px] text-slate-500 font-medium">Min Accuracy: {currentLesson.minAccuracy}%</span>
         </div>
 
-        {/* Bento Stat: Mastery / Map */}
+        {/* Curriculum Map Card */}
         <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
           <div className="flex items-center justify-between">
             <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400">Curriculum</span>
@@ -74,10 +88,10 @@ export const ProType150App: React.FC = () => {
               ★ {totalStars}
             </div>
           </div>
-          
           <button
+            type="button"
             onClick={() => setIsMapOpen(true)}
-            className="mt-3 w-full bg-white hover:bg-[#ccff00] text-black font-extrabold text-xs py-2.5 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-lg"
+            className="mt-3 w-full bg-white hover:bg-[#ccff00] text-black font-extrabold text-xs py-2.5 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-lg cursor-pointer"
           >
             <span>150 Lessons Map</span>
             <span className="text-sm">→</span>
@@ -88,40 +102,41 @@ export const ProType150App: React.FC = () => {
       {/* Typing Surface */}
       <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden backdrop-blur-sm">
         <TypingSurface
-          key={lesson.id}
-          lesson={lesson}
+          key={currentLesson.id}
+          lesson={currentLesson}
           onComplete={handleLessonComplete}
+          onActiveKeyChange={setActiveKey}
         />
       </div>
 
-      {/* Virtual Keyboard Section */}
+      {/* Virtual Keyboard */}
       <div className="mt-6 bg-[#0d1527]/80 border border-white/5 rounded-3xl p-5 shadow-2xl backdrop-blur-sm">
-        <VirtualKeyboard />
+        <VirtualKeyboard activeKey={activeKey} />
       </div>
 
-      {/* Modals */}
+      {/* Lessons Map Modal */}
       {isMapOpen && (
         <LessonsModal
-          currentLessonId={lesson.id}
-          completedLessons={completedLessons}
-          onSelectLesson={(idx) => {
-            setCurrentLessonIndex(idx);
+          isOpen={isMapOpen}
+          curriculum={curriculum}
+          progress={progress}
+          currentLessonId={currentLesson.id}
+          onSelectLesson={(lessonId: number) => {
+            setCurrentLessonId(lessonId);
             setIsMapOpen(false);
           }}
           onClose={() => setIsMapOpen(false)}
         />
       )}
 
-      {result && (
+      {/* Result Modal */}
+      {activeResult && (
         <ResultModal
-          result={result}
-          lesson={lesson}
-          onNext={() => {
-            setResult(null);
-            setCurrentLessonIndex((prev) => Math.min(prev + 1, LESSONS.length - 1));
-          }}
-          onRetry={() => setResult(null)}
-          onClose={() => setResult(null)}
+          result={activeResult}
+          lesson={currentLesson}
+          onNext={handleNextLesson}
+          onRetry={handleRetry}
+          onClose={() => setActiveResult(null)}
         />
       )}
     </div>
