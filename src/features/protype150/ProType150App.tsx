@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Lesson, LessonResult } from "./types/lessonTypes";
 import { generate150Curriculum } from "./engine/curriculumEngine";
 import { loadUserProgress, saveLessonResult, UserProgress } from "./services/storageService";
-import { TypingsSurface } from "./components/TypingsSurface";
+import { TypingSurface } from "./components/TypingSurface";
 import { VirtualKeyboard } from "./components/VirtualKeyboard";
 import { LessonSelectModal } from "./components/LessonSelectModal";
 import { ResultModal } from "./components/ResultModal";
@@ -101,7 +101,7 @@ export const ProType150App: React.FC = () => {
 
       {/* Typing Surface */}
       <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden backdrop-blur-sm">
-        <TypingsSurface
+        <TypingSurface
           key={currentLesson.id}
           lesson={currentLesson}
           onComplete={handleLessonComplete}
@@ -143,5 +143,4 @@ export const ProType150App: React.FC = () => {
   );
 };
 
-export default ProType150App; 
-// trigger build
+export default ProType150App;
