@@ -1,129 +1,129 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { Lesson, LessonResult } from "./types/lessonTypes";
-import { generate150Curriculum } from "./engine/curriculumEngine";
-import { loadUserProgress, saveLessonResult, UserProgress } from "./services/storageService";
+import React, { useState, useEffect } from "react";
+import { LESSONS, Lesson } from "./curriculum";
 import { TypingSurface } from "./components/TypingSurface";
+import { VirtualKeyboard } from "./components/VirtualKeyboard";
+import { LessonsModal } from "./components/LessonsModal";
 import { ResultModal } from "./components/ResultModal";
-import { LessonSelectModal } from "./components/LessonSelectModal";
 
 export const ProType150App: React.FC = () => {
-  const allLessons = useMemo(() => generate150Curriculum(), []);
-  const [progress, setProgress] = useState<UserProgress>(loadUserProgress());
-  const [currentLessonId, setCurrentLessonId] = useState<number>(1);
-  const [customDrillText, setCustomDrillText] = useState<string | null>(null);
-  const [lastResult, setLastResult] = useState<LessonResult | null>(null);
-  const [isLessonSelectOpen, setIsLessonSelectOpen] = useState(false);
+  const [currentLessonIndex, setCurrentLessonIndex] = useState<number>(0);
+  const [completedLessons, setCompletedLessons] = useState<Record<number, number>>({});
+  const [isMapOpen, setIsMapOpen] = useState<boolean>(false);
+  const [result, setResult] = useState<any | null>(null);
+
+  const lesson: Lesson = LESSONS[currentLessonIndex] || LESSONS[0];
 
   useEffect(() => {
-    setCurrentLessonId(progress.unlockedLessonId);
+    const saved = localStorage.getItem("protype150_progress");
+    if (saved) {
+      try {
+        setCompletedLessons(JSON.parse(saved));
+      } catch (e) {
+        console.error(e);
+      }
+    }
   }, []);
 
-  const baseLesson = allLessons.find((l) => l.id === currentLessonId) || allLessons[0];
+  const totalStars = Object.values(completedLessons).reduce((a, b) => a + b, 0);
 
-  const activeLesson: Lesson = useMemo(() => {
-    if (!customDrillText) return baseLesson;
-    return {
-      ...baseLesson,
-      title: `${baseLesson.title} (Weak Key Recovery)`,
-      text: customDrillText,
-      instructions: "Targeted drill to reinforce keys with frequent mis-strikes."
-    };
-  }, [baseLesson, customDrillText]);
-
-  const handleLessonComplete = (result: LessonResult) => {
-    setLastResult(result);
-    const updated = saveLessonResult(result);
-    setProgress(updated);
-  };
-
-  const handleNextLesson = () => {
-    setLastResult(null);
-    setCustomDrillText(null);
-    if (currentLessonId < 150) {
-      setCurrentLessonId((prev) => prev + 1);
+  const handleLessonComplete = (stats: any) => {
+    setResult(stats);
+    if (stats.passed) {
+      const updated = { ...completedLessons, [lesson.id]: Math.max(completedLessons[lesson.id] || 0, stats.stars) };
+      setCompletedLessons(updated);
+      localStorage.setItem("protype150_progress", JSON.stringify(updated));
     }
   };
 
-  const handleRetry = () => {
-    setLastResult(null);
-  };
-
-  const handleCustomDrill = (drillText: string) => {
-    setLastResult(null);
-    setCustomDrillText(drillText);
-  };
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between select-none">
-      {/* Top Bar */}
-      <header className="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="font-extrabold text-lg tracking-wider text-amber-400">PROTYPE 150</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-              Stage {activeLesson.stageId} / 10
+    <div className="max-w-5xl mx-auto px-4 mt-6">
+      {/* Hero Header & Bento Bar */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
+        {/* Main Stage Info Card */}
+        <div className="md:col-span-2 bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[#ccff00]/5 rounded-full blur-2xl pointer-events-none" />
+          
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-widest font-extrabold text-[#ccff00] bg-[#ccff00]/10 border border-[#ccff00]/20 px-2.5 py-1 rounded-full">
+              STAGE {lesson.stage} / 10
             </span>
+            <span className="text-xs text-slate-400 font-medium">Lesson #{lesson.id}</span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="text-xs font-mono text-slate-400">
-              Total Stars: <span className="text-amber-400 font-bold">⭐ {progress.totalStars}</span>
+          <div className="mt-3">
+            <h1 className="text-2xl font-black text-white tracking-tight">{lesson.title}</h1>
+            <p className="text-xs text-slate-400 mt-1 line-clamp-1">{lesson.description}</p>
+          </div>
+        </div>
+
+        {/* Bento Stat: Target */}
+        <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+          <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400">Target Speed</span>
+          <div className="flex items-baseline gap-1 mt-2">
+            <span className="text-3xl font-black text-white">{lesson.targetWPM}</span>
+            <span className="text-xs font-bold text-[#ccff00]">WPM</span>
+          </div>
+          <span className="text-[11px] text-slate-500 font-medium">Min Accuracy: {lesson.minAccuracy}%</span>
+        </div>
+
+        {/* Bento Stat: Mastery / Map */}
+        <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400">Curriculum</span>
+            <div className="flex items-center gap-1 text-amber-400 font-bold text-xs bg-amber-400/10 px-2 py-0.5 rounded-full">
+              ★ {totalStars}
             </div>
-            <button
-              onClick={() => setIsLessonSelectOpen(true)}
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-lg border border-slate-700 transition"
-            >
-              Lessons Map (1-150)
-            </button>
           </div>
+          
+          <button
+            onClick={() => setIsMapOpen(true)}
+            className="mt-3 w-full bg-white hover:bg-[#ccff00] text-black font-extrabold text-xs py-2.5 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-lg"
+          >
+            <span>150 Lessons Map</span>
+            <span className="text-sm">→</span>
+          </button>
         </div>
-      </header>
+      </div>
 
-      {/* Main Typing Workspace */}
-      <main className="flex-1 flex flex-col justify-center py-8">
-        <div className="max-w-4xl mx-auto w-full px-4 mb-2 text-center">
-          <h1 className="text-2xl font-bold text-white mb-1">{activeLesson.title}</h1>
-          <p className="text-sm text-slate-400">{activeLesson.instructions}</p>
-        </div>
-
+      {/* Typing Surface */}
+      <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden backdrop-blur-sm">
         <TypingSurface
-          key={`${activeLesson.id}-${customDrillText ? "drill" : "normal"}`}
-          lesson={activeLesson}
+          key={lesson.id}
+          lesson={lesson}
           onComplete={handleLessonComplete}
-          onRestart={() => setLastResult(null)}
         />
-      </main>
+      </div>
 
-      {/* Result Modal */}
-      {lastResult && (
-        <ResultModal
-          result={lastResult}
-          targetWpm={activeLesson.targetWpm}
-          minAccuracy={activeLesson.minAccuracy}
-          onNextLesson={handleNextLesson}
-          onRetry={handleRetry}
-          onCustomDrill={handleCustomDrill}
+      {/* Virtual Keyboard Section */}
+      <div className="mt-6 bg-[#0d1527]/80 border border-white/5 rounded-3xl p-5 shadow-2xl backdrop-blur-sm">
+        <VirtualKeyboard />
+      </div>
+
+      {/* Modals */}
+      {isMapOpen && (
+        <LessonsModal
+          currentLessonId={lesson.id}
+          completedLessons={completedLessons}
+          onSelectLesson={(idx) => {
+            setCurrentLessonIndex(idx);
+            setIsMapOpen(false);
+          }}
+          onClose={() => setIsMapOpen(false)}
         />
       )}
 
-      {/* Lesson Selector Drawer */}
-      <LessonSelectModal
-        lessons={allLessons}
-        progress={progress}
-        currentLessonId={currentLessonId}
-        isOpen={isLessonSelectOpen}
-        onClose={() => setIsLessonSelectOpen(false)}
-        onSelectLesson={(id) => {
-          setCustomDrillText(null);
-          setCurrentLessonId(id);
-          setLastResult(null);
-        }}
-      />
-
-      {/* Footer */}
-      <footer className="border-t border-slate-900 py-3 text-center text-xs text-slate-600">
-        Engineered for zero latency & muscle memory calibration
-      </footer>
+      {result && (
+        <ResultModal
+          result={result}
+          lesson={lesson}
+          onNext={() => {
+            setResult(null);
+            setCurrentLessonIndex((prev) => Math.min(prev + 1, LESSONS.length - 1));
+          }}
+          onRetry={() => setResult(null)}
+          onClose={() => setResult(null)}
+        />
+      )}
     </div>
   );
 };
