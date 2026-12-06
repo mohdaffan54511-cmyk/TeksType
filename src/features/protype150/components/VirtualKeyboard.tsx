@@ -22,24 +22,25 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey = nu
   };
 
   return (
-    <div className="flex flex-col items-center gap-1.5 p-3 select-none max-w-4xl mx-auto">
+    <div className="flex flex-col items-center gap-2 select-none max-w-4xl mx-auto">
       {KEYBOARD_ROWS.map((row, rowIndex) => (
-        <div key={rowIndex} className="flex gap-1.5 w-full justify-center">
+        <div key={rowIndex} className="flex gap-1.5 md:gap-2 w-full justify-center">
           {row.map((key, keyIndex) => {
             const active = isKeyActive(key);
-            let widthClass = "w-10 md:w-12";
+            let widthClass = "w-8 sm:w-10 md:w-12";
 
-            if (key === "Space") widthClass = "w-64 md:w-80";
-            else if (key === "Backspace" || key === "Tab" || key === "Caps" || key === "Enter") widthClass = "w-16 md:w-20 text-[10px]";
-            else if (key === "Shift") widthClass = "w-20 md:w-24 text-[10px]";
+            if (key === "Space") widthClass = "w-56 sm:w-72 md:w-80";
+            else if (key === "Backspace" || key === "Enter") widthClass = "w-16 md:w-20 text-[10px]";
+            else if (key === "Tab" || key === "Caps") widthClass = "w-14 md:w-16 text-[10px]";
+            else if (key === "Shift") widthClass = "w-16 sm:w-20 md:w-24 text-[10px]";
 
             return (
               <div
                 key={`${rowIndex}-${keyIndex}`}
-                className={`h-10 md:h-12 ${widthClass} flex items-center justify-center rounded-xl font-mono text-xs font-bold transition-all duration-100 ${
+                className={`h-9 sm:h-11 md:h-12 ${widthClass} flex items-center justify-center rounded-xl font-mono text-xs md:text-sm font-bold transition-all duration-100 ${
                   active
-                    ? "bg-[#6d28d9] text-white shadow-lg shadow-purple-600/40 scale-95 border-purple-600"
-                    : "bg-white text-slate-700 border border-slate-200/80 shadow-sm hover:border-purple-300"
+                    ? "bg-gradient-to-b from-[#7c3aed] to-[#6d28d9] text-white shadow-[0_4px_16px_rgba(124,58,237,0.45)] scale-95 border-b-2 border-purple-900"
+                    : "bg-white text-slate-700 border border-slate-200/90 shadow-[0_2px_4px_rgba(0,0,0,0.03),0_1px_0_0_#cbd5e1] hover:border-purple-300"
                 }`}
               >
                 {key}
