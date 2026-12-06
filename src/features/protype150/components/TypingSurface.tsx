@@ -104,7 +104,7 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center min-h-[220px] cursor-text select-none"
+      className="relative flex flex-col items-center justify-center min-h-[200px] cursor-text select-none"
       onClick={() => inputRef.current?.focus()}
     >
       <input
@@ -116,20 +116,20 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
         autoFocus
       />
 
-      <div className="text-2xl md:text-3xl font-mono tracking-wider leading-relaxed text-center max-w-3xl">
+      <div className="text-2xl md:text-3xl font-medium tracking-wide leading-relaxed text-center max-w-3xl">
         {targetText.split("").map((char, index) => {
-          let colorClass = "text-slate-500";
+          let colorClass = "text-slate-400";
           let bgClass = "";
 
           if (index < userInput.length) {
             if (userInput[index] === char) {
-              colorClass = "text-[#ccff00]";
+              colorClass = "text-[#6d28d9] font-semibold";
             } else {
-              colorClass = "text-red-500 underline";
+              colorClass = "text-red-500 bg-red-50 underline";
             }
           } else if (index === userInput.length) {
-            bgClass = "bg-[#ccff00]/30 border-b-2 border-[#ccff00] animate-pulse";
-            colorClass = "text-white";
+            bgClass = "border-l-2 border-[#6d28d9] animate-pulse";
+            colorClass = "text-slate-800 font-semibold";
           }
 
           return (
@@ -140,14 +140,13 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
         })}
       </div>
 
-      <div className="mt-6 flex items-center gap-6 text-xs text-slate-400 font-mono">
-        <div>Time: <span className="text-white font-bold">{elapsedSeconds}s</span></div>
-        <div>Progress: <span className="text-white font-bold">{Math.min(100, Math.round((userInput.length / targetText.length) * 100))}%</span></div>
+      <div className="mt-8 flex items-center gap-6 text-xs text-slate-500 font-medium">
+        <div>Time: <span className="text-purple-700 font-bold">{elapsedSeconds}s</span></div>
+        <div>Progress: <span className="text-purple-700 font-bold">{Math.min(100, Math.round((userInput.length / targetText.length) * 100))}%</span></div>
       </div>
     </div>
   );
 };
 
-// Dono exports rakh diye hain taaki kisi bhi naam se import ho, fail na ho
 export const TypingsSurface = TypingSurface;
 export default TypingSurface;
