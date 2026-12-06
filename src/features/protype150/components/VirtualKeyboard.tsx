@@ -2,6 +2,7 @@ import React from "react";
 
 interface VirtualKeyboardProps {
   activeKey?: string | null;
+  wrongKey?: string | null;
 }
 
 const KEYBOARD_ROWS = [
@@ -24,15 +25,19 @@ const FINGER_MAP: Record<string, string> = {
   " ": "Thumb"
 };
 
-export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey = null }) => {
+export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
+  activeKey = null,
+  wrongKey = null,
+}) => {
   const normalizedActive = activeKey ? activeKey.toLowerCase() : null;
+  const normalizedWrong = wrongKey ? wrongKey.toLowerCase() : null;
   const fingerHint = normalizedActive ? FINGER_MAP[normalizedActive] : null;
   const displayKey = normalizedActive === " " ? "Space" : normalizedActive?.toUpperCase();
 
-  const isKeyActive = (key: string) => {
-    if (!normalizedActive) return false;
-    if (key === "Space" && normalizedActive === " ") return true;
-    return key.toLowerCase() === normalizedActive;
+  const matchesKey = (key: string, target: string | null) => {
+    if (!target) return false;
+    if (key === "Space" && target === " ") return true;
+    return key.toLowerCase() === target;
   };
 
   return (
@@ -52,7 +57,8 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey = nu
       {KEYBOARD_ROWS.map((row, rowIndex) => (
         <div key={rowIndex} className="flex gap-1.5 md:gap-2 w-full justify-center">
           {row.map((key, keyIndex) => {
-            const active = isKeyActive(key);
+            const isWrong = matchesKey(key, normalizedWrong);
+            const active = matchesKey(key, normalizedActive);
             const isHomeAnchor = key === "f" || key === "j";
             let widthClass = "w-8 sm:w-11 md:w-14";
 
@@ -62,20 +68,27 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey = nu
             else if (key === "Caps") widthClass = "w-14 sm:w-20 md:w-[88px] text-[11px] md:text-xs";
             else if (key === "Shift") widthClass = "w-16 sm:w-24 md:w-[112px] text-[11px] md:text-xs";
 
+            let keyColorClass =
+              "bg-white text-slate-700 border border-slate-200/90 shadow-[0_2px_4px_rgba(0,0,0,0.03),0_1px_0_0_#cbd5e1]";
+
+            if (isWrong) {
+              keyColorClass =
+                "bg-rose-500 text-white shadow-[0_4px_14px_rgba(244,63,94,0.45)] scale-95 border-b-2 border-rose-700";
+            } else if (active) {
+              keyColorClass =
+                "bg-[#6d28d9] text-white shadow-[0_4px_14px_rgba(109,40,217,0.45)] scale-95 border-b-2 border-purple-900";
+            }
+
             return (
               <div
                 key={`${rowIndex}-${keyIndex}`}
-                className={`relative h-9 sm:h-11 md:h-12 ${widthClass} flex items-center justify-center rounded-xl font-mono text-xs md:text-sm font-bold transition-all duration-100 ${
-                  active
-                    ? "bg-[#6d28d9] text-white shadow-[0_4px_14px_rgba(109,40,217,0.45)] scale-95 border-b-2 border-purple-900"
-                    : "bg-white text-slate-700 border border-slate-200/90 shadow-[0_2px_4px_rgba(0,0,0,0.03),0_1px_0_0_#cbd5e1]"
-                }`}
+                className={`relative h-9 sm:h-11 md:h-12 ${widthClass} flex items-center justify-center rounded-xl font-mono text-xs md:text-sm font-bold transition-all duration-100 ${keyColorClass}`}
               >
                 <span>{key}</span>
                 {isHomeAnchor && (
                   <span
                     className={`absolute bottom-1.5 w-3.5 h-0.5 rounded-full ${
-                      active ? "bg-white/90" : "bg-purple-400"
+                      isWrong || active ? "bg-white/90" : "bg-purple-400"
                     }`}
                   />
                 )}
