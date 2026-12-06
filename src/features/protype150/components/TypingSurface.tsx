@@ -104,7 +104,7 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center min-h-[200px] cursor-text select-none"
+      className="relative flex flex-col items-center justify-center min-h-[220px] cursor-text select-none"
       onClick={() => inputRef.current?.focus()}
     >
       <input
@@ -116,20 +116,21 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
         autoFocus
       />
 
-      <div className="text-2xl md:text-3xl font-medium tracking-wide leading-relaxed text-center max-w-3xl">
+      {/* Main Text Display */}
+      <div className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-wide leading-relaxed text-center max-w-4xl px-2">
         {targetText.split("").map((char, index) => {
           let colorClass = "text-slate-400";
           let bgClass = "";
 
           if (index < userInput.length) {
             if (userInput[index] === char) {
-              colorClass = "text-[#6d28d9] font-semibold";
+              colorClass = "text-[#6d28d9] font-bold";
             } else {
-              colorClass = "text-red-500 bg-red-50 underline";
+              colorClass = "text-rose-500 bg-rose-50 font-bold underline";
             }
           } else if (index === userInput.length) {
-            bgClass = "border-l-2 border-[#6d28d9] animate-pulse";
-            colorClass = "text-slate-800 font-semibold";
+            bgClass = "border-l-4 border-[#7c3aed] animate-pulse pl-0.5";
+            colorClass = "text-[#1e1b4b] font-bold";
           }
 
           return (
@@ -140,9 +141,19 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
         })}
       </div>
 
-      <div className="mt-8 flex items-center gap-6 text-xs text-slate-500 font-medium">
-        <div>Time: <span className="text-purple-700 font-bold">{elapsedSeconds}s</span></div>
-        <div>Progress: <span className="text-purple-700 font-bold">{Math.min(100, Math.round((userInput.length / targetText.length) * 100))}%</span></div>
+      {/* Live Metrics Footer */}
+      <div className="mt-10 flex items-center gap-8 text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <div className="flex items-center gap-1.5">
+          <span>TIME:</span>
+          <span className="text-[#6d28d9] font-black text-sm">{elapsedSeconds}s</span>
+        </div>
+        <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
+        <div className="flex items-center gap-1.5">
+          <span>PROGRESS:</span>
+          <span className="text-[#6d28d9] font-black text-sm">
+            {Math.min(100, Math.round((userInput.length / targetText.length) * 100))}%
+          </span>
+        </div>
       </div>
     </div>
   );
