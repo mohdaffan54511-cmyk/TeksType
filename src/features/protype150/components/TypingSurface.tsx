@@ -81,7 +81,7 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
 
     if (e.key.length === 1) {
       if (e.key === " ") {
-        e.preventDefault(); // Spacebar par page scroll hone se rokega
+        e.preventDefault();
       }
 
       const now = Date.now();
@@ -142,24 +142,24 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
 
   return (
     <div className="relative flex flex-col">
-      {/* Thin Top Progress Bar */}
-      <div className="w-full h-1 bg-purple-100">
+      {/* Top Progress Bar */}
+      <div className="w-full h-1.5 bg-purple-100">
         <div
           className="h-full bg-gradient-to-r from-[#6d28d9] to-[#8b5cf6] transition-all duration-150"
           style={{ width: `${progressPct}%` }}
         />
       </div>
 
-      {/* Focusable Typing Area (No hidden input = No OS auto-suggest popup) */}
+      {/* Focusable Typing Area */}
       <div
         ref={containerRef}
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onClick={() => containerRef.current?.focus()}
-        className="relative flex flex-col items-center justify-center min-h-[155px] px-5 py-6 md:px-10 md:py-7 cursor-text select-none outline-none"
+        className="relative flex flex-col items-center justify-center min-h-[180px] px-6 py-7 md:px-10 md:py-8 cursor-text select-none outline-none"
       >
-        {/* Jitter-Free Text Display */}
-        <div className="text-2xl sm:text-3xl font-semibold tracking-wide leading-relaxed text-center max-w-4xl">
+        {/* Text Display */}
+        <div className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-wide leading-relaxed text-center max-w-4xl">
           {targetText.split("").map((char, index) => {
             let styleClass = "text-slate-400";
 
@@ -182,22 +182,22 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
         </div>
 
         {/* Live Metrics & Restart Bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-5 sm:gap-7 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs font-black text-slate-400 uppercase tracking-widest">
           <div className="flex items-center gap-1.5">
             <span>WPM:</span>
-            <span className="text-[#6d28d9] text-xs">{liveWpm}</span>
+            <span className="text-[#6d28d9] text-sm">{liveWpm}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span>ACC:</span>
-            <span className="text-[#6d28d9] text-xs">{liveAccuracy}%</span>
+            <span className="text-[#6d28d9] text-sm">{liveAccuracy}%</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span>TIME:</span>
-            <span className="text-[#6d28d9] text-xs">{elapsedSeconds}s</span>
+            <span className="text-[#6d28d9] text-sm">{elapsedSeconds}s</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span>PROGRESS:</span>
-            <span className="text-[#6d28d9] text-xs">{progressPct}%</span>
+            <span className="text-[#6d28d9] text-sm">{progressPct}%</span>
           </div>
           <button
             type="button"
@@ -205,7 +205,7 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
               e.stopPropagation();
               resetSession();
             }}
-            className="relative z-10 px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-[#6d28d9] border border-purple-200/70 transition-colors cursor-pointer normal-case tracking-normal font-bold"
+            className="relative z-10 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6d28d9] border border-purple-200/70 transition-colors cursor-pointer normal-case tracking-normal font-bold text-xs"
           >
             ↻ Restart (Tab)
           </button>
