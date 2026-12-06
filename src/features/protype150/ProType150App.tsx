@@ -118,7 +118,7 @@ export const ProType150App: React.FC = () => {
       {isMapOpen && (
         <LessonSelectModal
           isOpen={isMapOpen}
-          curriculum={curriculum}
+          lessons={curriculum}
           progress={progress}
           currentLessonId={currentLesson.id}
           onSelectLesson={(lessonId: number) => {
