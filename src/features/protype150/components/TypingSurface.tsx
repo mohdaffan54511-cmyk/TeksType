@@ -124,12 +124,12 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
 
           if (index < userInput.length) {
             if (userInput[index] === char) {
-              colorClass = "text-[#1868e8] font-bold";
+              colorClass = "text-[#6d28d9] font-bold";
             } else {
               colorClass = "text-rose-500 bg-rose-50 font-bold underline";
             }
           } else if (index === userInput.length) {
-            bgClass = "border-l-4 border-[#1868e8] animate-pulse pl-0.5";
+            bgClass = "border-l-4 border-[#6d28d9] animate-pulse pl-0.5";
             colorClass = "text-slate-900 font-bold";
           }
 
@@ -141,16 +141,16 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
         })}
       </div>
 
-      {/* Live Metrics Footer */}
+      {/* Live Metrics */}
       <div className="mt-10 flex items-center gap-8 text-xs font-black text-slate-400 uppercase tracking-widest">
         <div className="flex items-center gap-1.5">
           <span>TIME:</span>
-          <span className="text-[#1868e8] font-black text-sm">{elapsedSeconds}s</span>
+          <span className="text-[#6d28d9] font-black text-sm">{elapsedSeconds}s</span>
         </div>
-        <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
+        <div className="w-1.5 h-1.5 rounded-full bg-purple-200"></div>
         <div className="flex items-center gap-1.5">
           <span>PROGRESS:</span>
-          <span className="text-[#1868e8] font-black text-sm">
+          <span className="text-[#6d28d9] font-black text-sm">
             {Math.min(100, Math.round((userInput.length / targetText.length) * 100))}%
           </span>
         </div>
