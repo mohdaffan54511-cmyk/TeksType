@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { Lesson, LessonResult } from "./types/lessonTypes";
 import { generate150Curriculum } from "./engine/curriculumEngine";
 import { loadUserProgress, saveLessonResult, UserProgress } from "./services/storageService";
-import { TypingSurface } from "./components/TypingSurface";
+import { TypingsSurface } from "./components/TypingsSurface";
 import { VirtualKeyboard } from "./components/VirtualKeyboard";
-import { LessonsModal } from "./components/LessonsModal";
+import { LessonSelectModal } from "./components/LessonSelectModal";
 import { ResultModal } from "./components/ResultModal";
 
 export const ProType150App: React.FC = () => {
@@ -101,7 +101,7 @@ export const ProType150App: React.FC = () => {
 
       {/* Typing Surface */}
       <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden backdrop-blur-sm">
-        <TypingSurface
+        <TypingsSurface
           key={currentLesson.id}
           lesson={currentLesson}
           onComplete={handleLessonComplete}
@@ -116,7 +116,7 @@ export const ProType150App: React.FC = () => {
 
       {/* Lessons Map Modal */}
       {isMapOpen && (
-        <LessonsModal
+        <LessonSelectModal
           isOpen={isMapOpen}
           curriculum={curriculum}
           progress={progress}
