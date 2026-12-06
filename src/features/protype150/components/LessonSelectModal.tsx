@@ -3,8 +3,9 @@ import { Lesson } from "../types/lessonTypes";
 import { UserProgress } from "../services/storageService";
 
 interface LessonSelectModalProps {
-  lessons: Lesson[];
-  progress: UserProgress;
+  lessons?: Lesson[];
+  curriculum?: Lesson[];
+  progress?: UserProgress;
   currentLessonId: number;
   isOpen: boolean;
   onClose: () => void;
@@ -13,6 +14,7 @@ interface LessonSelectModalProps {
 
 export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   lessons,
+  curriculum,
   progress,
   currentLessonId,
   isOpen,
@@ -21,39 +23,60 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
+  // Prop safety fallback (supports both 'lessons' and 'curriculum')
+  const allLessons: Lesson[] = lessons || curriculum || [];
+  const unlockedId = progress?.unlockedLessonId ?? 1;
+  const completed = progress?.completedLessons ?? {};
+  const totalStars = progress?.totalStars ?? 0;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-4xl max-h-[85vh] bg-slate-900 border border-slate-800 rounded-2xl flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+      <div className="w-full max-w-4xl max-h-[85vh] bg-[#0d1527] border border-white/10 rounded-3xl flex flex-col shadow-2xl overflow-hidden text-slate-100">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-800 bg-slate-950/40">
+        <div className="flex items-center justify-between p-6 border-b border-white/10 bg-[#070b14]/60">
           <div>
-            <h2 className="text-xl font-bold text-white">150 Lessons Curriculum</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Total Stars: ⭐ {progress.totalStars} / 450</p>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#ccff00] bg-[#ccff00]/10 px-2.5 py-0.5 rounded-full border border-[#ccff00]/20">
+                Course Map
+              </span>
+              <h2 className="text-xl font-black text-white tracking-tight">150 Lessons Curriculum</h2>
+            </div>
+            <p className="text-xs text-slate-400 mt-1">
+              Total Stars Earned: <span className="text-amber-400 font-bold">★ {totalStars}</span> / 450
+            </p>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition"
           >
             ✕
           </button>
         </div>
 
         {/* Scrollable Lesson Grid */}
-        <div className="p-6 overflow-y-auto space-y-6">
+        <div className="p-6 overflow-y-auto space-y-7 custom-scrollbar">
           {Array.from({ length: 10 }, (_, i) => i + 1).map((stageNum) => {
-            const stageLessons = lessons.filter((l) => l.stageId === stageNum);
+            const stageLessons = allLessons.filter(
+              (l: any) => (l.stage ?? l.stageId) === stageNum
+            );
+            if (stageLessons.length === 0) return null;
+
             return (
               <div key={stageNum} className="space-y-3">
-                <h3 className="text-sm font-semibold text-amber-400 tracking-wide uppercase">
-                  Stage {stageNum} (Lessons {stageLessons[0]?.id} - {stageLessons[stageLessons.length - 1]?.id})
-                </h3>
-                <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2">
-                  {stageLessons.map((l) => {
-                    const isUnlocked = l.id <= progress.unlockedLessonId;
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black tracking-wider uppercase text-[#ccff00]">
+                    Stage {stageNum} — Lessons {stageLessons[0]?.id} to {stageLessons[stageLessons.length - 1]?.id}
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2.5">
+                  {stageLessons.map((l: any) => {
+                    const isUnlocked = l.id <= unlockedId;
                     const isCurrent = l.id === currentLessonId;
-                    const result = progress.completedLessons[l.id];
-                    const stars = result ? result.stars : 0;
+                    const result = completed[l.id];
+                    const stars = typeof result === "number" ? result : result?.stars ?? 0;
+                    const isExam = (l.lessonNumber === 15) || (l.id % 15 === 0);
 
                     return (
                       <button
@@ -63,17 +86,17 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                           onSelectLesson(l.id);
                           onClose();
                         }}
-                        className={`flex flex-col items-center justify-center p-2 rounded-xl text-xs font-mono transition-all border ${
+                        className={`flex flex-col items-center justify-center p-2.5 rounded-2xl text-xs font-mono transition-all border ${
                           isCurrent
-                            ? "bg-amber-500/20 border-amber-400 text-amber-200"
+                            ? "bg-[#ccff00] text-black border-[#ccff00] font-black shadow-[0_0_15px_rgba(204,255,0,0.3)] scale-105"
                             : isUnlocked
-                            ? "bg-slate-800/80 border-slate-700 hover:bg-slate-700 text-slate-200"
-                            : "bg-slate-950/50 border-slate-900 text-slate-600 cursor-not-allowed opacity-60"
+                            ? "bg-white/[0.04] border-white/10 hover:border-[#ccff00]/50 hover:bg-white/[0.08] text-slate-200"
+                            : "bg-black/40 border-white/5 text-slate-600 cursor-not-allowed opacity-40"
                         }`}
                       >
-                        <span className="font-bold">{l.lessonNumber === 15 ? "EXAM" : `#${l.id}`}</span>
+                        <span className="font-extrabold">{isExam ? "EXAM" : `#${l.id}`}</span>
                         {isUnlocked ? (
-                          <span className="text-[10px] text-amber-400 mt-1">
+                          <span className={`text-[10px] mt-1 ${isCurrent ? "text-black" : "text-amber-400"}`}>
                             {stars > 0 ? "★".repeat(stars) : "–"}
                           </span>
                         ) : (
