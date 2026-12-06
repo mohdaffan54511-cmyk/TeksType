@@ -53,45 +53,45 @@ export const ProType150App: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 mt-6">
-      {/* Bento Grid Header */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      {/* Bento Grid Header - TypePerfect Classic White Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         {/* Stage Card */}
-        <div className="md:col-span-2 bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl relative overflow-hidden">
+        <div className="md:col-span-2 bg-white border border-purple-100/80 rounded-3xl p-6 flex flex-col justify-between shadow-xl shadow-purple-500/5">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest font-extrabold text-[#ccff00] bg-[#ccff00]/10 border border-[#ccff00]/20 px-2.5 py-1 rounded-full">
+            <span className="text-[11px] uppercase tracking-wider font-extrabold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full">
               STAGE {currentLesson.stage} / 10
             </span>
-            <span className="text-xs text-slate-400 font-medium">Lesson #{currentLesson.id}</span>
+            <span className="text-xs text-slate-400 font-semibold">Lesson #{currentLesson.id}</span>
           </div>
-          <div className="mt-3">
-            <h1 className="text-2xl font-black text-white tracking-tight">{currentLesson.title}</h1>
-            <p className="text-xs text-slate-400 mt-1 line-clamp-1">{currentLesson.description}</p>
+          <div className="mt-4">
+            <h1 className="text-2xl font-black text-slate-800 tracking-tight">{currentLesson.title}</h1>
+            <p className="text-xs text-slate-500 mt-1 line-clamp-1">{currentLesson.description}</p>
           </div>
         </div>
 
         {/* Target Speed Card */}
-        <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
-          <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400">Target Speed</span>
-          <div className="flex items-baseline gap-1 mt-2">
-            <span className="text-3xl font-black text-white">{currentLesson.targetWPM}</span>
-            <span className="text-xs font-bold text-[#ccff00]">WPM</span>
+        <div className="bg-white border border-purple-100/80 rounded-3xl p-6 flex flex-col justify-between shadow-xl shadow-purple-500/5">
+          <span className="text-[11px] uppercase tracking-wider font-bold text-slate-400">Target Speed</span>
+          <div className="flex items-baseline gap-1.5 my-2">
+            <span className="text-3xl font-black text-slate-800">{currentLesson.targetWPM}</span>
+            <span className="text-xs font-bold text-purple-600">WPM</span>
           </div>
-          <span className="text-[11px] text-slate-500 font-medium">Min Accuracy: {currentLesson.minAccuracy}%</span>
+          <span className="text-xs text-slate-500 font-medium">Min Accuracy: {currentLesson.minAccuracy}%</span>
         </div>
 
         {/* Curriculum Map Card */}
-        <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+        <div className="bg-white border border-purple-100/80 rounded-3xl p-6 flex flex-col justify-between shadow-xl shadow-purple-500/5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400">Curriculum</span>
-            <div className="flex items-center gap-1 text-amber-400 font-bold text-xs bg-amber-400/10 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] uppercase tracking-wider font-bold text-slate-400">Curriculum</span>
+            <div className="flex items-center gap-1 text-amber-500 font-bold text-xs bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/60">
               ★ {totalStars}
             </div>
           </div>
           <button
             type="button"
             onClick={() => setIsMapOpen(true)}
-            className="mt-3 w-full bg-white hover:bg-[#ccff00] text-black font-extrabold text-xs py-2.5 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+            className="mt-4 w-full bg-[#6d28d9] hover:bg-[#5b21b6] text-white font-bold text-xs py-3 px-4 rounded-2xl transition duration-200 flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 cursor-pointer"
           >
             <span>150 Lessons Map</span>
             <span className="text-sm">→</span>
@@ -99,8 +99,8 @@ export const ProType150App: React.FC = () => {
         </div>
       </div>
 
-      {/* Typing Surface */}
-      <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden backdrop-blur-sm">
+      {/* Typing Surface Card */}
+      <div className="bg-white border border-purple-100/80 rounded-3xl p-6 md:p-10 shadow-2xl shadow-purple-500/5">
         <TypingSurface
           key={currentLesson.id}
           lesson={currentLesson}
@@ -109,8 +109,8 @@ export const ProType150App: React.FC = () => {
         />
       </div>
 
-      {/* Virtual Keyboard */}
-      <div className="mt-6 bg-[#0d1527]/80 border border-white/5 rounded-3xl p-5 shadow-2xl backdrop-blur-sm">
+      {/* Virtual Keyboard Card */}
+      <div className="mt-6 bg-white/70 backdrop-blur-md border border-purple-100/80 rounded-3xl p-6 shadow-xl shadow-purple-500/5">
         <VirtualKeyboard activeKey={activeKey} />
       </div>
 
