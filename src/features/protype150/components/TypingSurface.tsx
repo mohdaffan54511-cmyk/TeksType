@@ -1,19 +1,24 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Lesson, LessonResult } from "../types/lessonTypes";
 import { calculateNetWpm, calculateGrossWpm, calculateAccuracy, calculateStars } from "../engine/scoringEngine";
+import { playKeyClick, playErrorSound } from "../services/soundService";
 
 interface TypingSurfaceProps {
   lesson: Lesson;
+  soundEnabled?: boolean;
   onComplete: (result: LessonResult) => void;
   onRestart?: () => void;
   onActiveKeyChange?: (key: string | null) => void;
+  onWrongKey?: (key: string) => void;
 }
 
 export const TypingSurface: React.FC<TypingSurfaceProps> = ({
   lesson,
+  soundEnabled = true,
   onComplete,
   onRestart,
   onActiveKeyChange,
+  onWrongKey,
 }) => {
   const [userInput, setUserInput] = useState("");
   const [startTime, setStartTime] = useState<number | null>(null);
@@ -71,6 +76,7 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
 
     if (e.key === "Backspace") {
       e.preventDefault();
+      if (soundEnabled) playKeyClick();
       const nextVal = userInput.slice(0, -1);
       setUserInput(nextVal);
       if (onActiveKeyChange) {
@@ -92,10 +98,16 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
 
       const currentIndex = userInput.length;
       const updatedErrors = { ...errorsByChar };
-      if (currentIndex < targetText.length && e.key !== targetText[currentIndex]) {
+      const isWrong = currentIndex < targetText.length && e.key !== targetText[currentIndex];
+
+      if (isWrong) {
         const expectedChar = targetText[currentIndex];
         updatedErrors[expectedChar] = (updatedErrors[expectedChar] || 0) + 1;
         setErrorsByChar(updatedErrors);
+        if (soundEnabled) playErrorSound();
+        if (onWrongKey) onWrongKey(e.key);
+      } else {
+        if (soundEnabled) playKeyClick();
       }
 
       const nextVal = userInput + e.key;
