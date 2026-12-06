@@ -19,7 +19,7 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
   const [startTime, setStartTime] = useState<number | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [errorsByChar, setErrorsByChar] = useState<Record<string, number>>({});
-  const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const targetText = lesson.text || "";
   const isFinished = targetText.length > 0 && userInput.length >= targetText.length;
@@ -35,7 +35,7 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
     if (onActiveKeyChange) {
       onActiveKeyChange(targetText[0] || null);
     }
-    inputRef.current?.focus();
+    containerRef.current?.focus();
     if (onRestart) onRestart();
   };
 
@@ -47,7 +47,7 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
     if (onActiveKeyChange) {
       onActiveKeyChange(targetText[0] || null);
     }
-    inputRef.current?.focus();
+    containerRef.current?.focus();
   }, [lesson.id]);
 
   useEffect(() => {
@@ -60,58 +60,72 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
     return () => clearInterval(timer);
   }, [startTime, isFinished]);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Tab") {
       e.preventDefault();
       resetSession();
-    }
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (isFinished) return;
-
-    if (!startTime && value.length > 0) {
-      setStartTime(Date.now());
+      return;
     }
 
-    const updatedErrors = { ...errorsByChar };
-    const currentIndex = value.length - 1;
-    if (value.length > userInput.length && currentIndex >= 0 && currentIndex < targetText.length) {
-      const typedChar = value[currentIndex];
-      const expectedChar = targetText[currentIndex];
-      if (typedChar !== expectedChar) {
+    if (isFinished || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      const nextVal = userInput.slice(0, -1);
+      setUserInput(nextVal);
+      if (onActiveKeyChange) {
+        onActiveKeyChange(targetText[nextVal.length] || null);
+      }
+      return;
+    }
+
+    if (e.key.length === 1) {
+      if (e.key === " ") {
+        e.preventDefault(); // Spacebar par page scroll hone se rokega
+      }
+
+      const now = Date.now();
+      const effectiveStart = startTime ?? now;
+      if (!startTime) {
+        setStartTime(now);
+      }
+
+      const currentIndex = userInput.length;
+      const updatedErrors = { ...errorsByChar };
+      if (currentIndex < targetText.length && e.key !== targetText[currentIndex]) {
+        const expectedChar = targetText[currentIndex];
         updatedErrors[expectedChar] = (updatedErrors[expectedChar] || 0) + 1;
         setErrorsByChar(updatedErrors);
       }
-    }
 
-    setUserInput(value);
+      const nextVal = userInput + e.key;
+      setUserInput(nextVal);
 
-    if (onActiveKeyChange) {
-      onActiveKeyChange(targetText[value.length] || null);
-    }
+      if (onActiveKeyChange) {
+        onActiveKeyChange(targetText[nextVal.length] || null);
+      }
 
-    if (value.length >= targetText.length) {
-      const endTime = Date.now();
-      const timeTakenSec = Math.max(1, Math.round((endTime - (startTime || endTime)) / 1000));
-      const totalErrors = Object.values(updatedErrors).reduce((a, b) => a + b, 0);
-      const grossWpm = calculateGrossWpm(value.length, timeTakenSec);
-      const netWpm = calculateNetWpm(value.length, totalErrors, timeTakenSec);
-      const accuracy = calculateAccuracy(value.length, totalErrors);
-      const stars = calculateStars(netWpm, accuracy, targetWpm, minAccuracy);
+      if (nextVal.length >= targetText.length) {
+        const endTime = Date.now();
+        const timeTakenSec = Math.max(1, Math.round((endTime - effectiveStart) / 1000));
+        const totalErrors = Object.values(updatedErrors).reduce((a, b) => a + b, 0);
+        const grossWpm = calculateGrossWpm(nextVal.length, timeTakenSec);
+        const netWpm = calculateNetWpm(nextVal.length, totalErrors, timeTakenSec);
+        const accuracy = calculateAccuracy(nextVal.length, totalErrors);
+        const stars = calculateStars(netWpm, accuracy, targetWpm, minAccuracy);
 
-      onComplete({
-        lessonId: lesson.id,
-        wpm: netWpm,
-        netWpm,
-        grossWpm,
-        accuracy,
-        stars,
-        timeTakenSeconds: timeTakenSec,
-        completedAt: new Date().toISOString(),
-        errorsByChar: updatedErrors,
-      });
+        onComplete({
+          lessonId: lesson.id,
+          wpm: netWpm,
+          netWpm,
+          grossWpm,
+          accuracy,
+          stars,
+          timeTakenSeconds: timeTakenSec,
+          completedAt: new Date().toISOString(),
+          errorsByChar: updatedErrors,
+        });
+      }
     }
   };
 
@@ -136,21 +150,14 @@ export const TypingSurface: React.FC<TypingSurfaceProps> = ({
         />
       </div>
 
-      {/* Clickable Typing Area */}
+      {/* Focusable Typing Area (No hidden input = No OS auto-suggest popup) */}
       <div
-        className="relative flex flex-col items-center justify-center min-h-[155px] px-5 py-6 md:px-10 md:py-7 cursor-text select-none"
-        onClick={() => inputRef.current?.focus()}
+        ref={containerRef}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        onClick={() => containerRef.current?.focus()}
+        className="relative flex flex-col items-center justify-center min-h-[155px] px-5 py-6 md:px-10 md:py-7 cursor-text select-none outline-none"
       >
-        <input
-          ref={inputRef}
-          type="text"
-          value={userInput}
-          onChange={handleInputChange}
-          onKeyDown={handleKeyDown}
-          className="opacity-0 absolute inset-0 w-full h-full cursor-default"
-          autoFocus
-        />
-
         {/* Jitter-Free Text Display */}
         <div className="text-2xl sm:text-3xl font-semibold tracking-wide leading-relaxed text-center max-w-4xl">
           {targetText.split("").map((char, index) => {
