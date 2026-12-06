@@ -22,7 +22,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey = nu
   };
 
   return (
-    <div className="flex flex-col items-center gap-1.5 p-4 bg-slate-950/60 rounded-2xl border border-white/5 select-none max-w-4xl mx-auto">
+    <div className="flex flex-col items-center gap-1.5 p-3 select-none max-w-4xl mx-auto">
       {KEYBOARD_ROWS.map((row, rowIndex) => (
         <div key={rowIndex} className="flex gap-1.5 w-full justify-center">
           {row.map((key, keyIndex) => {
@@ -36,10 +36,10 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey = nu
             return (
               <div
                 key={`${rowIndex}-${keyIndex}`}
-                className={`h-10 md:h-12 ${widthClass} flex items-center justify-center rounded-lg font-mono text-xs font-semibold transition-all duration-100 ${
+                className={`h-10 md:h-12 ${widthClass} flex items-center justify-center rounded-xl font-mono text-xs font-bold transition-all duration-100 ${
                   active
-                    ? "bg-[#ccff00] text-black shadow-[0_0_15px_rgba(204,255,0,0.5)] scale-95"
-                    : "bg-slate-900 text-slate-300 border border-white/10 hover:border-white/20"
+                    ? "bg-[#6d28d9] text-white shadow-lg shadow-purple-600/40 scale-95 border-purple-600"
+                    : "bg-white text-slate-700 border border-slate-200/80 shadow-sm hover:border-purple-300"
                 }`}
               >
                 {key}
