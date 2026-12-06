@@ -12,7 +12,7 @@ export const ProType150App: React.FC = () => {
   const [progress, setProgress] = useState<UserProgress>(() => loadUserProgress());
   const [currentLessonId, setCurrentLessonId] = useState<number>(1);
   const [isMapOpen, setIsMapOpen] = useState<boolean>(false);
-  const [activeResult, setActiveResult] = useState<LessonResult | null>(null);
+  const [activeResult, setActiveResult] = useState<LessonResult null |>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
 
   const currentLesson = useMemo(() => {
@@ -101,27 +101,17 @@ export const ProType150App: React.FC = () => {
 
       {/* Typing Surface */}
       <div className="bg-[#0d1527] border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden backdrop-blur-sm">
-        <TypingsSurface
-          key={currentLesson.id}
-          lesson={currentLesson}
-          onComplete={handleLessonComplete}
-          onActiveKeyChange={setActiveKey}
-        />
+        <TypingsSurface key="{currentLesson.id}" lesson="{currentLesson}" onActiveKeyChange="{setActiveKey}" onComplete="{handleLessonComplete}"/>
       </div>
 
       {/* Virtual Keyboard */}
       <div className="mt-6 bg-[#0d1527]/80 border border-white/5 rounded-3xl p-5 shadow-2xl backdrop-blur-sm">
-        <VirtualKeyboard activeKey={activeKey} />
+        <VirtualKeyboard activeKey="{activeKey}"/>
       </div>
 
       {/* Lessons Map Modal */}
       {isMapOpen && (
-        <LessonSelectModal
-          isOpen={isMapOpen}
-          curriculum={curriculum}
-          progress={progress}
-          currentLessonId={currentLesson.id}
-          onSelectLesson={(lessonId: number) => {
+        <LessonSelectModal currentLessonId="{currentLesson.id}" curriculum="{curriculum}" isOpen="{isMapOpen}" onSelectLesson="{(lessonId:" progress="{progress}"> {
             setCurrentLessonId(lessonId);
             setIsMapOpen(false);
           }}
@@ -131,12 +121,7 @@ export const ProType150App: React.FC = () => {
 
       {/* Result Modal */}
       {activeResult && (
-        <ResultModal
-          result={activeResult}
-          lesson={currentLesson}
-          onNext={handleNextLesson}
-          onRetry={handleRetry}
-          onClose={() => setActiveResult(null)}
+        <ResultModal lesson="{currentLesson}" onClose="{()" onNext="{handleNextLesson}" onRetry="{handleRetry}" result="{activeResult}"> setActiveResult(null)}
         />
       )}
     </div>
