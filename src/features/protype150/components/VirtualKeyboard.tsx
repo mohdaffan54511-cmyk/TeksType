@@ -37,10 +37,10 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ activeKey = nu
             return (
               <div
                 key={`${rowIndex}-${keyIndex}`}
-                className={`h-9 sm:h-11 md:h-12 ${widthClass} flex items-center justify-center rounded-2xl font-mono text-xs md:text-sm font-black transition-all duration-100 ${
+                className={`h-9 sm:h-11 md:h-12 ${widthClass} flex items-center justify-center rounded-xl font-mono text-xs md:text-sm font-bold transition-all duration-100 ${
                   active
-                    ? "bg-[#1868e8] text-white shadow-[0_6px_20px_rgba(24,104,232,0.6)] scale-95 border border-white"
-                    : "bg-white text-slate-800 border border-slate-200/90 shadow-[0_3px_6px_rgba(0,0,0,0.06)] hover:border-blue-400"
+                    ? "bg-[#6d28d9] text-white shadow-[0_4px_16px_rgba(109,40,217,0.45)] scale-95 border-b-2 border-purple-900"
+                    : "bg-white text-slate-700 border border-slate-200/90 shadow-[0_2px_4px_rgba(0,0,0,0.03),0_1px_0_0_#cbd5e1] hover:border-purple-300"
                 }`}
               >
                 {key}
