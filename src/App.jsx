@@ -1,2 +1,2 @@
-// The public app entry delegates to the guest-only typing experience.
-export { default } from "./AppNoAuth.jsx";
+// Test ProType 150 Directly
+export { default } from "./features/protype150";
