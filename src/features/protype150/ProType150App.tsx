@@ -2,21 +2,33 @@ import React, { useState, useMemo, useRef, useEffect } from "react";
 import { LessonResult } from "./types/lessonTypes";
 import { generate150Curriculum } from "./engine/curriculumEngine";
 import { loadUserProgress, saveLessonResult, UserProgress } from "./services/storageService";
-import { TypingSurface } from "./components/TypingSurface";
-import { VirtualKeyboard } from "./components/VirtualKeyboard";
+import { STAGE_1_LESSONS } from "./data/stage1Lessons";
+import { InteractiveLessonPlayer } from "./components/InteractiveLessonPlayer";
 import { LessonSelectModal } from "./components/LessonSelectModal";
 import { ResultModal } from "./components/ResultModal";
 
 const SOUND_STORAGE_KEY = "typeperfectly_150_sound";
 
 export const ProType150App: React.FC = () => {
-  const curriculum = useMemo(() => generate150Curriculum(), []);
+  // Combine base generated curriculum with Stage 1 rich interactive lessons
+  const curriculum = useMemo(() => {
+    const baseCurriculum = generate150Curriculum();
+    return baseCurriculum.map((base) => {
+      const stage1Data = STAGE_1_LESSONS.find((l) => l.id === base.id);
+      return stage1Data ? { ...base, ...stage1Data } : base;
+    });
+  }, []);
+
   const [progress, setProgress] = useState<UserProgress>(() => loadUserProgress());
-  const [currentLessonId, setCurrentLessonId] = useState<number>(1);
+
+  // Auto-resume from last unlocked lesson
+  const [currentLessonId, setCurrentLessonId] = useState<number>(() => {
+    const saved = loadUserProgress();
+    return saved.unlockedLessonId ? Math.min(150, Math.max(1, saved.unlockedLessonId)) : 1;
+  });
+
   const [isMapOpen, setIsMapOpen] = useState<boolean>(false);
   const [activeResult, setActiveResult] = useState<LessonResult | null>(null);
-  const [activeKey, setActiveKey] = useState<string | null>(null);
-  const [wrongKey, setWrongKey] = useState<string | null>(null);
   const [restartCounter, setRestartCounter] = useState<number>(0);
 
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
@@ -27,16 +39,6 @@ export const ProType150App: React.FC = () => {
       return true;
     }
   });
-
-  const wrongKeyTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (wrongKeyTimeoutRef.current) {
-        window.clearTimeout(wrongKeyTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const toggleSound = () => {
     setSoundEnabled((prev) => {
@@ -50,16 +52,6 @@ export const ProType150App: React.FC = () => {
     });
   };
 
-  const handleWrongKey = (key: string) => {
-    setWrongKey(key);
-    if (wrongKeyTimeoutRef.current) {
-      window.clearTimeout(wrongKeyTimeoutRef.current);
-    }
-    wrongKeyTimeoutRef.current = window.setTimeout(() => {
-      setWrongKey(null);
-    }, 150);
-  };
-
   const currentLesson = useMemo(() => {
     return curriculum.find((l) => l.id === currentLessonId) || curriculum[0];
   }, [curriculum, currentLessonId]);
@@ -70,7 +62,7 @@ export const ProType150App: React.FC = () => {
     Math.ceil(currentLesson.id / 15);
 
   const targetWpmValue =
-    (currentLesson as any)?.targetWPM ?? (currentLesson as any)?.targetWpm ?? 25;
+    (currentLesson as any)?.targetWPM ?? (currentLesson as any)?.targetWpm ?? 15;
   const minAccuracyValue = (currentLesson as any)?.minAccuracy ?? 95;
 
   const totalStars = useMemo(() => {
@@ -108,18 +100,16 @@ export const ProType150App: React.FC = () => {
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 pt-4 pb-2">
-      {/* Mobile Screen Notice (< 768px) */}
+      {/* Mobile Notice */}
       <div className="md:hidden bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_12px_36px_rgba(109,40,217,0.08)] text-center my-6">
         <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-2xl">
           ⌨️
         </div>
         <span className="text-[10px] font-black uppercase tracking-widest text-[#6d28d9] bg-purple-50 px-3 py-1 rounded-full border border-purple-200/60">
-          Desktop Recommended
+          Desktop Required
         </span>
-        <h2 className="text-xl font-black text-slate-900 mt-3 tracking-tight">
-          Physical Keyboard Required
-        </h2>
-        <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+        <h2 className="text-xl font-black text-slate-900 mt-3 mb-2">Physical Keyboard Recommended</h2>
+        <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
           150 Lessons Course works best on a <span className="font-bold text-slate-700">Laptop/Desktop</span> with a physical keyboard for accurate finger placement and WPM tracking.
         </p>
         <button
@@ -131,21 +121,19 @@ export const ProType150App: React.FC = () => {
         </button>
       </div>
 
-      {/* Desktop Experience (>= 768px) */}
+      {/* Desktop Layout */}
       <div className="hidden md:block">
-        {/* Compact Bento Grid Header */}
+        {/* Bento Grid Header */}
         <div className="grid grid-cols-12 gap-3 mb-3.5">
-          {/* Stage Card */}
           <div className="col-span-6 bg-white rounded-2xl p-4 border border-purple-100 shadow-[0_6px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200/60">
                   STAGE {stageNumber} / 10
                 </span>
-                <span className="text-xs font-bold text-slate-400">Lesson #{currentLesson.id}</span>
+                <span className="text-xs font-bold text-slate-400">Lesson L-{currentLesson.id}</span>
               </div>
 
-              {/* Mechanical Sound Toggle */}
               <button
                 type="button"
                 onClick={toggleSound}
@@ -165,31 +153,31 @@ export const ProType150App: React.FC = () => {
               <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-snug">
                 {currentLesson.title}
               </h1>
-              {currentLesson.description && (
+              {currentLesson.instructions && (
                 <p className="text-xs font-medium text-slate-500 mt-0.5 line-clamp-1">
-                  {currentLesson.description}
+                  {currentLesson.instructions}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Target Speed Card */}
           <div className="col-span-3 bg-white rounded-2xl p-4 border border-purple-100 shadow-[0_6px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Target Speed</span>
-            <div className="my-1 flex items-baseline gap-1.5">
-              <span className="text-3xl font-black text-slate-900 tracking-tight">{targetWpmValue}</span>
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Target Speed</span>
+            <div className="flex items-baseline gap-1 my-1">
+              <span className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{targetWpmValue}</span>
               <span className="text-xs font-black text-[#6d28d9]">WPM</span>
             </div>
-            <span className="text-xs font-bold text-slate-500">Min Accuracy: {minAccuracyValue}%</span>
+            <div className="text-[11px] font-bold text-slate-400">
+              Min Accuracy: <span className="text-slate-700">{minAccuracyValue}%</span>
+            </div>
           </div>
 
-          {/* Curriculum Map Card */}
           <div className="col-span-3 bg-white rounded-2xl p-4 border border-purple-100 shadow-[0_6px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Curriculum</span>
-              <div className="flex items-center gap-1 text-amber-600 font-extrabold text-xs bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Curriculum</span>
+              <span className="text-xs font-black text-amber-500 flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
                 ★ {totalStars}
-              </div>
+              </span>
             </div>
             <button
               type="button"
@@ -197,32 +185,24 @@ export const ProType150App: React.FC = () => {
               className="mt-2.5 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs font-black py-2.5 px-4 rounded-xl shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01]"
             >
               <span>150 Lessons Map</span>
-              <span className="text-sm font-black">→</span>
+              <span className="text-sm">→</span>
             </button>
           </div>
         </div>
 
-        {/* Typing Surface Card */}
-        <div className="bg-white rounded-2xl border border-purple-100 shadow-[0_10px_32px_rgba(109,40,217,0.05)] mb-3.5 overflow-hidden">
-          <TypingSurface
+        {/* 5-Step Interactive Lesson Player */}
+        <div className="mb-4">
+          <InteractiveLessonPlayer
             key={`${currentLesson.id}-${restartCounter}`}
             lesson={currentLesson}
             soundEnabled={soundEnabled}
             onComplete={handleLessonComplete}
             onRestart={handleRetry}
-            onActiveKeyChange={setActiveKey}
-            onWrongKey={handleWrongKey}
+            onSelectLessonRequest={() => setIsMapOpen(true)}
           />
         </div>
 
-        {/* Keyboard Card */}
-        <div className="bg-white/75 backdrop-blur-md rounded-2xl p-3 md:p-4 border border-purple-100/80 shadow-[0_6px_24px_rgba(109,40,217,0.04)]">
-          <VirtualKeyboard activeKey={activeKey} wrongKey={wrongKey} />
-        </div>
-      </div>
-
-      {/* Modals */}
-      {isMapOpen && (
+        {/* Lesson Select Modal */}
         <LessonSelectModal
           isOpen={isMapOpen}
           curriculum={curriculum}
@@ -234,17 +214,18 @@ export const ProType150App: React.FC = () => {
           }}
           onClose={() => setIsMapOpen(false)}
         />
-      )}
 
-      {activeResult && (
-        <ResultModal
-          result={activeResult}
-          lesson={currentLesson}
-          onNext={handleNextLesson}
-          onRetry={handleRetry}
-          onClose={() => setActiveResult(null)}
-        />
-      )}
+        {/* Result Modal */}
+        {activeResult && (
+          <ResultModal
+            result={activeResult}
+            lesson={currentLesson}
+            onNext={handleNextLesson}
+            onRetry={handleRetry}
+            onClose={() => setActiveResult(null)}
+          />
+        )}
+      </div>
     </div>
   );
 };
