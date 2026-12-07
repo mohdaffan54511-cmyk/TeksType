@@ -77,7 +77,6 @@ const LANGUAGE_WORDS = {
   bangla: "না এবং এই কি তার সে করে তারা কে আমি বা জন্য সাথে থেকে হয় ছিল",
 };
 
-// Anti-repeat picker
 let lastPickedItem = null;
 const pick = (items) => {
   if (!items || !items.length) return "";
@@ -311,8 +310,17 @@ export default function App() {
     >
       <header className="topbar">
         <div className="brand">
-          <div className="logo-mark"><img src="/TeksType.jpeg" alt="Type Perfectly logo" /></div>
-          <div><div className="brand-title">Type Perfectly</div><div className="brand-subtitle">Typing Performance Lab</div></div>
+          <div className="logo-mark">
+            <img 
+              src="/favicon.png" 
+              alt="Type Perfectly" 
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            />
+          </div>
+          <div>
+            <div className="brand-title">Type Perfectly</div>
+            <div className="brand-subtitle">Typing Performance Lab</div>
+          </div>
         </div>
         <div className="top-actions">
           <span className={`streak-badge ${streak > 1 ? "fire" : ""}`} aria-label={`${streak} day practice streak`}>🔥 {streak} day streak</span>
