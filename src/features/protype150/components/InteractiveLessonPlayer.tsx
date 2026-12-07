@@ -33,6 +33,18 @@ const LESSON_STEPS: StepConfig[] = [
   { id: "challenge", stepNumber: 5, label: "Challenge" },
 ];
 
+// Helper: Repeats drill patterns until they fill 2-3 full lines (~75 characters)
+const ensureFullLineText = (rawText: string, minLength = 70): string => {
+  if (!rawText) return "";
+  const trimmed = rawText.trim();
+  if (trimmed.length >= minLength) return trimmed;
+  let filled = trimmed;
+  while (filled.length < minLength) {
+    filled += " " + trimmed;
+  }
+  return filled;
+};
+
 export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = ({
   lesson,
   soundEnabled = true,
@@ -56,17 +68,18 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
   const containerRef = useRef<HTMLDivElement>(null);
   const wrongKeyTimeoutRef = useRef<number | null>(null);
 
+  // Derive target text and ensure full line width
   const currentTargetText = useMemo(() => {
+    let baseText = "";
     if (currentStep === "guided") {
-      return lesson.guidedDrills?.[guidedIndex]?.text || lesson.text;
+      baseText = lesson.guidedDrills?.[guidedIndex]?.text || lesson.text;
+    } else if (currentStep === "independent") {
+      baseText = lesson.independentDrills?.[independentIndex]?.text || lesson.text;
+    } else if (currentStep === "challenge") {
+      baseText = lesson.finalChallenge?.text || lesson.text;
     }
-    if (currentStep === "independent") {
-      return lesson.independentDrills?.[independentIndex]?.text || lesson.text;
-    }
-    if (currentStep === "challenge") {
-      return lesson.finalChallenge?.text || lesson.text;
-    }
-    return "";
+    // Ensures text fills the container line from left to right
+    return ensureFullLineText(baseText, 70);
   }, [currentStep, guidedIndex, independentIndex, lesson]);
 
   const targetWpm = lesson.finalChallenge?.targetWpm ?? lesson.targetWpm ?? 15;
@@ -97,15 +110,15 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       setCurrentStep(step);
       setIsDrillComplete(false);
 
+      let text = "";
       if (step === "guided") {
-        const text = lesson.guidedDrills?.[guidedIndex]?.text || lesson.text;
-        resetSession(text);
+        text = lesson.guidedDrills?.[guidedIndex]?.text || lesson.text;
       } else if (step === "independent") {
-        const text = lesson.independentDrills?.[independentIndex]?.text || lesson.text;
-        resetSession(text);
+        text = lesson.independentDrills?.[independentIndex]?.text || lesson.text;
       } else if (step === "challenge") {
-        resetSession(lesson.finalChallenge?.text || lesson.text);
+        text = lesson.finalChallenge?.text || lesson.text;
       }
+      resetSession(ensureFullLineText(text, 70));
     },
     [guidedIndex, independentIndex, lesson, resetSession]
   );
@@ -151,7 +164,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       if (guidedIndex < maxGuided - 1) {
         const nextIdx = guidedIndex + 1;
         setGuidedIndex(nextIdx);
-        resetSession(lesson.guidedDrills![nextIdx].text);
+        resetSession(ensureFullLineText(lesson.guidedDrills![nextIdx].text, 70));
       } else {
         navigateToStep("independent");
       }
@@ -160,7 +173,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       if (independentIndex < maxIndep - 1) {
         const nextIdx = independentIndex + 1;
         setIndependentIndex(nextIdx);
-        resetSession(lesson.independentDrills![nextIdx].text);
+        resetSession(ensureFullLineText(lesson.independentDrills![nextIdx].text, 70));
       } else {
         navigateToStep("challenge");
       }
@@ -288,7 +301,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
   const activeDrillIndex =
     currentStep === "guided" ? guidedIndex : currentStep === "independent" ? independentIndex : 0;
 
-  // Split target text into words for natural, unbroken text wrapping
+  // Split words for natural word-by-word wrapping
   const wordsList = useMemo(() => {
     return currentTargetText.split(" ");
   }, [currentTargetText]);
@@ -296,7 +309,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
   return (
     <div className="w-full flex flex-col gap-3.5">
       {/* ============================================================ */}
-      {/* 1. CLEAN TYPEPERFECTLY CARD                                  */}
+      {/* 1. TYPEPERFECTLY UNIFIED CARD                                */}
       {/* ============================================================ */}
       <div className="relative flex flex-col bg-white rounded-3xl border border-purple-100 shadow-[0_8px_30px_rgba(109,40,217,0.04)] overflow-hidden">
         
@@ -320,7 +333,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             )}
           </div>
 
-          {/* Quick Steps & Skip */}
+          {/* Quick Steps & Controls */}
           <div className="flex items-center gap-2 text-xs font-bold">
             <div className="hidden sm:flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200/60">
               {LESSON_STEPS.map((s) => {
@@ -477,7 +490,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
         )}
 
         {/* ============================================================ */}
-        {/* STEPS 3, 4, 5: COMPACT, NATURAL TYPEPERFECTLY TYPING CANVAS  */}
+        {/* STEPS 3, 4, 5: FULL-WIDTH CONTINUOUS TYPING FLOW             */}
         {/* ============================================================ */}
         {(currentStep === "guided" || currentStep === "independent" || currentStep === "challenge") && (
           <div
@@ -485,10 +498,10 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             tabIndex={0}
             onKeyDown={handleKeyDown}
             onClick={focusTypingInput}
-            className="relative flex flex-col items-center justify-center min-h-[170px] px-8 py-8 md:px-12 md:py-9 cursor-text select-none outline-none"
+            className="relative flex flex-col items-center justify-center min-h-[180px] px-8 py-8 md:px-12 md:py-9 cursor-text select-none outline-none"
           >
             {/* Live Metrics Header Bar */}
-            <div className="w-full max-w-3xl flex items-center justify-between mb-5 pb-3 border-b border-slate-100/90 text-xs font-semibold">
+            <div className="w-full max-w-4xl flex items-center justify-between mb-5 pb-3 border-b border-slate-100/90 text-xs font-semibold">
               <div className="flex items-center gap-6">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">WPM:</span>
@@ -509,8 +522,8 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
               </div>
             </div>
 
-            {/* Target Text Stream: EXACT TYPEPERFECTLY NATURAL TYPOGRAPHY */}
-            <div className="w-full max-w-3xl flex flex-wrap items-baseline gap-y-2 text-2xl sm:text-3xl md:text-[34px] font-bold tracking-normal leading-relaxed text-left select-none font-sans">
+            {/* FULL-LINE TYPOGRAPHY: Fills width across multiple continuous lines */}
+            <div className="w-full max-w-4xl flex flex-wrap items-baseline gap-x-3 gap-y-3 text-2xl sm:text-3xl md:text-[34px] font-bold tracking-normal leading-[1.8] text-left select-none font-sans">
               {(() => {
                 let cumulativeCharIndex = 0;
 
@@ -522,7 +535,6 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
 
                   return (
                     <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
-                      {/* Letters in Word */}
                       {wordChars.map((char, charIdx) => {
                         const globalCharIndex = wordStart + charIdx;
                         const isCurrent = globalCharIndex === userInput.length;
@@ -530,10 +542,10 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                         const isCorrect = isTyped && userInput[globalCharIndex] === char;
                         const isWrong = isTyped && userInput[globalCharIndex] !== char;
 
-                        // TypePerfectly Colors:
+                        // TypePerfectly True Palette:
                         // Correct: Electric Purple #6d28d9
                         // Wrong: Crimson Red #dc2626
-                        // Upcoming: Crisp Slate-Grey #50617a (Dark and legible!)
+                        // Upcoming: Crisp Slate-Grey #50617a
                         let colorClass = "text-[#50617a]";
                         if (isCorrect) colorClass = "text-[#6d28d9]";
                         if (isWrong) colorClass = "text-rose-600 bg-rose-100 rounded px-0.5";
@@ -541,7 +553,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                         return (
                           <span key={charIdx} className={`relative ${colorClass}`}>
                             {isCurrent && (
-                              <span className="absolute -left-[2px] top-[8%] bottom-[8%] w-[2.5px] bg-[#6d28d9] rounded-full animate-pulse shadow-[0_0_8px_rgba(109,40,217,0.7)]" />
+                              <span className="absolute -left-[2px] top-[10%] bottom-[10%] w-[3px] bg-[#6d28d9] rounded-full animate-pulse shadow-[0_0_8px_rgba(109,40,217,0.7)]" />
                             )}
                             {char}
                           </span>
@@ -557,7 +569,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                         return (
                           <span className="relative inline-block w-2 sm:w-2.5 text-transparent">
                             {isSpaceCurrent && (
-                              <span className="absolute left-0 top-[8%] bottom-[8%] w-[2.5px] bg-[#6d28d9] rounded-full animate-pulse" />
+                              <span className="absolute left-0 top-[10%] bottom-[10%] w-[3px] bg-[#6d28d9] rounded-full animate-pulse" />
                             )}
                             {isSpaceWrong && (
                               <span className="absolute inset-0 bg-rose-200 rounded" />
@@ -572,9 +584,8 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
               })()}
             </div>
 
-            {/* Bottom Footer: Legend + Restart Session Button (Exact Image 2 Style) */}
-            <div className="w-full max-w-3xl mt-8 pt-4 border-t border-slate-100/90 flex flex-wrap items-center justify-between gap-4">
-              {/* Image 2 Legend Dots */}
+            {/* Bottom Footer: Legend + Restart Session Button */}
+            <div className="w-full max-w-4xl mt-8 pt-4 border-t border-slate-100/90 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4 text-xs font-semibold text-slate-500">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#6d28d9]" />
@@ -590,7 +601,6 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                 </div>
               </div>
 
-              {/* Exact Purple Pill Button from Image 2 */}
               <button
                 type="button"
                 onClick={(e) => {
@@ -608,7 +618,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
 
             {/* Drill Complete Notification Banner */}
             {isDrillComplete && currentStep !== "challenge" && (
-              <div className="mt-5 flex items-center justify-between gap-4 p-3.5 px-5 rounded-2xl bg-emerald-50 border border-emerald-200/80 w-full max-w-3xl animate-fade-in">
+              <div className="mt-5 flex items-center justify-between gap-4 p-3.5 px-5 rounded-2xl bg-emerald-50 border border-emerald-200/80 w-full max-w-4xl animate-fade-in">
                 <div className="flex items-center gap-2 text-emerald-800 font-extrabold text-xs">
                   <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">
                     ✓
