@@ -4,6 +4,7 @@ import FAQ from "./FAQ";
 import SocialFooter from "./SocialFooter";
 import TypingResults from "./TypingResults";
 import BlogSection from "./BlogSection";
+import CommunitySection from "./components/CommunitySection";
 import { getGuestHistory, getGuestStreak, saveGuestResult } from "./lib/guestStorage";
 import { DEVELOPER_LANGUAGES, CODE_SNIPPETS } from "./data/developerSnippets";
 import { playSwitchSound } from "./lib/soundEffects";
@@ -506,6 +507,7 @@ export default function App() {
 
       <div className="content-stack">
         <BlogSection onStartTyping={focusTyping} />
+        <CommunitySection onStartPractice={focusTyping} />
         <FAQ />
         <SocialFooter wpm={finished ? wpm : null} />
       </div>
