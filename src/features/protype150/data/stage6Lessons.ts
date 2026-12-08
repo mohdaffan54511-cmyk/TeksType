@@ -1,12 +1,14 @@
 import { Lesson } from "../types/lessonTypes";
 
-const BASE_KEYS = [
+const BASE_ALPHABET = [
   "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
   "e", "i", "r", "u", "t", "y", "w", "o", "q", "p",
-  "v", "m", "c", ",", "b", "n", ".", "x", "z", "/", " ",
-  "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
-  "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
+  "v", "m", "c", ",", "b", "n", ".", "x", "z", "/", " "
 ];
+
+const ALL_CAPS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+const BASE_KEYS = [...BASE_ALPHABET, ...ALL_CAPS];
 
 export const STAGE_6_LESSONS: Lesson[] = [
   // ==========================================
