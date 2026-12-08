@@ -62,10 +62,8 @@ const RocketIcon = () => (
 
 export default function CommunitySection({ onStartPractice }) {
   return (
-    <section className="w-full max-w-5xl mx-auto px-4 my-14 select-none">
-      {/* =========================================================================
-          TOP BENTO DEMOGRAPHIC CARD (WebVeda Radial Arcs Style)
-         ========================================================================= */}
+    <section className="w-full max-w-[1400px] mx-auto select-none">
+      {/* Top Bento Demographic Card */}
       <div className="bg-white rounded-[32px] p-6 sm:p-8 md:p-10 border border-purple-100 shadow-[0_12px_40px_rgba(109,40,217,0.05)] mb-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Summary */}
@@ -78,14 +76,14 @@ export default function CommunitySection({ onStartPractice }) {
                 Age Group
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-md">
               A diverse ecosystem where working professionals, competitive exam aspirants, and software engineers master keyboard velocity together.
             </p>
           </div>
 
           {/* Right Radial Percentage Donut Charts */}
           <div className="lg:col-span-7 grid grid-cols-3 gap-3 sm:gap-6">
-            {/* Donut 1: 52% Working Professionals */}
+            {/* Donut 1 */}
             <div className="flex flex-col items-center text-center">
               <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
@@ -118,7 +116,7 @@ export default function CommunitySection({ onStartPractice }) {
               </span>
             </div>
 
-            {/* Donut 2: 28% Students & Aspirants */}
+            {/* Donut 2 */}
             <div className="flex flex-col items-center text-center">
               <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
@@ -151,7 +149,7 @@ export default function CommunitySection({ onStartPractice }) {
               </span>
             </div>
 
-            {/* Donut 3: 20% Developers & Founders */}
+            {/* Donut 3 */}
             <div className="flex flex-col items-center text-center">
               <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
@@ -187,10 +185,8 @@ export default function CommunitySection({ onStartPractice }) {
         </div>
       </div>
 
-      {/* =========================================================================
-          SECTION TITLE & SUBTITLE
-         ========================================================================= */}
-      <div className="text-center max-w-2xl mx-auto mb-10">
+      {/* Section Title */}
+      <div className="text-center max-w-3xl mx-auto mb-10">
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
           The TypePerfectly <span className="text-[#6d28d9]">Community</span>
         </h2>
@@ -199,12 +195,9 @@ export default function CommunitySection({ onStartPractice }) {
         </p>
       </div>
 
-      {/* =========================================================================
-          4 COMMUNITY PILLARS (Modern Tiles Matching Reference Layout)
-         ========================================================================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-12">
-        {/* Tile 1: Build Speed Habits */}
-        <div className="bg-white rounded-3xl p-6 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
+      {/* 4 Pillars */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mb-12">
+        <div className="bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
           <div className="w-13 h-13 rounded-2xl bg-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-md shadow-purple-600/30">
             <UsersIcon />
           </div>
@@ -218,8 +211,7 @@ export default function CommunitySection({ onStartPractice }) {
           </div>
         </div>
 
-        {/* Tile 2: Zero-Lag Switch Acoustics */}
-        <div className="bg-white rounded-3xl p-6 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
+        <div className="bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
           <div className="w-13 h-13 rounded-2xl bg-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-md shadow-purple-600/30">
             <CalendarIcon />
           </div>
@@ -233,8 +225,7 @@ export default function CommunitySection({ onStartPractice }) {
           </div>
         </div>
 
-        {/* Tile 3: 150-Lesson Progression */}
-        <div className="bg-white rounded-3xl p-6 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
+        <div className="bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
           <div className="w-13 h-13 rounded-2xl bg-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-md shadow-purple-600/30">
             <TrophyBadgeIcon />
           </div>
@@ -248,8 +239,7 @@ export default function CommunitySection({ onStartPractice }) {
           </div>
         </div>
 
-        {/* Tile 4: Developer Syntax Arena */}
-        <div className="bg-white rounded-3xl p-6 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
+        <div className="bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
           <div className="w-13 h-13 rounded-2xl bg-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-md shadow-purple-600/30">
             <CodeTerminalIcon />
           </div>
@@ -264,15 +254,13 @@ export default function CommunitySection({ onStartPractice }) {
         </div>
       </div>
 
-      {/* =========================================================================
-          REAL LEARNER TRACKS (Honest, Concrete, Zero Fake Testimonials)
-         ========================================================================= */}
+      {/* Real Learner Tracks */}
       <div className="mb-10">
-        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block text-center mb-3">
+        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block text-center mb-4">
           HOW LEARNERS USE TYPEPERFECTLY
         </span>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-purple-50/50 rounded-2xl p-5 border border-purple-100">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="bg-purple-50/50 rounded-2xl p-6 border border-purple-100">
             <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide block mb-1">
               Govt. & SSC Exam Aspirants
             </span>
@@ -281,7 +269,7 @@ export default function CommunitySection({ onStartPractice }) {
             </p>
           </div>
 
-          <div className="bg-purple-50/50 rounded-2xl p-5 border border-purple-100">
+          <div className="bg-purple-50/50 rounded-2xl p-6 border border-purple-100">
             <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide block mb-1">
               Data & Excel Specialists
             </span>
@@ -290,7 +278,7 @@ export default function CommunitySection({ onStartPractice }) {
             </p>
           </div>
 
-          <div className="bg-purple-50/50 rounded-2xl p-5 border border-purple-100">
+          <div className="bg-purple-50/50 rounded-2xl p-6 border border-purple-100">
             <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide block mb-1">
               Software Developers
             </span>
@@ -301,10 +289,8 @@ export default function CommunitySection({ onStartPractice }) {
         </div>
       </div>
 
-      {/* =========================================================================
-          BOTTOM STICKY/FLOATING BANNER (WebVeda Bottom CTA Bar Match)
-         ========================================================================= */}
-      <div className="bg-gradient-to-r from-purple-100/90 via-white to-purple-100/90 rounded-2xl p-4 sm:p-5 border border-purple-200/80 shadow-[0_8px_30px_rgba(109,40,217,0.12)] flex flex-wrap items-center justify-between gap-4">
+      {/* Bottom Floating Banner */}
+      <div className="bg-gradient-to-r from-purple-100/90 via-white to-purple-100/90 rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-[0_8px_30px_rgba(109,40,217,0.12)] flex flex-wrap items-center justify-between gap-4">
         <div>
           <h4 className="text-sm sm:text-base font-black text-slate-900">
             Get instant access to 150 Lessons, Code Arena &amp; Telemetry
