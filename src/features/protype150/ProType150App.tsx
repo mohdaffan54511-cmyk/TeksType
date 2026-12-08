@@ -94,10 +94,8 @@ export const ProType150App: React.FC = () => {
 
   const [progress, setProgress] = useState<UserProgress>(() => loadUserProgress());
 
-  const [currentLessonId, setCurrentLessonId] = useState<number>(() => {
-    const saved = loadUserProgress();
-    return saved.unlockedLessonId ? Math.min(150, Math.max(1, saved.unlockedLessonId)) : 1;
-  });
+  // Always start from Lesson 1 by default
+  const [currentLessonId, setCurrentLessonId] = useState<number>(1);
 
   const [isMapOpen, setIsMapOpen] = useState<boolean>(false);
   const [activeResult, setActiveResult] = useState<LessonResult | null>(null);
@@ -171,7 +169,7 @@ export const ProType150App: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 pt-4 pb-10">
+    <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12">
       {/* Mobile Notice */}
       <div className="md:hidden bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_12px_36px_rgba(109,40,217,0.06)] text-center my-6">
         <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-2xl">
@@ -193,14 +191,14 @@ export const ProType150App: React.FC = () => {
         </button>
       </div>
 
-      {/* Desktop Layout */}
+      {/* Desktop Layout - Spacious 1400px Grid */}
       <div className="hidden md:block">
         {/* Bento Grid Header */}
-        <div className="grid grid-cols-12 gap-4 mb-5">
+        <div className="grid grid-cols-12 gap-5 mb-6">
           {/* Card 1: Lesson Information & Sound Toggle */}
-          <div className="col-span-6 bg-white rounded-3xl p-6 md:p-7 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+          <div className="col-span-6 bg-white rounded-3xl p-6 md:p-8 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
                 <span className="text-xs font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-3.5 py-1 rounded-full border border-purple-200/70 shadow-sm">
                   STAGE {stageNumber} / 10
                 </span>
@@ -230,28 +228,28 @@ export const ProType150App: React.FC = () => {
               </button>
             </div>
 
-            <div className="mt-3">
-              <div className="border-l-[4px] border-[#6d28d9] pl-3.5 py-0.5">
-                <h1 className="text-2xl md:text-[26px] font-black text-slate-900 tracking-tight leading-snug">
+            <div className="mt-4">
+              <div className="border-l-[4px] border-[#6d28d9] pl-4 py-0.5">
+                <h1 className="text-2xl md:text-[28px] font-black text-slate-900 tracking-tight leading-snug">
                   {currentLesson.title}
                 </h1>
               </div>
               {currentLesson.instructions && (
-                <p className="text-xs md:text-sm text-slate-400 font-medium mt-1.5 pl-4 line-clamp-1">
+                <p className="text-xs md:text-sm text-slate-500 font-medium mt-2 pl-4 line-clamp-1">
                   {currentLesson.instructions}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Card 2: Target Speed (with Lightning icon & Faded Chart Watermark) */}
-          <div className="col-span-3 bg-white rounded-3xl p-6 md:p-7 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between relative overflow-hidden">
+          {/* Card 2: Target Speed */}
+          <div className="col-span-3 bg-white rounded-3xl p-6 md:p-8 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between relative overflow-hidden">
             <div className="flex items-center gap-1.5 text-slate-400">
               <LightningIcon />
               <span className="text-[11px] font-black uppercase tracking-widest">TARGET SPEED</span>
             </div>
             
-            <div className="relative my-1">
+            <div className="relative my-2">
               <div className="flex items-baseline gap-1.5">
                 <span className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight font-mono">
                   {targetWpmValue}
@@ -268,8 +266,8 @@ export const ProType150App: React.FC = () => {
             </div>
           </div>
 
-          {/* Card 3: Curriculum (Clean - No watermark icon above) */}
-          <div className="col-span-3 bg-white rounded-3xl p-6 md:p-7 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
+          {/* Card 3: Curriculum */}
+          <div className="col-span-3 bg-white rounded-3xl p-6 md:p-8 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-slate-400">
                 <TrophyIcon />
@@ -280,7 +278,7 @@ export const ProType150App: React.FC = () => {
               </span>
             </div>
 
-            <div className="my-1">
+            <div className="my-2">
               <span className="text-xs font-bold text-slate-400 block">Course Progress</span>
               <span className="text-sm font-black text-slate-800">150 Skill Lessons</span>
             </div>
@@ -298,7 +296,7 @@ export const ProType150App: React.FC = () => {
         </div>
 
         {/* 5-Step Interactive Lesson Player */}
-        <div className="mb-4">
+        <div className="mb-6">
           <InteractiveLessonPlayer
             key={`${currentLesson.id}-${restartCounter}`}
             lesson={currentLesson}
@@ -309,7 +307,7 @@ export const ProType150App: React.FC = () => {
           />
         </div>
 
-        {/* Lesson Select Modal */}
+        {/* Lesson Select Modal with Lock Logic */}
         <LessonSelectModal
           isOpen={isMapOpen}
           curriculum={curriculum}
@@ -335,7 +333,7 @@ export const ProType150App: React.FC = () => {
       </div>
 
       {/* Community Section inside 150 Lessons Course View */}
-      <div className="mt-8 border-t border-purple-100/70 pt-6">
+      <div className="mt-10 border-t border-purple-100/70 pt-8">
         <CommunitySection
           onStartPractice={() => {
             window.scrollTo({ top: 0, behavior: "smooth" });
