@@ -6,7 +6,6 @@ const BASE_ALPHABET = [
   "v", "m", "c", ",", "b", "n", ".", "x", "z", "/", " "
 ];
 
-// Clean capital letters array (prevents line-truncation errors)
 const ALL_CAPS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 export const STAGE_5_LESSONS: Lesson[] = [
