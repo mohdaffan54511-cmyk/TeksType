@@ -15,6 +15,7 @@ import { STAGE_10_LESSONS } from "./data/stage10Lessons";
 import { InteractiveLessonPlayer } from "./components/InteractiveLessonPlayer";
 import { LessonSelectModal } from "./components/LessonSelectModal";
 import { ResultModal } from "./components/ResultModal";
+import CommunitySection from "../../components/CommunitySection";
 
 const SOUND_STORAGE_KEY = "typeperfectly_150_sound";
 
@@ -170,7 +171,7 @@ export const ProType150App: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 pt-4 pb-6">
+    <div className="w-full max-w-5xl mx-auto px-4 pt-4 pb-10">
       {/* Mobile Notice */}
       <div className="md:hidden bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_12px_36px_rgba(109,40,217,0.06)] text-center my-6">
         <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-2xl">
@@ -267,7 +268,7 @@ export const ProType150App: React.FC = () => {
             </div>
           </div>
 
-          {/* Card 3: Curriculum (Cleaned Up - No floating watermark) */}
+          {/* Card 3: Curriculum (Clean - No watermark icon above) */}
           <div className="col-span-3 bg-white rounded-3xl p-6 md:p-7 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-slate-400">
@@ -289,51 +290,4 @@ export const ProType150App: React.FC = () => {
               onClick={() => setIsMapOpen(true)}
               className="w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs md:text-sm font-black py-3 px-4 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
             >
-              <MapIcon />
-              <span>150 Lessons Map</span>
-              <span>→</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 5-Step Interactive Lesson Player */}
-        <div className="mb-4">
-          <InteractiveLessonPlayer
-            key={`${currentLesson.id}-${restartCounter}`}
-            lesson={currentLesson}
-            soundEnabled={soundEnabled}
-            onComplete={handleLessonComplete}
-            onRestart={handleRetry}
-            onSelectLessonRequest={() => setIsMapOpen(true)}
-          />
-        </div>
-
-        {/* Lesson Select Modal */}
-        <LessonSelectModal
-          isOpen={isMapOpen}
-          curriculum={curriculum}
-          progress={progress}
-          currentLessonId={currentLesson.id}
-          onSelectLesson={(lessonId: number) => {
-            setCurrentLessonId(lessonId);
-            setIsMapOpen(false);
-          }}
-          onClose={() => setIsMapOpen(false)}
-        />
-
-        {/* Result Modal */}
-        {activeResult && (
-          <ResultModal
-            result={activeResult}
-            lesson={currentLesson}
-            onNext={handleNextLesson}
-            onRetry={handleRetry}
-            onClose={() => setActiveResult(null)}
-          />
-        )}
-      </div>
-    </div>
-  );
-};
-
-export default ProType150App;
+              <Map
