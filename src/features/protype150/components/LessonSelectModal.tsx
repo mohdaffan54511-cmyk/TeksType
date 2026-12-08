@@ -22,9 +22,9 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   if (!isOpen) return null;
 
   const completedMap = (progress as any)?.completedLessons || {};
+  const unlockedLessonId = progress?.unlockedLessonId || 1;
   const totalPossibleStars = curriculum.length * 4;
 
-  // Clamped star calculation: each lesson contributes between 0 and 4 stars
   const totalEarnedStars = Object.values(completedMap).reduce((acc: number, val: any) => {
     const rawStars = typeof val === "number" ? val : val?.stars || 0;
     const safeStars = Math.max(0, Math.min(4, Number(rawStars) || 0));
@@ -45,8 +45,8 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
-      <div className="relative w-full max-w-4xl max-h-[85vh] bg-white border border-purple-100 rounded-[32px] p-6 sm:p-8 shadow-[0_30px_90px_rgba(109,40,217,0.18)] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md animate-fade-in">
+      <div className="relative w-full max-w-5xl max-h-[88vh] bg-white border border-purple-100 rounded-[32px] p-6 sm:p-8 shadow-[0_30px_90px_rgba(109,40,217,0.2)] flex flex-col">
         
         {/* Header */}
         <div className="flex items-center justify-between pb-6 border-b border-purple-100">
@@ -61,9 +61,12 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
               <span>Total Stars:</span>
               <span className="text-amber-500 font-black">★ {totalEarnedStars}</span>
               <span className="text-slate-400">/ {totalPossibleStars}</span>
+              <span className="text-slate-300">•</span>
+              <span className="text-emerald-600 font-bold">Unlocked up to Lesson {unlockedLessonId}</span>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center text-sm font-bold transition-colors cursor-pointer border border-slate-200/60"
           >
@@ -83,29 +86,39 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                   const isCurrent = les.id === currentLessonId;
                   const lessonResult = completedMap[les.id];
                   const isCompleted = Boolean(lessonResult);
+                  const isLocked = les.id > unlockedLessonId;
                   const rawStars = typeof lessonResult === "number" ? lessonResult : lessonResult?.stars || 0;
                   const stars = Math.max(0, Math.min(4, Number(rawStars) || 0));
 
                   return (
                     <button
                       key={les.id}
-                      onClick={() => onSelectLesson(les.id)}
-                      className={`h-14 rounded-2xl flex flex-col items-center justify-center text-xs font-bold transition-all cursor-pointer border ${
+                      type="button"
+                      disabled={isLocked}
+                      onClick={() => !isLocked && onSelectLesson(les.id)}
+                      className={`h-14 rounded-2xl flex flex-col items-center justify-center text-xs font-bold transition-all border ${
                         isCurrent
-                          ? "bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white border-[#6d28d9] shadow-[0_6px_18px_rgba(109,40,217,0.35)] scale-105"
+                          ? "bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white border-[#6d28d9] shadow-[0_6px_18px_rgba(109,40,217,0.35)] scale-105 cursor-pointer"
+                          : isLocked
+                          ? "bg-slate-100/70 text-slate-400 border-slate-200/50 cursor-not-allowed opacity-60"
                           : isCompleted
-                          ? "bg-purple-50/70 text-slate-800 border-purple-200/80 hover:bg-purple-100/70"
-                          : "bg-slate-50 text-slate-400 border-slate-200/60 hover:border-purple-200 hover:bg-white"
+                          ? "bg-purple-50/70 text-slate-800 border-purple-200/80 hover:bg-purple-100/70 cursor-pointer"
+                          : "bg-white text-slate-700 border-purple-200 hover:border-purple-300 hover:bg-purple-50/30 cursor-pointer shadow-sm"
                       }`}
                     >
-                      <span className="font-extrabold">L-{les.id}</span>
+                      <span className="font-extrabold flex items-center gap-1">
+                        L-{les.id}
+                        {isLocked && <span className="text-[10px]">🔒</span>}
+                      </span>
                       <div className="text-[10px] mt-0.5 leading-none">
-                        {isCompleted ? (
+                        {isLocked ? (
+                          <span className="text-slate-400 text-[9px] font-medium">Locked</span>
+                        ) : isCompleted ? (
                           <span className={isCurrent ? "text-white" : "text-amber-500"}>
                             {"★".repeat(stars)}
                           </span>
                         ) : (
-                          <span className="text-slate-300 font-mono text-[9px]">-</span>
+                          <span className="text-emerald-500 font-bold text-[9px]">Open</span>
                         )}
                       </div>
                     </button>
