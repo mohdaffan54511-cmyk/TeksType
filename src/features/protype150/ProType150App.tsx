@@ -37,20 +37,20 @@ const TrophyIcon = () => (
   </svg>
 );
 
-const BookWatermark = () => (
-  <svg className="w-14 h-14 stroke-purple-200/50 opacity-60" viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-    <path d="M6 6h10" />
-    <path d="M6 10h10" />
-  </svg>
-);
-
 const FadedBarChart = () => (
   <svg className="w-16 h-12 fill-purple-100/70" viewBox="0 0 60 40">
     <rect x="5" y="22" width="9" height="18" rx="2" />
     <rect x="18" y="14" width="9" height="26" rx="2" />
     <rect x="31" y="6" width="9" height="34" rx="2" />
     <rect x="44" y="0" width="9" height="40" rx="2" />
+  </svg>
+);
+
+const MapIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+    <line x1="9" x2="9" y1="3" y2="18" />
+    <line x1="15" x2="15" y1="6" y2="21" />
   </svg>
 );
 
@@ -170,7 +170,7 @@ export const ProType150App: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 pt-3 pb-6">
+    <div className="w-full max-w-5xl mx-auto px-4 pt-4 pb-6">
       {/* Mobile Notice */}
       <div className="md:hidden bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_12px_36px_rgba(109,40,217,0.06)] text-center my-6">
         <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-2xl">
@@ -195,12 +195,12 @@ export const ProType150App: React.FC = () => {
       {/* Desktop Layout */}
       <div className="hidden md:block">
         {/* Bento Grid Header */}
-        <div className="grid grid-cols-12 gap-3.5 mb-4">
+        <div className="grid grid-cols-12 gap-4 mb-5">
           {/* Card 1: Lesson Information & Sound Toggle */}
-          <div className="col-span-6 bg-white rounded-3xl p-5 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
+          <div className="col-span-6 bg-white rounded-3xl p-6 md:p-7 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200/70">
+                <span className="text-xs font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-3.5 py-1 rounded-full border border-purple-200/70 shadow-sm">
                   STAGE {stageNumber} / 10
                 </span>
                 <span className="text-xs font-bold text-slate-400">Lesson L-{currentLesson.id}</span>
@@ -209,7 +209,7 @@ export const ProType150App: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleSound}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all cursor-pointer ${
                   soundEnabled
                     ? "bg-[#6d28d9] text-white border-[#6d28d9] shadow-sm shadow-purple-500/20"
                     : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
@@ -229,15 +229,14 @@ export const ProType150App: React.FC = () => {
               </button>
             </div>
 
-            <div className="mt-2.5">
-              {/* Vertical Accent Border as seen in the mockup */}
-              <div className="border-l-[3.5px] border-[#6d28d9] pl-3 py-0.5">
-                <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+            <div className="mt-3">
+              <div className="border-l-[4px] border-[#6d28d9] pl-3.5 py-0.5">
+                <h1 className="text-2xl md:text-[26px] font-black text-slate-900 tracking-tight leading-snug">
                   {currentLesson.title}
                 </h1>
               </div>
               {currentLesson.instructions && (
-                <p className="text-xs text-slate-400 font-medium mt-1 pl-3.5 line-clamp-1">
+                <p className="text-xs md:text-sm text-slate-400 font-medium mt-1.5 pl-4 line-clamp-1">
                   {currentLesson.instructions}
                 </p>
               )}
@@ -245,53 +244,53 @@ export const ProType150App: React.FC = () => {
           </div>
 
           {/* Card 2: Target Speed (with Lightning icon & Faded Chart Watermark) */}
-          <div className="col-span-3 bg-white rounded-3xl p-5 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between relative overflow-hidden">
+          <div className="col-span-3 bg-white rounded-3xl p-6 md:p-7 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between relative overflow-hidden">
             <div className="flex items-center gap-1.5 text-slate-400">
               <LightningIcon />
-              <span className="text-[10px] font-black uppercase tracking-widest">TARGET SPEED</span>
+              <span className="text-[11px] font-black uppercase tracking-widest">TARGET SPEED</span>
             </div>
             
             <div className="relative my-1">
-              <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black text-slate-900 tracking-tight font-mono">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight font-mono">
                   {targetWpmValue}
                 </span>
-                <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide">WPM</span>
+                <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wider">WPM</span>
               </div>
-              {/* Background Chart Watermark */}
               <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none">
                 <FadedBarChart />
               </div>
             </div>
 
-            <div className="text-[11px] font-bold text-slate-400">
+            <div className="text-xs font-bold text-slate-400">
               Min Accuracy: <span className="text-slate-800 font-black">{minAccuracyValue}%</span>
             </div>
           </div>
 
-          {/* Card 3: Curriculum (with Trophy icon & Faded Book Watermark) */}
-          <div className="col-span-3 bg-white rounded-3xl p-5 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between relative overflow-hidden">
+          {/* Card 3: Curriculum (Cleaned Up - No floating watermark) */}
+          <div className="col-span-3 bg-white rounded-3xl p-6 md:p-7 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-slate-400">
                 <TrophyIcon />
-                <span className="text-[10px] font-black uppercase tracking-widest">CURRICULUM</span>
+                <span className="text-[11px] font-black uppercase tracking-widest">CURRICULUM</span>
               </div>
-              <span className="text-xs font-black text-amber-500 flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/70 shadow-sm">
+              <span className="text-xs font-black text-amber-500 flex items-center gap-1 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/70 shadow-sm">
                 ★ {totalStars}
               </span>
             </div>
 
-            {/* Background Book Watermark */}
-            <div className="absolute right-4 top-10 pointer-events-none">
-              <BookWatermark />
+            <div className="my-1">
+              <span className="text-xs font-bold text-slate-400 block">Course Progress</span>
+              <span className="text-sm font-black text-slate-800">150 Skill Lessons</span>
             </div>
 
             <button
               type="button"
               onClick={() => setIsMapOpen(true)}
-              className="mt-3 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs font-black py-2.5 px-4 rounded-xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs md:text-sm font-black py-3 px-4 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
             >
-              <span>📖 150 Lessons Map</span>
+              <MapIcon />
+              <span>150 Lessons Map</span>
               <span>→</span>
             </button>
           </div>
