@@ -6,7 +6,7 @@ const BASE_ALPHABET = [
   "v", "m", "c", ",", "b", "n", ".", "x", "z", "/", " "
 ];
 
-// Helper array for all 26 capital letters (prevents line-truncation build errors)
+// Clean capital letters array (prevents line-truncation errors)
 const ALL_CAPS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 export const STAGE_5_LESSONS: Lesson[] = [
@@ -406,7 +406,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
     text: "Every new day brings a fresh chance. We learn by practice.",
     learn: {
       concept: "Sentence-Initial Capitalization",
-      explanation: "In real-world typing, sentences always begin with a capital letter following a period and space. Practice the sequence: period (.) ➔ spacebar ➔ Shift + Letter.",
+      explanation: "In real-world typing, sentences always begin with a capital letter following a period and space. Practice the sequence: period (.) -> spacebar -> Shift + Letter.",
       tips: [
         "Make the transition from period to space to capital letter one fluid movement.",
         "Release Shift immediately after the first letter of the sentence."
