@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Lesson, LessonResult } from "../types/lessonTypes";
 
-// Crisp Modern SVG Icons (Matches Lucide & Zero External Dependencies)
+// Zero-Dependency Modern SVG Icons
 const GaugeIcon = ({ className = "w-6 h-6 text-purple-600" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="m12 14 4-4" />
@@ -72,7 +72,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
   const [errorCount, setErrorCount] = useState<number>(0);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
 
   const playClickSound = useCallback(
@@ -93,7 +93,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
         osc.start();
         osc.stop(audioCtx.currentTime + 0.05);
       } catch {
-        // audio context fallback
+        // audio fallback
       }
     },
     [soundEnabled]
@@ -135,6 +135,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
     setErrorCount(0);
     setIsCompleted(false);
     if (timerRef.current) clearInterval(timerRef.current);
+    setTimeout(() => containerRef.current?.focus(), 50);
   }, []);
 
   const handleStepChange = (step: StepType) => {
@@ -156,7 +157,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
 
   useEffect(() => {
     if (["guided", "independent", "challenge"].includes(currentStep)) {
-      inputRef.current?.focus();
+      containerRef.current?.focus();
     }
   }, [currentStep, drillIndex]);
 
@@ -176,84 +177,114 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
     };
   }, [userInput.length, errorCount, elapsedSeconds]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Clean Direct Keystroke Handler (Zero Browser Autocomplete / Popups)
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      resetTypingState();
+      return;
+    }
+
+    if (e.key === "Enter") {
+      if (currentStep === "learn") {
+        e.preventDefault();
+        handleStepChange("demonstration");
+        return;
+      }
+      if (currentStep === "demonstration") {
+        e.preventDefault();
+        handleStepChange("guided");
+        return;
+      }
+      if (isCompleted) {
+        e.preventDefault();
+        if (currentStep === "guided") {
+          const drills = lesson.guidedDrills || [];
+          if (drillIndex < drills.length - 1) {
+            setDrillIndex((prev) => prev + 1);
+            resetTypingState();
+          } else {
+            handleStepChange("independent");
+          }
+        } else if (currentStep === "independent") {
+          const indep = lesson.independentDrills || [];
+          if (drillIndex < indep.length - 1) {
+            setDrillIndex((prev) => prev + 1);
+            resetTypingState();
+          } else {
+            handleStepChange("challenge");
+          }
+        }
+        return;
+      }
+    }
+
     if (isCompleted) return;
 
-    const val = e.target.value;
-    if (!startTime) {
-      setStartTime(Date.now());
-    }
-
-    const charIndex = val.length - 1;
-    if (charIndex >= 0 && charIndex < formattedTargetText.length) {
-      if (val[charIndex] !== formattedTargetText[charIndex]) {
-        setErrorCount((prev) => prev + 1);
-        playClickSound(true);
-      } else {
+    // Handle Backspace
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      if (userInput.length > 0) {
         playClickSound(false);
+        setUserInput((prev) => prev.slice(0, -1));
       }
+      return;
     }
 
-    setUserInput(val);
-
-    if (val.length >= formattedTargetText.length) {
-      setIsCompleted(true);
-      if (timerRef.current) clearInterval(timerRef.current);
-
-      const finalWpm = stats.wpm;
-      const finalAcc = stats.accuracy;
-      const targetWpm = lesson.targetWpm || 15;
-      const minAcc = lesson.minAccuracy || 95;
-      const passed = finalWpm >= targetWpm && finalAcc >= minAcc;
-
-      if (currentStep === "challenge") {
-        onComplete({
-          lessonId: lesson.id,
-          wpm: finalWpm,
-          accuracy: finalAcc,
-          passed,
-          starsEarned: passed ? 4 : 2,
-          completedAt: new Date().toISOString()
-        });
+    // Handle Single Printable Keystrokes (Letters, Numbers, Symbols, Space)
+    if (e.key.length === 1) {
+      if (e.key === " ") {
+        e.preventDefault(); // Prevents page scrolling down on Space
       }
-    }
-  };
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter") {
-        if (currentStep === "learn") {
-          e.preventDefault();
-          handleStepChange("demonstration");
-        } else if (currentStep === "demonstration") {
-          e.preventDefault();
-          handleStepChange("guided");
-        } else if (isCompleted) {
-          e.preventDefault();
-          if (currentStep === "guided") {
-            const drills = lesson.guidedDrills || [];
-            if (drillIndex < drills.length - 1) {
-              setDrillIndex((prev) => prev + 1);
-              resetTypingState();
-            } else {
-              handleStepChange("independent");
-            }
-          } else if (currentStep === "independent") {
-            const indep = lesson.independentDrills || [];
-            if (drillIndex < indep.length - 1) {
-              setDrillIndex((prev) => prev + 1);
-              resetTypingState();
-            } else {
-              handleStepChange("challenge");
-            }
+      const now = Date.now();
+      if (!startTime) {
+        setStartTime(now);
+      }
+
+      const currentIndex = userInput.length;
+      if (currentIndex < formattedTargetText.length) {
+        const expected = formattedTargetText[currentIndex];
+        if (e.key !== expected) {
+          setErrorCount((c) => c + 1);
+          playClickSound(true);
+        } else {
+          playClickSound(false);
+        }
+
+        const nextVal = userInput + e.key;
+        setUserInput(nextVal);
+
+        if (nextVal.length >= formattedTargetText.length) {
+          setIsCompleted(true);
+          if (timerRef.current) clearInterval(timerRef.current);
+
+          const finalWpm = stats.wpm;
+          const finalAcc = stats.accuracy;
+          const targetWpm = lesson.targetWpm || 15;
+          const minAcc = lesson.minAccuracy || 95;
+          const passed = finalWpm >= targetWpm && finalAcc >= minAcc;
+
+          if (currentStep === "challenge") {
+            onComplete({
+              lessonId: lesson.id,
+              netWpm: finalWpm,
+              grossWpm: finalWpm,
+              wpm: finalWpm,
+              accuracy: finalAcc,
+              passed,
+              stars: passed ? 4 : 2,
+              timeSpentSeconds: elapsedSeconds,
+              errorsByChar: {},
+              completedAt: new Date().toISOString()
+            } as any);
           }
         }
       }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentStep, isCompleted, drillIndex, lesson, resetTypingState]);
+    }
+  };
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -391,9 +422,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       {/* Steps 3, 4, 5: Interactive Typing Practice (WPM, ACC, TIME) */}
       {["guided", "independent", "challenge"].includes(currentStep) && (
         <div className="p-6 md:p-8 space-y-6">
-          {/* =========================================================================
-              PROPORTIONAL & PROMINENT STATS CARDS (WPM, ACC, TIME)
-             ========================================================================= */}
+          {/* Proportional & Prominent Stats Cards */}
           <div className="grid grid-cols-3 gap-4 md:gap-5">
             {/* WPM Stat Card */}
             <div className="bg-white rounded-2xl p-4 md:p-5 border border-purple-100 shadow-[0_4px_16px_rgba(109,40,217,0.04)] flex items-center gap-4 transition-all hover:border-purple-200">
@@ -449,34 +478,23 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             </div>
           </div>
 
-          {/* =========================================================================
-              ENLARGED TYPING STUDIO CANVAS (High Readability & Contrast)
-             ========================================================================= */}
+          {/* Direct Focusable Typing Studio (NO INPUT TAG = NO POPUPS) */}
           <div
-            onClick={() => inputRef.current?.focus()}
-            className="relative bg-slate-50/70 rounded-3xl p-8 md:p-12 border-2 border-purple-100/90 focus-within:border-purple-300 min-h-[200px] md:min-h-[230px] flex items-center justify-start cursor-text select-none overflow-hidden transition-all shadow-inner"
+            ref={containerRef}
+            tabIndex={0}
+            onKeyDown={handleKeyDown}
+            onClick={() => containerRef.current?.focus()}
+            className="relative bg-slate-50/70 rounded-3xl p-8 md:p-12 border-2 border-purple-100/90 focus:border-purple-400 focus:outline-none min-h-[200px] md:min-h-[230px] flex items-center justify-start cursor-text select-none overflow-hidden transition-all shadow-inner"
           >
-            <input
-              ref={inputRef}
-              type="text"
-              value={userInput}
-              onChange={handleInputChange}
-              className="absolute inset-0 opacity-0 cursor-default"
-              autoCapitalize="off"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck="false"
-            />
-
-            {/* Large 30px Font Size with High-Contrast Upcoming Characters */}
+            {/* High Readability Typography with Glowing Caret Bar */}
             <div className="text-2xl sm:text-3xl md:text-[32px] font-mono leading-[2.1] tracking-wider break-words max-w-4xl">
               {formattedTargetText.split("").map((char, index) => {
-                let colorClass = "text-slate-400"; // clearly visible untyped text
+                let colorClass = "text-slate-400"; // high visibility pending text
                 const userChar = userInput[index];
 
                 if (index < userInput.length) {
                   if (userChar === char) {
-                    colorClass = "text-[#6d28d9] font-black"; // correct typed
+                    colorClass = "text-[#6d28d9] font-black"; // correct typed text
                   } else {
                     colorClass = "text-rose-600 bg-rose-100/90 rounded px-1 underline font-black"; // error
                   }
