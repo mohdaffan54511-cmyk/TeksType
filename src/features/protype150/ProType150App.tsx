@@ -10,6 +10,7 @@ import { STAGE_5_LESSONS } from "./data/stage5Lessons";
 import { STAGE_6_LESSONS } from "./data/stage6Lessons";
 import { STAGE_7_LESSONS } from "./data/stage7Lessons";
 import { STAGE_8_LESSONS } from "./data/stage8Lessons";
+import { STAGE_9_LESSONS } from "./data/stage9Lessons";
 import { InteractiveLessonPlayer } from "./components/InteractiveLessonPlayer";
 import { LessonSelectModal } from "./components/LessonSelectModal";
 import { ResultModal } from "./components/ResultModal";
@@ -29,6 +30,7 @@ export const ProType150App: React.FC = () => {
     STAGE_6_LESSONS.forEach((l) => authoredMap.set(l.id, l));
     STAGE_7_LESSONS.forEach((l) => authoredMap.set(l.id, l));
     STAGE_8_LESSONS.forEach((l) => authoredMap.set(l.id, l));
+    STAGE_9_LESSONS.forEach((l) => authoredMap.set(l.id, l));
 
     return baseCurriculum.map((base) => {
       const authored = authoredMap.get(base.id);
