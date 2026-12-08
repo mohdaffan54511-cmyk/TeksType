@@ -5,6 +5,7 @@ import { loadUserProgress, saveLessonResult, UserProgress } from "./services/sto
 import { STAGE_1_LESSONS } from "./data/stage1Lessons";
 import { STAGE_2_LESSONS } from "./data/stage2Lessons";
 import { STAGE_3_LESSONS } from "./data/stage3Lessons";
+import { STAGE_4_LESSONS } from "./data/stage4Lessons";
 import { InteractiveLessonPlayer } from "./components/InteractiveLessonPlayer";
 import { LessonSelectModal } from "./components/LessonSelectModal";
 import { ResultModal } from "./components/ResultModal";
@@ -12,13 +13,14 @@ import { ResultModal } from "./components/ResultModal";
 const SOUND_STORAGE_KEY = "typeperfectly_150_sound";
 
 export const ProType150App: React.FC = () => {
-  // Combine base generated curriculum with Stage 1, Stage 2, and Stage 3 rich interactive lessons
+  // Combine base generated curriculum with authored interactive stages
   const curriculum = useMemo(() => {
     const baseCurriculum = generate150Curriculum();
     const authoredMap = new Map<number, Lesson>();
     STAGE_1_LESSONS.forEach((l) => authoredMap.set(l.id, l));
     STAGE_2_LESSONS.forEach((l) => authoredMap.set(l.id, l));
     STAGE_3_LESSONS.forEach((l) => authoredMap.set(l.id, l));
+    STAGE_4_LESSONS.forEach((l) => authoredMap.set(l.id, l));
 
     return baseCurriculum.map((base) => {
       const authored = authoredMap.get(base.id);
