@@ -290,4 +290,60 @@ export const ProType150App: React.FC = () => {
               onClick={() => setIsMapOpen(true)}
               className="w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs md:text-sm font-black py-3 px-4 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
             >
-              <Map
+              <MapIcon />
+              <span>150 Lessons Map</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 5-Step Interactive Lesson Player */}
+        <div className="mb-4">
+          <InteractiveLessonPlayer
+            key={`${currentLesson.id}-${restartCounter}`}
+            lesson={currentLesson}
+            soundEnabled={soundEnabled}
+            onComplete={handleLessonComplete}
+            onRestart={handleRetry}
+            onSelectLessonRequest={() => setIsMapOpen(true)}
+          />
+        </div>
+
+        {/* Lesson Select Modal */}
+        <LessonSelectModal
+          isOpen={isMapOpen}
+          curriculum={curriculum}
+          progress={progress}
+          currentLessonId={currentLesson.id}
+          onSelectLesson={(lessonId: number) => {
+            setCurrentLessonId(lessonId);
+            setIsMapOpen(false);
+          }}
+          onClose={() => setIsMapOpen(false)}
+        />
+
+        {/* Result Modal */}
+        {activeResult && (
+          <ResultModal
+            result={activeResult}
+            lesson={currentLesson}
+            onNext={handleNextLesson}
+            onRetry={handleRetry}
+            onClose={() => setActiveResult(null)}
+          />
+        )}
+      </div>
+
+      {/* Community Section inside 150 Lessons Course View */}
+      <div className="mt-8 border-t border-purple-100/70 pt-6">
+        <CommunitySection
+          onStartPractice={() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default ProType150App;
