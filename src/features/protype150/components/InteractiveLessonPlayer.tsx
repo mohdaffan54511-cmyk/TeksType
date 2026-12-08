@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Lesson, LessonResult } from "../types/lessonTypes";
 
-// ==========================================
-// ZERO-DEPENDENCY INLINE SVG ICONS & WATERMARKS
-// ==========================================
+// Zero-Dependency Modern SVG Icons & Watermarks
 const SpeedometerIcon = () => (
   <svg className="w-5 h-5 text-[#6d28d9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="m12 14 4-4" />
@@ -26,7 +24,7 @@ const StopwatchIcon = () => (
   </svg>
 );
 
-// Faded watermarks for the 3 stat cards
+// Faded watermarks for stats cards
 const WaveWatermark = () => (
   <svg className="w-24 h-12 stroke-purple-300 opacity-60" viewBox="0 0 100 40" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M 5 30 Q 25 10, 45 25 T 85 10 T 95 15" />
@@ -220,7 +218,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
     };
   }, [userInput.length, errorCount, elapsedSeconds]);
 
-  // Direct keystroke capture without input tag (prevents Windows text prediction boxes)
+  // Clean direct keydown engine (zero prediction popups)
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
@@ -334,7 +332,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
   };
 
   return (
-    <div className="w-full bg-white rounded-[32px] border border-purple-100/90 shadow-[0_12px_44px_rgba(109,40,217,0.06)] overflow-hidden transition-all duration-300">
+    <div className="w-full bg-white rounded-[32px] border border-purple-100 shadow-[0_12px_44px_rgba(109,40,217,0.06)] overflow-hidden transition-all duration-300">
       {/* Step Header & Segmented Pill Switcher */}
       <div className="px-6 md:px-8 py-4 border-b border-purple-50 flex flex-wrap items-center justify-between gap-3 bg-white">
         <div className="flex items-center gap-2">
@@ -466,14 +464,12 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       {/* Steps 3, 4, 5: Interactive Typing Practice (WPM, ACC, TIME) */}
       {["guided", "independent", "challenge"].includes(currentStep) && (
         <div className="p-6 md:p-8 space-y-6">
-          {/* =========================================================================
-              EXACT MOCKUP STATS CARDS (WPM, ACC, TIME WITH GRAPHIC WATERMARKS)
-             ========================================================================= */}
+          {/* Exact Mockup Stats Cards with Graphic Watermarks */}
           <div className="grid grid-cols-3 gap-4 md:gap-5">
             {/* Card 1: WPM SPEED Card */}
-            <div className="bg-[#fbf9fe] rounded-3xl p-4 md:p-5 border border-purple-100 shadow-[0_4px_16px_rgba(109,40,217,0.03)] flex items-center justify-between relative overflow-hidden">
-              <div className="flex items-center gap-3.5 z-10">
-                <div className="w-11 h-11 rounded-2xl bg-purple-100/60 text-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-sm">
+            <div className="bg-[#fbf9fe] rounded-3xl p-5 md:p-6 border border-purple-100 shadow-[0_4px_16px_rgba(109,40,217,0.03)] flex items-center justify-between relative overflow-hidden">
+              <div className="flex items-center gap-4 z-10">
+                <div className="w-12 h-12 rounded-2xl bg-purple-100/60 text-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-sm">
                   <SpeedometerIcon />
                 </div>
                 <div>
@@ -481,23 +477,22 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                     WPM SPEED
                   </span>
                   <div className="flex items-baseline gap-1 mt-0.5">
-                    <span className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight font-mono">
+                    <span className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-mono">
                       {stats.wpm}
                     </span>
                     <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide">WPM</span>
                   </div>
                 </div>
               </div>
-              {/* Subtle sparkline wave watermark on right */}
               <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
                 <WaveWatermark />
               </div>
             </div>
 
             {/* Card 2: ACCURACY Card */}
-            <div className="bg-[#f7fcf9] rounded-3xl p-4 md:p-5 border border-emerald-200/70 shadow-[0_4px_16px_rgba(16,185,129,0.03)] flex items-center justify-between relative overflow-hidden">
-              <div className="flex items-center gap-3.5 z-10">
-                <div className="w-11 h-11 rounded-2xl bg-emerald-100/70 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+            <div className="bg-[#f7fcf9] rounded-3xl p-5 md:p-6 border border-emerald-200/70 shadow-[0_4px_16px_rgba(16,185,129,0.03)] flex items-center justify-between relative overflow-hidden">
+              <div className="flex items-center gap-4 z-10">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100/70 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-sm">
                   <CheckCircleIcon />
                 </div>
                 <div>
@@ -505,22 +500,21 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                     ACCURACY
                   </span>
                   <div className="flex items-baseline mt-0.5">
-                    <span className="text-2xl md:text-3xl font-black text-emerald-600 tracking-tight font-mono">
+                    <span className="text-3xl md:text-4xl font-black text-emerald-600 tracking-tight font-mono">
                       {stats.accuracy}%
                     </span>
                   </div>
                 </div>
               </div>
-              {/* Subtle bar chart watermark on right */}
               <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                 <BarsWatermark />
               </div>
             </div>
 
             {/* Card 3: ELAPSED TIME Card */}
-            <div className="bg-[#fffdf8] rounded-3xl p-4 md:p-5 border border-amber-200/70 shadow-[0_4px_16px_rgba(245,158,11,0.03)] flex items-center justify-between relative overflow-hidden">
-              <div className="flex items-center gap-3.5 z-10">
-                <div className="w-11 h-11 rounded-2xl bg-amber-100/70 text-amber-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+            <div className="bg-[#fffdf8] rounded-3xl p-5 md:p-6 border border-amber-200/70 shadow-[0_4px_16px_rgba(245,158,11,0.03)] flex items-center justify-between relative overflow-hidden">
+              <div className="flex items-center gap-4 z-10">
+                <div className="w-12 h-12 rounded-2xl bg-amber-100/70 text-amber-600 flex items-center justify-center flex-shrink-0 shadow-sm">
                   <StopwatchIcon />
                 </div>
                 <div>
@@ -528,40 +522,37 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                     ELAPSED TIME
                   </span>
                   <div className="flex items-baseline mt-0.5">
-                    <span className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight font-mono">
+                    <span className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-mono">
                       {formatTime(stats.timeElapsed)}
                     </span>
                   </div>
                 </div>
               </div>
-              {/* Subtle clock watermark on right */}
               <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                 <ClockWatermark />
               </div>
             </div>
           </div>
 
-          {/* =========================================================================
-              CLEAN MODERN TYPING STUDIO CANVAS (Direct tabIndex focus)
-             ========================================================================= */}
+          {/* Clean Modern Typing Studio Canvas */}
           <div
             ref={containerRef}
             tabIndex={0}
             onKeyDown={handleKeyDown}
             onClick={() => containerRef.current?.focus()}
-            className="relative bg-white rounded-3xl p-8 md:p-12 border-2 border-purple-200/90 focus:border-purple-400 focus:outline-none min-h-[170px] md:min-h-[200px] flex items-center justify-start cursor-text select-none overflow-hidden transition-all shadow-[0_4px_24px_rgba(109,40,217,0.04)]"
+            className="relative bg-white rounded-3xl p-8 md:p-12 border-2 border-purple-200/90 focus:border-purple-400 focus:outline-none min-h-[190px] md:min-h-[220px] flex items-center justify-start cursor-text select-none overflow-hidden transition-all shadow-[0_4px_24px_rgba(109,40,217,0.04)]"
           >
-            {/* High Readability Typography with Glowing Caret Bar */}
-            <div className="text-2xl sm:text-3xl md:text-[34px] font-mono leading-[2.1] tracking-wider break-words max-w-4xl">
+            {/* Enlarged typography with high contrast */}
+            <div className="text-2xl sm:text-3xl md:text-[34px] font-mono leading-[2.2] tracking-wider break-words max-w-4xl">
               {formattedTargetText.split("").map((char, index) => {
-                let colorClass = "text-slate-400"; // high visibility pending text
+                let colorClass = "text-slate-400";
                 const userChar = userInput[index];
 
                 if (index < userInput.length) {
                   if (userChar === char) {
-                    colorClass = "text-[#6d28d9] font-black"; // correct typed text
+                    colorClass = "text-[#6d28d9] font-black";
                   } else {
-                    colorClass = "text-rose-600 bg-rose-100/90 rounded px-1 underline font-black"; // error
+                    colorClass = "text-rose-600 bg-rose-100/90 rounded px-1 underline font-black";
                   }
                 }
 
@@ -579,7 +570,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             </div>
           </div>
 
-          {/* Bottom Footers: Left keyboard notice & Right Reset Drill */}
+          {/* Bottom Footers */}
           <div className="flex items-center justify-between px-2 pt-1 text-xs md:text-sm">
             <div className="flex items-center gap-2 text-slate-400 font-semibold">
               <KeyboardIcon />
