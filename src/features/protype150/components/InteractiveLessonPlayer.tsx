@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Lesson, LessonResult } from "../types/lessonTypes";
 
-// Inline Zero-Dependency SVGs (prevents missing package build errors)
+// Zero-Dependency Modern SVG Icons (Matches Lucide Design)
 const GaugeIcon = ({ className = "w-5 h-5 text-purple-600" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="m12 14 4-4" />
@@ -93,7 +93,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
         osc.start();
         osc.stop(audioCtx.currentTime + 0.05);
       } catch {
-        // audio fallback
+        // audio context fallback
       }
     },
     [soundEnabled]
@@ -387,11 +387,11 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
         </div>
       )}
 
-      {/* Steps 3, 4, 5: Practice Views with Clean Stat Cards */}
+      {/* Steps 3, 4, 5: Interactive Typing Practice (WPM, ACC, TIME) */}
       {["guided", "independent", "challenge"].includes(currentStep) && (
         <div className="p-6 md:p-8 space-y-6">
           <div className="grid grid-cols-3 gap-3 md:gap-4">
-            {/* WPM Card */}
+            {/* WPM Stat Card */}
             <div className="bg-white rounded-2xl p-3 md:p-4 border border-purple-100/90 shadow-[0_2px_12px_rgba(109,40,217,0.03)] flex items-center gap-3 transition-all hover:border-purple-200">
               <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-[#6d28d9] flex-shrink-0 shadow-sm">
                 <GaugeIcon />
@@ -409,7 +409,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
               </div>
             </div>
 
-            {/* Accuracy Card */}
+            {/* Accuracy Stat Card */}
             <div className="bg-white rounded-2xl p-3 md:p-4 border border-emerald-100/90 shadow-[0_2px_12px_rgba(16,185,129,0.03)] flex items-center gap-3 transition-all hover:border-emerald-200">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-600 flex-shrink-0 shadow-sm">
                 <CircleCheckIcon />
@@ -427,7 +427,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
               </div>
             </div>
 
-            {/* Time Card */}
+            {/* Time Stat Card */}
             <div className="bg-white rounded-2xl p-3 md:p-4 border border-amber-100/90 shadow-[0_2px_12px_rgba(245,158,11,0.03)] flex items-center gap-3 transition-all hover:border-amber-200">
               <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600 flex-shrink-0 shadow-sm">
                 <TimerIcon />
