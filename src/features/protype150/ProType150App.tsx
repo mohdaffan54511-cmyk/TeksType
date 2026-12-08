@@ -11,6 +11,7 @@ import { STAGE_6_LESSONS } from "./data/stage6Lessons";
 import { STAGE_7_LESSONS } from "./data/stage7Lessons";
 import { STAGE_8_LESSONS } from "./data/stage8Lessons";
 import { STAGE_9_LESSONS } from "./data/stage9Lessons";
+import { STAGE_10_LESSONS } from "./data/stage10Lessons";
 import { InteractiveLessonPlayer } from "./components/InteractiveLessonPlayer";
 import { LessonSelectModal } from "./components/LessonSelectModal";
 import { ResultModal } from "./components/ResultModal";
@@ -18,7 +19,7 @@ import { ResultModal } from "./components/ResultModal";
 const SOUND_STORAGE_KEY = "typeperfectly_150_sound";
 
 export const ProType150App: React.FC = () => {
-  // Combine base generated curriculum with authored interactive stages
+  // Combine base generated curriculum with all 10 authored interactive stages (150 complete lessons)
   const curriculum = useMemo(() => {
     const baseCurriculum = generate150Curriculum();
     const authoredMap = new Map<number, Lesson>();
@@ -31,6 +32,7 @@ export const ProType150App: React.FC = () => {
     STAGE_7_LESSONS.forEach((l) => authoredMap.set(l.id, l));
     STAGE_8_LESSONS.forEach((l) => authoredMap.set(l.id, l));
     STAGE_9_LESSONS.forEach((l) => authoredMap.set(l.id, l));
+    STAGE_10_LESSONS.forEach((l) => authoredMap.set(l.id, l));
 
     return baseCurriculum.map((base) => {
       const authored = authoredMap.get(base.id);
