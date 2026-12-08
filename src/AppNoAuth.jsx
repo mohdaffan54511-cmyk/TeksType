@@ -407,7 +407,7 @@ export default function App() {
                 className={mode === item ? "selected" : ""}
                 onClick={() => reset(item, duration, language, null, false, devLanguage, devDifficulty)}
               >
-                {item === "code" ? "⚡ CODE" : item.toUpperCase()}
+                {item === "code" ? " CODE" : item.toUpperCase()}
               </button>
             ))}
           </div>
