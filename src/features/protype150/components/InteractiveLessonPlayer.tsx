@@ -1,40 +1,83 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Lesson, LessonResult } from "../types/lessonTypes";
 
-// Zero-Dependency Modern SVG Icons
-const GaugeIcon = ({ className = "w-6 h-6 text-purple-600" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+// ==========================================
+// ZERO-DEPENDENCY INLINE SVG ICONS & WATERMARKS
+// ==========================================
+const SpeedometerIcon = () => (
+  <svg className="w-5 h-5 text-[#6d28d9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="m12 14 4-4" />
     <path d="M3.34 19a10 10 0 1 1 17.32 0" />
   </svg>
 );
 
-const CircleCheckIcon = ({ className = "w-6 h-6 text-emerald-600" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+const CheckCircleIcon = () => (
+  <svg className="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10" />
     <path d="m9 12 2 2 4-4" />
   </svg>
 );
 
-const TimerIcon = ({ className = "w-6 h-6 text-amber-600" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+const StopwatchIcon = () => (
+  <svg className="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <line x1="10" x2="14" y1="2" y2="2" />
     <line x1="12" x2="15" y1="14" y2="11" />
     <circle cx="12" cy="14" r="8" />
   </svg>
 );
 
-const ArrowRightIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 12h14" />
-    <path d="m12 5 7 7-7 7" />
+// Faded watermarks for the 3 stat cards
+const WaveWatermark = () => (
+  <svg className="w-24 h-12 stroke-purple-300 opacity-60" viewBox="0 0 100 40" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M 5 30 Q 25 10, 45 25 T 85 10 T 95 15" />
   </svg>
 );
 
-const RotateCcwIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+const BarsWatermark = () => (
+  <svg className="w-16 h-10 fill-emerald-200/80 opacity-70" viewBox="0 0 60 40">
+    <rect x="5" y="24" width="8" height="16" rx="2" />
+    <rect x="18" y="16" width="8" height="24" rx="2" />
+    <rect x="31" y="8" width="8" height="32" rx="2" />
+    <rect x="44" y="2" width="8" height="38" rx="2" />
+  </svg>
+);
+
+const ClockWatermark = () => (
+  <svg className="w-14 h-14 stroke-amber-200 opacity-70" viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="9" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+const StepListIcon = () => (
+  <svg className="w-4 h-4 text-[#6d28d9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="8" x2="21" y1="6" y2="6" />
+    <line x1="8" x2="21" y1="12" y2="12" />
+    <line x1="8" x2="21" y1="18" y2="18" />
+    <line x1="3" x2="3.01" y1="6" y2="6" />
+    <line x1="3" x2="3.01" y1="12" y2="12" />
+    <line x1="3" x2="3.01" y1="18" y2="18" />
+  </svg>
+);
+
+const KeyboardIcon = () => (
+  <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect width="20" height="14" x="2" y="5" rx="3" />
+    <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 13h10" />
+  </svg>
+);
+
+const ResetIcon = () => (
+  <svg className="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
     <path d="M3 3v5h5" />
+  </svg>
+);
+
+const ArrowRightIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
   </svg>
 );
 
@@ -63,7 +106,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
   onRestart,
   onSelectLessonRequest
 }) => {
-  const [currentStep, setCurrentStep] = useState<StepType>("learn");
+  const [currentStep, setCurrentStep] = useState<StepType>("guided");
   const [drillIndex, setDrillIndex] = useState<number>(0);
 
   const [userInput, setUserInput] = useState<string>("");
@@ -135,7 +178,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
     setErrorCount(0);
     setIsCompleted(false);
     if (timerRef.current) clearInterval(timerRef.current);
-    setTimeout(() => containerRef.current?.focus(), 50);
+    setTimeout(() => containerRef.current?.focus(), 40);
   }, []);
 
   const handleStepChange = (step: StepType) => {
@@ -177,7 +220,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
     };
   }, [userInput.length, errorCount, elapsedSeconds]);
 
-  // Clean Direct Keystroke Handler (Zero Browser Autocomplete / Popups)
+  // Direct keystroke capture without input tag (prevents Windows text prediction boxes)
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
@@ -223,7 +266,6 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
 
     if (isCompleted) return;
 
-    // Handle Backspace
     if (e.key === "Backspace") {
       e.preventDefault();
       if (userInput.length > 0) {
@@ -233,10 +275,9 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       return;
     }
 
-    // Handle Single Printable Keystrokes (Letters, Numbers, Symbols, Space)
     if (e.key.length === 1) {
       if (e.key === " ") {
-        e.preventDefault(); // Prevents page scrolling down on Space
+        e.preventDefault();
       }
 
       const now = Date.now();
@@ -293,18 +334,21 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
   };
 
   return (
-    <div className="w-full bg-white rounded-3xl border border-purple-100 shadow-[0_10px_35px_rgba(109,40,217,0.06)] overflow-hidden transition-all duration-300">
+    <div className="w-full bg-white rounded-[32px] border border-purple-100/90 shadow-[0_12px_44px_rgba(109,40,217,0.06)] overflow-hidden transition-all duration-300">
       {/* Step Header & Segmented Pill Switcher */}
-      <div className="px-6 md:px-8 py-5 border-b border-purple-50 flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-purple-50/50 via-white to-purple-50/30">
-        <div className="flex items-center gap-2.5">
-          <span className="text-xs font-black uppercase tracking-widest text-[#6d28d9] bg-purple-100/80 px-4 py-1.5 rounded-full border border-purple-200/70 shadow-sm">
-            STEP {STEPS.find((s) => s.key === currentStep)?.number}:{" "}
-            {STEPS.find((s) => s.key === currentStep)?.label}
-          </span>
+      <div className="px-6 md:px-8 py-4 border-b border-purple-50 flex flex-wrap items-center justify-between gap-3 bg-white">
+        <div className="flex items-center gap-2">
+          <div className="inline-flex items-center gap-2 bg-purple-50 border border-purple-200/60 px-4 py-1.5 rounded-full text-[#6d28d9] font-black text-xs uppercase tracking-wider">
+            <StepListIcon />
+            <span>
+              STEP {STEPS.find((s) => s.key === currentStep)?.number}:{" "}
+              {STEPS.find((s) => s.key === currentStep)?.label}
+            </span>
+          </div>
         </div>
 
-        {/* Larger & Modern Pill Segmented Control */}
-        <div className="flex items-center bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/70 shadow-inner">
+        {/* Step Segmented Control Pills */}
+        <div className="flex items-center bg-[#f1f3f9] p-1 rounded-2xl border border-slate-200/60">
           {STEPS.map((step) => {
             const isActive = currentStep === step.key;
             return (
@@ -312,10 +356,10 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                 key={step.key}
                 type="button"
                 onClick={() => handleStepChange(step.key)}
-                className={`text-xs md:text-sm font-extrabold px-4 md:px-5 py-2 rounded-xl transition-all duration-200 cursor-pointer ${
+                className={`text-xs md:text-sm font-bold px-4 md:px-5 py-2 rounded-xl transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? "bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white shadow-[0_4px_14px_rgba(109,40,217,0.35)] scale-[1.02]"
-                    : "text-slate-500 hover:text-slate-900 hover:bg-white/70"
+                    ? "bg-[#6d28d9] text-white shadow-[0_4px_14px_rgba(109,40,217,0.35)] scale-[1.01]"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                 }`}
               >
                 {step.label}
@@ -422,72 +466,93 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       {/* Steps 3, 4, 5: Interactive Typing Practice (WPM, ACC, TIME) */}
       {["guided", "independent", "challenge"].includes(currentStep) && (
         <div className="p-6 md:p-8 space-y-6">
-          {/* Proportional & Prominent Stats Cards */}
+          {/* =========================================================================
+              EXACT MOCKUP STATS CARDS (WPM, ACC, TIME WITH GRAPHIC WATERMARKS)
+             ========================================================================= */}
           <div className="grid grid-cols-3 gap-4 md:gap-5">
-            {/* WPM Stat Card */}
-            <div className="bg-white rounded-2xl p-4 md:p-5 border border-purple-100 shadow-[0_4px_16px_rgba(109,40,217,0.04)] flex items-center gap-4 transition-all hover:border-purple-200">
-              <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-purple-50 border border-purple-200/80 flex items-center justify-center text-[#6d28d9] flex-shrink-0 shadow-sm">
-                <GaugeIcon />
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 truncate">
-                  WPM SPEED
-                </span>
-                <div className="flex items-baseline gap-1.5 mt-0.5">
-                  <span className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-mono">
-                    {stats.wpm}
-                  </span>
-                  <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide">WPM</span>
+            {/* Card 1: WPM SPEED Card */}
+            <div className="bg-[#fbf9fe] rounded-3xl p-4 md:p-5 border border-purple-100 shadow-[0_4px_16px_rgba(109,40,217,0.03)] flex items-center justify-between relative overflow-hidden">
+              <div className="flex items-center gap-3.5 z-10">
+                <div className="w-11 h-11 rounded-2xl bg-purple-100/60 text-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <SpeedometerIcon />
                 </div>
+                <div>
+                  <span className="block text-[11px] font-black uppercase tracking-wider text-slate-400">
+                    WPM SPEED
+                  </span>
+                  <div className="flex items-baseline gap-1 mt-0.5">
+                    <span className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight font-mono">
+                      {stats.wpm}
+                    </span>
+                    <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide">WPM</span>
+                  </div>
+                </div>
+              </div>
+              {/* Subtle sparkline wave watermark on right */}
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                <WaveWatermark />
               </div>
             </div>
 
-            {/* Accuracy Stat Card */}
-            <div className="bg-white rounded-2xl p-4 md:p-5 border border-emerald-100 shadow-[0_4px_16px_rgba(16,185,129,0.04)] flex items-center gap-4 transition-all hover:border-emerald-200">
-              <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600 flex-shrink-0 shadow-sm">
-                <CircleCheckIcon />
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 truncate">
-                  ACCURACY
-                </span>
-                <div className="flex items-baseline gap-1 mt-0.5">
-                  <span className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-mono">
-                    {stats.accuracy}
-                  </span>
-                  <span className="text-sm font-black text-emerald-600">%</span>
+            {/* Card 2: ACCURACY Card */}
+            <div className="bg-[#f7fcf9] rounded-3xl p-4 md:p-5 border border-emerald-200/70 shadow-[0_4px_16px_rgba(16,185,129,0.03)] flex items-center justify-between relative overflow-hidden">
+              <div className="flex items-center gap-3.5 z-10">
+                <div className="w-11 h-11 rounded-2xl bg-emerald-100/70 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <CheckCircleIcon />
                 </div>
+                <div>
+                  <span className="block text-[11px] font-black uppercase tracking-wider text-slate-400">
+                    ACCURACY
+                  </span>
+                  <div className="flex items-baseline mt-0.5">
+                    <span className="text-2xl md:text-3xl font-black text-emerald-600 tracking-tight font-mono">
+                      {stats.accuracy}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {/* Subtle bar chart watermark on right */}
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                <BarsWatermark />
               </div>
             </div>
 
-            {/* Time Stat Card */}
-            <div className="bg-white rounded-2xl p-4 md:p-5 border border-amber-100 shadow-[0_4px_16px_rgba(245,158,11,0.04)] flex items-center gap-4 transition-all hover:border-amber-200">
-              <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-600 flex-shrink-0 shadow-sm">
-                <TimerIcon />
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 truncate">
-                  ELAPSED TIME
-                </span>
-                <div className="flex items-baseline mt-0.5">
-                  <span className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-mono">
-                    {formatTime(stats.timeElapsed)}
-                  </span>
+            {/* Card 3: ELAPSED TIME Card */}
+            <div className="bg-[#fffdf8] rounded-3xl p-4 md:p-5 border border-amber-200/70 shadow-[0_4px_16px_rgba(245,158,11,0.03)] flex items-center justify-between relative overflow-hidden">
+              <div className="flex items-center gap-3.5 z-10">
+                <div className="w-11 h-11 rounded-2xl bg-amber-100/70 text-amber-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <StopwatchIcon />
                 </div>
+                <div>
+                  <span className="block text-[11px] font-black uppercase tracking-wider text-slate-400">
+                    ELAPSED TIME
+                  </span>
+                  <div className="flex items-baseline mt-0.5">
+                    <span className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight font-mono">
+                      {formatTime(stats.timeElapsed)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {/* Subtle clock watermark on right */}
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                <ClockWatermark />
               </div>
             </div>
           </div>
 
-          {/* Direct Focusable Typing Studio (NO INPUT TAG = NO POPUPS) */}
+          {/* =========================================================================
+              CLEAN MODERN TYPING STUDIO CANVAS (Direct tabIndex focus)
+             ========================================================================= */}
           <div
             ref={containerRef}
             tabIndex={0}
             onKeyDown={handleKeyDown}
             onClick={() => containerRef.current?.focus()}
-            className="relative bg-slate-50/70 rounded-3xl p-8 md:p-12 border-2 border-purple-100/90 focus:border-purple-400 focus:outline-none min-h-[200px] md:min-h-[230px] flex items-center justify-start cursor-text select-none overflow-hidden transition-all shadow-inner"
+            className="relative bg-white rounded-3xl p-8 md:p-12 border-2 border-purple-200/90 focus:border-purple-400 focus:outline-none min-h-[170px] md:min-h-[200px] flex items-center justify-start cursor-text select-none overflow-hidden transition-all shadow-[0_4px_24px_rgba(109,40,217,0.04)]"
           >
             {/* High Readability Typography with Glowing Caret Bar */}
-            <div className="text-2xl sm:text-3xl md:text-[32px] font-mono leading-[2.1] tracking-wider break-words max-w-4xl">
+            <div className="text-2xl sm:text-3xl md:text-[34px] font-mono leading-[2.1] tracking-wider break-words max-w-4xl">
               {formattedTargetText.split("").map((char, index) => {
                 let colorClass = "text-slate-400"; // high visibility pending text
                 const userChar = userInput[index];
@@ -505,7 +570,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                 return (
                   <span key={index} className={`${colorClass} relative transition-colors duration-75`}>
                     {isCurrent && (
-                      <span className="absolute -left-[2px] top-1 bottom-1 w-[3px] bg-[#6d28d9] rounded-full shadow-[0_0_10px_rgba(109,40,217,0.8)] animate-pulse" />
+                      <span className="absolute -left-[3px] top-1 bottom-1 w-[3px] bg-[#6d28d9] rounded-full shadow-[0_0_10px_rgba(109,40,217,0.8)] animate-pulse" />
                     )}
                     {char}
                   </span>
@@ -514,81 +579,21 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             </div>
           </div>
 
-          {isCompleted ? (
-            <div className="bg-purple-50/80 border border-purple-200 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center font-black text-lg shadow-md">
-                  ✓
-                </div>
-                <div>
-                  <h4 className="text-base font-black text-slate-900">Drill Completed Successfully!</h4>
-                  <p className="text-xs md:text-sm text-slate-500 mt-0.5">
-                    Speed: <span className="font-extrabold text-[#6d28d9]">{stats.wpm} WPM</span> | Accuracy:{" "}
-                    <span className="font-extrabold text-emerald-600">{stats.accuracy}%</span>
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={resetTypingState}
-                  className="bg-white hover:bg-slate-50 text-slate-700 text-xs md:text-sm font-bold py-3 px-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2 cursor-pointer"
-                >
-                  <RotateCcwIcon /> Retry
-                </button>
-
-                {currentStep === "guided" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const drills = lesson.guidedDrills || [];
-                      if (drillIndex < drills.length - 1) {
-                        setDrillIndex((prev) => prev + 1);
-                        resetTypingState();
-                      } else {
-                        handleStepChange("independent");
-                      }
-                    }}
-                    className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs md:text-sm font-black py-3 px-6 rounded-2xl shadow-md flex items-center gap-2 cursor-pointer hover:scale-[1.01]"
-                  >
-                    <span>Next Drill</span>
-                    <ArrowRightIcon />
-                  </button>
-                )}
-
-                {currentStep === "independent" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const indep = lesson.independentDrills || [];
-                      if (drillIndex < indep.length - 1) {
-                        setDrillIndex((prev) => prev + 1);
-                        resetTypingState();
-                      } else {
-                        handleStepChange("challenge");
-                      }
-                    }}
-                    className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs md:text-sm font-black py-3 px-6 rounded-2xl shadow-md flex items-center gap-2 cursor-pointer hover:scale-[1.01]"
-                  >
-                    <span>Take Final Challenge</span>
-                    <ArrowRightIcon />
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between text-xs md:text-sm text-slate-400 pt-1">
+          {/* Bottom Footers: Left keyboard notice & Right Reset Drill */}
+          <div className="flex items-center justify-between px-2 pt-1 text-xs md:text-sm">
+            <div className="flex items-center gap-2 text-slate-400 font-semibold">
+              <KeyboardIcon />
               <span>Click canvas or press any key to start typing</span>
-              <button
-                type="button"
-                onClick={resetTypingState}
-                className="hover:text-slate-700 flex items-center gap-1.5 font-bold cursor-pointer"
-              >
-                <RotateCcwIcon /> Reset Drill
-              </button>
             </div>
-          )}
+            <button
+              type="button"
+              onClick={resetTypingState}
+              className="flex items-center gap-1.5 font-bold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+            >
+              <ResetIcon />
+              <span>Reset Drill</span>
+            </button>
+          </div>
         </div>
       )}
     </div>
