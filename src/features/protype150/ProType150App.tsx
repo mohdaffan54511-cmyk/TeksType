@@ -18,6 +18,58 @@ import { ResultModal } from "./components/ResultModal";
 
 const SOUND_STORAGE_KEY = "typeperfectly_150_sound";
 
+// Inline zero-dependency header SVGs
+const LightningIcon = () => (
+  <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="currentColor">
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </svg>
+);
+
+const TrophyIcon = () => (
+  <svg className="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+    <path d="M4 22h16" />
+    <path d="M10 14.66V17c0 .55-.45 1-1 1H7" />
+    <path d="M14 14.66V17c0 .55.45 1 1 1h2" />
+    <path d="M12 2v20" />
+    <path d="M12 2a8 8 0 0 0-8 8v1a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-1a8 8 0 0 0-8-8Z" />
+  </svg>
+);
+
+const BookWatermark = () => (
+  <svg className="w-14 h-14 stroke-purple-200/50 opacity-60" viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+    <path d="M6 6h10" />
+    <path d="M6 10h10" />
+  </svg>
+);
+
+const FadedBarChart = () => (
+  <svg className="w-16 h-12 fill-purple-100/70" viewBox="0 0 60 40">
+    <rect x="5" y="22" width="9" height="18" rx="2" />
+    <rect x="18" y="14" width="9" height="26" rx="2" />
+    <rect x="31" y="6" width="9" height="34" rx="2" />
+    <rect x="44" y="0" width="9" height="40" rx="2" />
+  </svg>
+);
+
+const SoundOnIcon = () => (
+  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+  </svg>
+);
+
+const SoundMutedIcon = () => (
+  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+    <line x1="1" x2="23" y1="1" y2="23" />
+    <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6" />
+    <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23" />
+  </svg>
+);
+
 export const ProType150App: React.FC = () => {
   const curriculum = useMemo(() => {
     const baseCurriculum = generate150Curriculum();
@@ -118,7 +170,7 @@ export const ProType150App: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 pt-4 pb-6">
+    <div className="w-full max-w-5xl mx-auto px-4 pt-3 pb-6">
       {/* Mobile Notice */}
       <div className="md:hidden bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_12px_36px_rgba(109,40,217,0.06)] text-center my-6">
         <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-2xl">
@@ -142,13 +194,13 @@ export const ProType150App: React.FC = () => {
 
       {/* Desktop Layout */}
       <div className="hidden md:block">
-        {/* Polished Bento Grid Header */}
-        <div className="grid grid-cols-12 gap-4 mb-5">
+        {/* Bento Grid Header */}
+        <div className="grid grid-cols-12 gap-3.5 mb-4">
           {/* Card 1: Lesson Information & Sound Toggle */}
-          <div className="col-span-6 bg-white rounded-3xl p-6 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
+          <div className="col-span-6 bg-white rounded-3xl p-5 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black uppercase tracking-widest text-[#6d28d9] bg-purple-50 px-3.5 py-1 rounded-full border border-purple-200/70 shadow-sm">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200/70">
                   STAGE {stageNumber} / 10
                 </span>
                 <span className="text-xs font-bold text-slate-400">Lesson L-{currentLesson.id}</span>
@@ -157,59 +209,90 @@ export const ProType150App: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleSound}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer ${
                   soundEnabled
                     ? "bg-[#6d28d9] text-white border-[#6d28d9] shadow-sm shadow-purple-500/20"
                     : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
                 }`}
               >
-                <span>{soundEnabled ? "🔊 Sound On" : "🔇 Muted"}</span>
+                {soundEnabled ? (
+                  <>
+                    <SoundOnIcon />
+                    <span>SOUND ON</span>
+                  </>
+                ) : (
+                  <>
+                    <SoundMutedIcon />
+                    <span>MUTED</span>
+                  </>
+                )}
               </button>
             </div>
 
-            <div className="mt-3.5">
-              <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-snug">
-                {currentLesson.title}
-              </h1>
+            <div className="mt-2.5">
+              {/* Vertical Accent Border as seen in the mockup */}
+              <div className="border-l-[3.5px] border-[#6d28d9] pl-3 py-0.5">
+                <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+                  {currentLesson.title}
+                </h1>
+              </div>
               {currentLesson.instructions && (
-                <p className="text-xs md:text-sm font-medium text-slate-500 mt-1 leading-relaxed line-clamp-1">
+                <p className="text-xs text-slate-400 font-medium mt-1 pl-3.5 line-clamp-1">
                   {currentLesson.instructions}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Card 2: Target Speed & Min Accuracy */}
-          <div className="col-span-3 bg-white rounded-3xl p-6 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
-            <span className="text-xs font-black uppercase tracking-widest text-slate-400">Target Speed</span>
-            <div className="flex items-baseline gap-1.5 my-1">
-              <span className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight font-mono">
-                {targetWpmValue}
-              </span>
-              <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wider">WPM</span>
+          {/* Card 2: Target Speed (with Lightning icon & Faded Chart Watermark) */}
+          <div className="col-span-3 bg-white rounded-3xl p-5 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between relative overflow-hidden">
+            <div className="flex items-center gap-1.5 text-slate-400">
+              <LightningIcon />
+              <span className="text-[10px] font-black uppercase tracking-widest">TARGET SPEED</span>
             </div>
-            <div className="text-xs font-bold text-slate-400">
-              Min Accuracy: <span className="text-slate-800 font-extrabold">{minAccuracyValue}%</span>
+            
+            <div className="relative my-1">
+              <div className="flex items-baseline gap-1">
+                <span className="text-4xl font-black text-slate-900 tracking-tight font-mono">
+                  {targetWpmValue}
+                </span>
+                <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide">WPM</span>
+              </div>
+              {/* Background Chart Watermark */}
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none">
+                <FadedBarChart />
+              </div>
+            </div>
+
+            <div className="text-[11px] font-bold text-slate-400">
+              Min Accuracy: <span className="text-slate-800 font-black">{minAccuracyValue}%</span>
             </div>
           </div>
 
-          {/* Card 3: Curriculum Stars & Map Button */}
-          <div className="col-span-3 bg-white rounded-3xl p-6 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
+          {/* Card 3: Curriculum (with Trophy icon & Faded Book Watermark) */}
+          <div className="col-span-3 bg-white rounded-3xl p-5 border border-purple-100 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-widest text-slate-400">
-                Curriculum
-              </span>
-              <span className="text-xs font-black text-amber-500 flex items-center gap-1 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/70 shadow-sm">
+              <div className="flex items-center gap-1.5 text-slate-400">
+                <TrophyIcon />
+                <span className="text-[10px] font-black uppercase tracking-widest">CURRICULUM</span>
+              </div>
+              <span className="text-xs font-black text-amber-500 flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/70 shadow-sm">
                 ★ {totalStars}
               </span>
             </div>
+
+            {/* Background Book Watermark */}
+            <div className="absolute right-4 top-10 pointer-events-none">
+              <BookWatermark />
+            </div>
+
             <button
               type="button"
               onClick={() => setIsMapOpen(true)}
-              className="mt-3 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs md:text-sm font-black py-3 px-4 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
+              className="mt-3 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs font-black py-2.5 px-4 rounded-xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>150 Lessons Map</span>
-              <span className="text-sm">→</span>
+              <span>📖 150 Lessons Map</span>
+              <span>→</span>
             </button>
           </div>
         </div>
