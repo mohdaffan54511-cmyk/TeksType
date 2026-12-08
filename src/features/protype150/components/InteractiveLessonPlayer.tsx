@@ -1,664 +1,575 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { Lesson, LessonResult } from "../types/lessonTypes";
 import {
-  calculateNetWpm,
-  calculateGrossWpm,
-  calculateAccuracy,
-  calculateStars,
-} from "../engine/scoringEngine";
-import { playKeyClick, playErrorSound } from "../services/soundService";
-import { VirtualKeyboard } from "./VirtualKeyboard";
+  Gauge,
+  CircleCheck,
+  Timer,
+  Volume2,
+  VolumeX,
+  RotateCcw,
+  ArrowRight,
+  BookOpen,
+  Keyboard,
+  Sparkles,
+  Trophy,
+  CheckCircle2
+} from "lucide-react";
+import { Lesson, LessonResult } from "../types/lessonTypes";
 
 interface InteractiveLessonPlayerProps {
   lesson: Lesson;
-  soundEnabled?: boolean;
+  soundEnabled: boolean;
   onComplete: (result: LessonResult) => void;
   onRestart?: () => void;
   onSelectLessonRequest?: () => void;
 }
 
-type StepType = "learn" | "demo" | "guided" | "independent" | "challenge";
+type StepType = "learn" | "demonstration" | "guided" | "independent" | "challenge";
 
-interface StepConfig {
-  id: StepType;
-  stepNumber: number;
-  label: string;
-}
-
-const LESSON_STEPS: StepConfig[] = [
-  { id: "learn", stepNumber: 1, label: "Learn" },
-  { id: "demo", stepNumber: 2, label: "Demonstration" },
-  { id: "guided", stepNumber: 3, label: "Guided" },
-  { id: "independent", stepNumber: 4, label: "Independent" },
-  { id: "challenge", stepNumber: 5, label: "Challenge" },
+const STEPS: { key: StepType; label: string; number: number }[] = [
+  { key: "learn", label: "Learn", number: 1 },
+  { key: "demonstration", label: "Demonstration", number: 2 },
+  { key: "guided", label: "Guided", number: 3 },
+  { key: "independent", label: "Independent", number: 4 },
+  { key: "challenge", label: "Challenge", number: 5 }
 ];
-
-// Helper: Repeats drill patterns until they fill 2-3 full lines (~75 characters)
-const ensureFullLineText = (rawText: string, minLength = 70): string => {
-  if (!rawText) return "";
-  const trimmed = rawText.trim();
-  if (trimmed.length >= minLength) return trimmed;
-  let filled = trimmed;
-  while (filled.length < minLength) {
-    filled += " " + trimmed;
-  }
-  return filled;
-};
 
 export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = ({
   lesson,
-  soundEnabled = true,
+  soundEnabled,
   onComplete,
   onRestart,
-  onSelectLessonRequest,
+  onSelectLessonRequest
 }) => {
   const [currentStep, setCurrentStep] = useState<StepType>("learn");
-  const [guidedIndex, setGuidedIndex] = useState(0);
-  const [independentIndex, setIndependentIndex] = useState(0);
+  const [drillIndex, setDrillIndex] = useState<number>(0);
 
-  // Live Typing Engine State
-  const [userInput, setUserInput] = useState("");
+  // Typing engine states
+  const [userInput, setUserInput] = useState<string>("");
   const [startTime, setStartTime] = useState<number | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [errorsByChar, setErrorsByChar] = useState<Record<string, number>>({});
-  const [activeKey, setActiveKey] = useState<string | null>(null);
-  const [wrongKey, setWrongKey] = useState<string | null>(null);
-  const [isDrillComplete, setIsDrillComplete] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+  const [errorCount, setErrorCount] = useState<number>(0);
+  const [isCompleted, setIsCompleted] = useState<boolean>(false);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const wrongKeyTimeoutRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const timerRef = useRef<number | null>(null);
 
-  // Derive target text and ensure full line width
-  const currentTargetText = useMemo(() => {
-    let baseText = "";
-    if (currentStep === "guided") {
-      baseText = lesson.guidedDrills?.[guidedIndex]?.text || lesson.text;
-    } else if (currentStep === "independent") {
-      baseText = lesson.independentDrills?.[independentIndex]?.text || lesson.text;
-    } else if (currentStep === "challenge") {
-      baseText = lesson.finalChallenge?.text || lesson.text;
-    }
-    // Ensures text fills the container line from left to right
-    return ensureFullLineText(baseText, 70);
-  }, [currentStep, guidedIndex, independentIndex, lesson]);
+  // Audio synthesize click sound (Mechanical Blue Switch)
+  const playClickSound = useCallback(
+    (isError: boolean = false) => {
+      if (!soundEnabled) return;
+      try {
+        const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
 
-  const targetWpm = lesson.finalChallenge?.targetWpm ?? lesson.targetWpm ?? 15;
-  const minAccuracy = lesson.finalChallenge?.minAccuracy ?? lesson.minAccuracy ?? 95;
+        osc.type = isError ? "sawtooth" : "sine";
+        osc.frequency.setValueAtTime(isError ? 180 : 820, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
 
-  const focusTypingInput = useCallback(() => {
-    requestAnimationFrame(() => {
-      containerRef.current?.focus();
-    });
-  }, []);
-
-  const resetSession = useCallback(
-    (targetText: string) => {
-      setUserInput("");
-      setStartTime(null);
-      setElapsedSeconds(0);
-      setErrorsByChar({});
-      setIsDrillComplete(false);
-      setActiveKey(targetText[0] || null);
-      setWrongKey(null);
-      focusTypingInput();
-    },
-    [focusTypingInput]
-  );
-
-  const navigateToStep = useCallback(
-    (step: StepType) => {
-      setCurrentStep(step);
-      setIsDrillComplete(false);
-
-      let text = "";
-      if (step === "guided") {
-        text = lesson.guidedDrills?.[guidedIndex]?.text || lesson.text;
-      } else if (step === "independent") {
-        text = lesson.independentDrills?.[independentIndex]?.text || lesson.text;
-      } else if (step === "challenge") {
-        text = lesson.finalChallenge?.text || lesson.text;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch {
+        // audio context fallback
       }
-      resetSession(ensureFullLineText(text, 70));
     },
-    [guidedIndex, independentIndex, lesson, resetSession]
+    [soundEnabled]
   );
 
-  useEffect(() => {
-    setCurrentStep("learn");
-    setGuidedIndex(0);
-    setIndependentIndex(0);
+  // Get active text based on current step
+  const activeTargetText = useMemo(() => {
+    if (currentStep === "guided") {
+      const drills = lesson.guidedDrills;
+      if (drills && drills.length > 0) {
+        return drills[Math.min(drillIndex, drills.length - 1)].text;
+      }
+      return lesson.text;
+    }
+    if (currentStep === "independent") {
+      const indep = lesson.independentDrills;
+      if (indep && indep.length > 0) {
+        return indep[Math.min(drillIndex, indep.length - 1)].text;
+      }
+      return lesson.text;
+    }
+    if (currentStep === "challenge") {
+      return lesson.finalChallenge?.text || lesson.text;
+    }
+    return lesson.text;
+  }, [lesson, currentStep, drillIndex]);
+
+  // Rhythm expansion to ensure full lines on short drills
+  const formattedTargetText = useMemo(() => {
+    const raw = activeTargetText.trim();
+    if (raw.length < 50) {
+      return `${raw} ${raw} ${raw}`;
+    }
+    return raw;
+  }, [activeTargetText]);
+
+  // Reset state on step switch
+  const resetTypingState = useCallback(() => {
     setUserInput("");
     setStartTime(null);
     setElapsedSeconds(0);
-    setErrorsByChar({});
-    setIsDrillComplete(false);
-  }, [lesson.id]);
-
-  useEffect(() => {
-    if (currentStep === "guided" || currentStep === "independent" || currentStep === "challenge") {
-      focusTypingInput();
-    }
-  }, [currentStep, guidedIndex, independentIndex, focusTypingInput]);
-
-  useEffect(() => {
-    if (!startTime || isDrillComplete) return;
-    const timer = setInterval(() => {
-      setElapsedSeconds(Math.max(1, Math.round((Date.now() - startTime) / 1000)));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [startTime, isDrillComplete]);
-
-  useEffect(() => {
-    return () => {
-      if (wrongKeyTimeoutRef.current) clearTimeout(wrongKeyTimeoutRef.current);
-    };
+    setErrorCount(0);
+    setIsCompleted(false);
+    if (timerRef.current) clearInterval(timerRef.current);
   }, []);
 
-  const handleNextAction = useCallback(() => {
-    if (currentStep === "learn") {
-      navigateToStep("demo");
-    } else if (currentStep === "demo") {
-      navigateToStep("guided");
-    } else if (currentStep === "guided") {
-      const maxGuided = lesson.guidedDrills?.length || 1;
-      if (guidedIndex < maxGuided - 1) {
-        const nextIdx = guidedIndex + 1;
-        setGuidedIndex(nextIdx);
-        resetSession(ensureFullLineText(lesson.guidedDrills![nextIdx].text, 70));
-      } else {
-        navigateToStep("independent");
-      }
-    } else if (currentStep === "independent") {
-      const maxIndep = lesson.independentDrills?.length || 1;
-      if (independentIndex < maxIndep - 1) {
-        const nextIdx = independentIndex + 1;
-        setIndependentIndex(nextIdx);
-        resetSession(ensureFullLineText(lesson.independentDrills![nextIdx].text, 70));
-      } else {
-        navigateToStep("challenge");
-      }
-    }
-  }, [currentStep, guidedIndex, independentIndex, lesson, navigateToStep, resetSession]);
+  const handleStepChange = (step: StepType) => {
+    setCurrentStep(step);
+    setDrillIndex(0);
+    resetTypingState();
+  };
 
+  // Timer runner
   useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if (currentStep === "learn" || currentStep === "demo") {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          handleNextAction();
-        }
-      } else if (isDrillComplete && (e.key === "Enter" || e.key === " ")) {
-        e.preventDefault();
-        handleNextAction();
-      }
+    if (startTime && !isCompleted) {
+      timerRef.current = window.setInterval(() => {
+        setElapsedSeconds(Math.floor((Date.now() - startTime) / 1000));
+      }, 200);
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
     };
+  }, [startTime, isCompleted]);
 
-    window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [currentStep, isDrillComplete, handleNextAction]);
+  // Auto focus input on typing steps
+  useEffect(() => {
+    if (["guided", "independent", "challenge"].includes(currentStep)) {
+      inputRef.current?.focus();
+    }
+  }, [currentStep, drillIndex]);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (currentStep === "learn" || currentStep === "demo") return;
+  // Live Statistics Calculations
+  const stats = useMemo(() => {
+    const timeInMinutes = Math.max(elapsedSeconds / 60, 0.016);
+    const typedWords = userInput.length / 5;
+    const grossWpm = Math.round(typedWords / timeInMinutes) || 0;
+    const accuracy =
+      userInput.length > 0
+        ? Math.max(0, Math.round(((userInput.length - errorCount) / userInput.length) * 100))
+        : 100;
 
-    if (e.key === "Tab") {
-      e.preventDefault();
-      resetSession(currentTargetText);
-      return;
+    return {
+      wpm: grossWpm,
+      accuracy,
+      timeElapsed: elapsedSeconds
+    };
+  }, [userInput.length, errorCount, elapsedSeconds]);
+
+  // Handle Keystrokes
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isCompleted) return;
+
+    const val = e.target.value;
+    if (!startTime) {
+      setStartTime(Date.now());
     }
 
-    if (isDrillComplete || e.ctrlKey || e.metaKey || e.altKey) return;
-
-    if (e.key === "Backspace") {
-      e.preventDefault();
-      if (soundEnabled) playKeyClick();
-      const nextVal = userInput.slice(0, -1);
-      setUserInput(nextVal);
-      setActiveKey(currentTargetText[nextVal.length] || null);
-      return;
-    }
-
-    if (e.key.length === 1) {
-      if (e.key === " ") e.preventDefault();
-
-      const now = Date.now();
-      const effectiveStart = startTime ?? now;
-      if (!startTime) setStartTime(now);
-
-      const currentIndex = userInput.length;
-      const isWrong =
-        currentIndex < currentTargetText.length && e.key !== currentTargetText[currentIndex];
-      const updatedErrors = { ...errorsByChar };
-
-      if (isWrong) {
-        const expected = currentTargetText[currentIndex];
-        updatedErrors[expected] = (updatedErrors[expected] || 0) + 1;
-        setErrorsByChar(updatedErrors);
-        if (soundEnabled) playErrorSound();
-
-        setWrongKey(e.key);
-        if (wrongKeyTimeoutRef.current) clearTimeout(wrongKeyTimeoutRef.current);
-        wrongKeyTimeoutRef.current = window.setTimeout(() => setWrongKey(null), 150);
+    // Error detection
+    const charIndex = val.length - 1;
+    if (charIndex >= 0 && charIndex < formattedTargetText.length) {
+      if (val[charIndex] !== formattedTargetText[charIndex]) {
+        setErrorCount((prev) => prev + 1);
+        playClickSound(true);
       } else {
-        if (soundEnabled) playKeyClick();
+        playClickSound(false);
       }
+    }
 
-      const nextVal = userInput + e.key;
-      setUserInput(nextVal);
-      setActiveKey(currentTargetText[nextVal.length] || null);
+    setUserInput(val);
 
-      if (nextVal.length >= currentTargetText.length) {
-        setIsDrillComplete(true);
-        const endTime = Date.now();
-        const durationSec = Math.max(1, Math.round((endTime - effectiveStart) / 1000));
-        const totalErrors = Object.values(updatedErrors).reduce((a, b) => a + b, 0);
+    // Completion Check
+    if (val.length >= formattedTargetText.length) {
+      setIsCompleted(true);
+      if (timerRef.current) clearInterval(timerRef.current);
 
-        if (currentStep === "challenge") {
-          const grossWpm = calculateGrossWpm(nextVal.length, durationSec);
-          const netWpm = calculateNetWpm(nextVal.length, totalErrors, durationSec);
-          const accuracy = calculateAccuracy(nextVal.length, totalErrors);
-          const stars = calculateStars(netWpm, accuracy, targetWpm, minAccuracy);
+      const finalWpm = stats.wpm;
+      const finalAcc = stats.accuracy;
+      const targetWpm = lesson.targetWpm || 15;
+      const minAcc = lesson.minAccuracy || 95;
+      const passed = finalWpm >= targetWpm && finalAcc >= minAcc;
 
-          onComplete({
-            lessonId: lesson.id,
-            wpm: netWpm,
-            netWpm,
-            grossWpm,
-            accuracy,
-            stars,
-            timeSpentSeconds: durationSec,
-            completedAt: new Date().toISOString(),
-            errorsByChar: updatedErrors,
-          });
-        }
+      if (currentStep === "challenge") {
+        onComplete({
+          lessonId: lesson.id,
+          wpm: finalWpm,
+          accuracy: finalAcc,
+          passed,
+          starsEarned: passed ? 4 : 2,
+          completedAt: new Date().toISOString()
+        });
       }
     }
   };
 
-  const totalErrors = Object.values(errorsByChar).reduce((a, b) => a + b, 0);
-  const liveWpm =
-    startTime && elapsedSeconds > 0
-      ? calculateNetWpm(userInput.length, totalErrors, elapsedSeconds)
-      : 0;
-  const liveAccuracy =
-    userInput.length > 0 ? calculateAccuracy(userInput.length, totalErrors) : 100;
+  // Keyboard Navigation (Enter to advance steps)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter") {
+        if (currentStep === "learn") {
+          e.preventDefault();
+          handleStepChange("demonstration");
+        } else if (currentStep === "demonstration") {
+          e.preventDefault();
+          handleStepChange("guided");
+        } else if (isCompleted) {
+          e.preventDefault();
+          if (currentStep === "guided") {
+            const drills = lesson.guidedDrills || [];
+            if (drillIndex < drills.length - 1) {
+              setDrillIndex((prev) => prev + 1);
+              resetTypingState();
+            } else {
+              handleStepChange("independent");
+            }
+          } else if (currentStep === "independent") {
+            const indep = lesson.independentDrills || [];
+            if (drillIndex < indep.length - 1) {
+              setDrillIndex((prev) => prev + 1);
+              resetTypingState();
+            } else {
+              handleStepChange("challenge");
+            }
+          }
+        }
+      }
+    };
 
-  const currentStepConfig = LESSON_STEPS.find((s) => s.id === currentStep) || LESSON_STEPS[0];
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [currentStep, isCompleted, drillIndex, lesson, resetTypingState]);
 
-  const currentDrillTitle =
-    currentStep === "guided"
-      ? lesson.guidedDrills?.[guidedIndex]?.title || "Guided Practice"
-      : currentStep === "independent"
-      ? lesson.independentDrills?.[independentIndex]?.title || "Independent Practice"
-      : "Stage Certification Challenge";
-
-  const totalDrillsInPhase =
-    currentStep === "guided"
-      ? lesson.guidedDrills?.length || 1
-      : currentStep === "independent"
-      ? lesson.independentDrills?.length || 1
-      : 1;
-
-  const activeDrillIndex =
-    currentStep === "guided" ? guidedIndex : currentStep === "independent" ? independentIndex : 0;
-
-  // Split words for natural word-by-word wrapping
-  const wordsList = useMemo(() => {
-    return currentTargetText.split(" ");
-  }, [currentTargetText]);
+  // Format seconds to mm:ss
+  const formatTime = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  };
 
   return (
-    <div className="w-full flex flex-col gap-3.5">
-      {/* ============================================================ */}
-      {/* 1. TYPEPERFECTLY UNIFIED CARD                                */}
-      {/* ============================================================ */}
-      <div className="relative flex flex-col bg-white rounded-3xl border border-purple-100 shadow-[0_8px_30px_rgba(109,40,217,0.04)] overflow-hidden">
-        
-        {/* Top Header Strip */}
-        <div className="px-6 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          {/* Mode Tag */}
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-black uppercase tracking-wider text-[#6d28d9]">
-              STEP {currentStepConfig.stepNumber}: {currentStepConfig.label.toUpperCase()}
+    <div className="w-full bg-white rounded-3xl border border-purple-100/90 shadow-[0_8px_32px_rgba(109,40,217,0.05)] overflow-hidden transition-all duration-300">
+      {/* Step Header & Segmented Pill Switcher */}
+      <div className="px-6 py-4 border-b border-purple-50 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-purple-50/40 via-white to-purple-50/20">
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-black uppercase tracking-widest text-[#6d28d9] bg-purple-100/70 px-3 py-1 rounded-full border border-purple-200/60">
+            STEP {STEPS.find((s) => s.key === currentStep)?.number}:{" "}
+            {STEPS.find((s) => s.key === currentStep)?.label}
+          </span>
+        </div>
+
+        {/* Modern Segmented Control Pills */}
+        <div className="flex items-center bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60">
+          {STEPS.map((step) => {
+            const isActive = currentStep === step.key;
+            return (
+              <button
+                key={step.key}
+                type="button"
+                onClick={() => handleStepChange(step.key)}
+                className={`text-xs font-bold px-3.5 py-1.5 rounded-xl transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? "bg-[#6d28d9] text-white shadow-[0_2px_10px_rgba(109,40,217,0.3)] scale-[1.02]"
+                    : "text-slate-500 hover:text-slate-900 hover:bg-white/60"
+                }`}
+              >
+                {step.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Step 1: Learn View */}
+      {currentStep === "learn" && (
+        <div className="p-6 md:p-9 space-y-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-3 py-1 rounded-full border border-purple-200/70 mb-3">
+              <Sparkles className="w-3.5 h-3.5" /> Core Lesson Concept
             </span>
-            {(currentStep === "guided" || currentStep === "independent") && (
-              <>
-                <span className="text-slate-300">•</span>
-                <span className="text-xs font-bold text-slate-700">{currentDrillTitle}</span>
-                {totalDrillsInPhase > 1 && (
-                  <span className="text-[10px] font-bold text-[#6d28d9] bg-purple-50 px-2 py-0.5 rounded-full border border-purple-100">
-                    {activeDrillIndex + 1}/{totalDrillsInPhase}
-                  </span>
-                )}
-              </>
-            )}
+            <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-snug">
+              {lesson.learn?.concept || lesson.title}
+            </h2>
+            <p className="text-sm md:text-base text-slate-600 leading-relaxed mt-3 max-w-3xl">
+              {lesson.learn?.explanation || lesson.instructions}
+            </p>
           </div>
 
-          {/* Quick Steps & Controls */}
-          <div className="flex items-center gap-2 text-xs font-bold">
-            <div className="hidden sm:flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200/60">
-              {LESSON_STEPS.map((s) => {
-                const isCurrent = s.id === currentStep;
-                const isDone = s.stepNumber < currentStepConfig.stepNumber;
+          {/* Technique & Posture Checklist Card */}
+          {lesson.learn?.tips && lesson.learn.tips.length > 0 && (
+            <div className="bg-purple-50/50 rounded-2xl p-5 md:p-6 border border-purple-100/80">
+              <h3 className="text-xs font-black uppercase tracking-widest text-[#6d28d9] mb-3 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#6d28d9]" /> Technique & Posture Checklist
+              </h3>
+              <ul className="space-y-2.5">
+                {lesson.learn.tips.map((tip, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-xs md:text-sm text-slate-700">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#6d28d9] mt-2 flex-shrink-0" />
+                    <span className="leading-relaxed">{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Footer Action */}
+          <div className="pt-4 flex items-center justify-between border-t border-slate-100">
+            <span className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+              Press <kbd className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md border border-slate-200 font-mono text-[11px] shadow-sm">Enter</kbd> to continue
+            </span>
+            <button
+              type="button"
+              onClick={() => handleStepChange("demonstration")}
+              className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs font-black py-3 px-6 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.25)] hover:shadow-[0_8px_25px_rgba(109,40,217,0.35)] hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <span>Next: Demonstration</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Step 2: Demonstration View */}
+      {currentStep === "demonstration" && (
+        <div className="p-6 md:p-9 space-y-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-3 py-1 rounded-full border border-purple-200/70 mb-3">
+              <Keyboard className="w-3.5 h-3.5" /> Finger Assignment & Placement
+            </span>
+            <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+              {lesson.demonstration?.primaryFinger || "Home Row Anchors"}
+            </h2>
+            <p className="text-sm md:text-base text-slate-600 leading-relaxed mt-2.5">
+              {lesson.demonstration?.postureTip || "Maintain home row stationing while fingers articulate to their target keys."}
+            </p>
+          </div>
+
+          {/* Active Keys Showcase Badges */}
+          <div className="bg-slate-50/70 rounded-2xl p-6 border border-slate-200/70">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-3">
+              Target Key Targets for this Lesson
+            </span>
+            <div className="flex flex-wrap gap-2.5">
+              {lesson.allowedKeys?.map((k, i) => (
+                <span
+                  key={i}
+                  className="w-10 h-10 rounded-xl bg-white border border-purple-200 text-slate-900 font-mono font-bold text-sm flex items-center justify-center shadow-sm"
+                >
+                  {k === " " ? "␣" : k}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Footer Action */}
+          <div className="pt-4 flex items-center justify-between border-t border-slate-100">
+            <span className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+              Press <kbd className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md border border-slate-200 font-mono text-[11px] shadow-sm">Enter</kbd> to start guided drills
+            </span>
+            <button
+              type="button"
+              onClick={() => handleStepChange("guided")}
+              className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs font-black py-3 px-6 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.25)] hover:shadow-[0_8px_25px_rgba(109,40,217,0.35)] hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <span>Begin Guided Drills</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Steps 3, 4, 5: Interactive Typing Practice (Guided, Independent, Challenge) */}
+      {["guided", "independent", "challenge"].includes(currentStep) && (
+        <div className="p-6 md:p-8 space-y-6">
+          {/* =========================================================================
+              CLEAN MODERN STATISTICS STRIP WITH LUCIDE ICONS (WPM, ACC, TIME)
+             ========================================================================= */}
+          <div className="grid grid-cols-3 gap-3 md:gap-4">
+            {/* WPM Stat Card (Gauge Icon in Purple) */}
+            <div className="bg-white rounded-2xl p-3 md:p-4 border border-purple-100/90 shadow-[0_2px_12px_rgba(109,40,217,0.03)] flex items-center gap-3 md:gap-3.5 transition-all hover:border-purple-200">
+              <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-[#6d28d9] flex-shrink-0 shadow-sm">
+                <Gauge className="w-5 h-5 text-[#6d28d9]" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
+                  WPM
+                </span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-xl md:text-2xl font-black text-slate-900 tracking-tight font-mono">
+                    {stats.wpm}
+                  </span>
+                  <span className="text-[10px] font-extrabold text-[#6d28d9] uppercase">Speed</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Accuracy Stat Card (CircleCheck Icon in Green) */}
+            <div className="bg-white rounded-2xl p-3 md:p-4 border border-emerald-100/90 shadow-[0_2px_12px_rgba(16,185,129,0.03)] flex items-center gap-3 md:gap-3.5 transition-all hover:border-emerald-200">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-600 flex-shrink-0 shadow-sm">
+                <CircleCheck className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
+                  ACC
+                </span>
+                <div className="flex items-baseline gap-0.5">
+                  <span className="text-xl md:text-2xl font-black text-slate-900 tracking-tight font-mono">
+                    {stats.accuracy}
+                  </span>
+                  <span className="text-xs font-bold text-emerald-600">%</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Time Stat Card (Timer Icon in Orange) */}
+            <div className="bg-white rounded-2xl p-3 md:p-4 border border-amber-100/90 shadow-[0_2px_12px_rgba(245,158,11,0.03)] flex items-center gap-3 md:gap-3.5 transition-all hover:border-amber-200">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600 flex-shrink-0 shadow-sm">
+                <Timer className="w-5 h-5 text-amber-600" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
+                  TIME
+                </span>
+                <div className="flex items-baseline">
+                  <span className="text-xl md:text-2xl font-black text-slate-900 tracking-tight font-mono">
+                    {formatTime(stats.timeElapsed)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Typing Display Studio Canvas */}
+          <div
+            onClick={() => inputRef.current?.focus()}
+            className="relative bg-slate-50/50 rounded-2xl md:rounded-3xl p-6 md:p-8 border border-purple-100/80 min-h-[140px] flex items-center justify-start cursor-text select-none overflow-hidden"
+          >
+            {/* Hidden Input for Mobile and Physical Keyboard Interception */}
+            <input
+              ref={inputRef}
+              type="text"
+              value={userInput}
+              onChange={handleInputChange}
+              className="absolute inset-0 opacity-0 cursor-default"
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck="false"
+            />
+
+            {/* Rendered Text with High-Contrast Typography */}
+            <div className="text-lg md:text-xl font-mono leading-relaxed tracking-wide break-words max-w-4xl">
+              {formattedTargetText.split("").map((char, index) => {
+                let colorClass = "text-slate-300"; // pending
+                const userChar = userInput[index];
+
+                if (index < userInput.length) {
+                  if (userChar === char) {
+                    colorClass = "text-[#6d28d9] font-bold"; // correct
+                  } else {
+                    colorClass = "text-rose-500 bg-rose-50 rounded px-0.5 underline font-bold"; // error
+                  }
+                }
+
+                const isCurrent = index === userInput.length;
+
                 return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => {
-                      if (isDone || isCurrent) navigateToStep(s.id);
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                      isCurrent
-                        ? "bg-[#6d28d9] text-white shadow-xs"
-                        : isDone
-                        ? "text-[#6d28d9] hover:bg-purple-100/60 cursor-pointer"
-                        : "text-slate-400 cursor-default"
-                    }`}
+                  <span
+                    key={index}
+                    className={`${colorClass} relative transition-colors duration-75`}
                   >
-                    {isDone ? "✓ " : ""}{s.label}
-                  </button>
+                    {isCurrent && (
+                      <span className="absolute -left-[1px] top-1 bottom-1 w-[2.5px] bg-[#6d28d9] rounded animate-pulse" />
+                    )}
+                    {char}
+                  </span>
                 );
               })}
             </div>
-
-            {(currentStep === "guided" || currentStep === "independent") && (
-              <button
-                type="button"
-                onClick={() => navigateToStep("challenge")}
-                className="text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1 rounded-xl transition-all cursor-pointer font-bold text-xs"
-              >
-                Skip to Challenge →
-              </button>
-            )}
-
-            {currentStepConfig.stepNumber > 1 && (
-              <button
-                type="button"
-                onClick={() => {
-                  const prev = LESSON_STEPS.find(
-                    (s) => s.stepNumber === currentStepConfig.stepNumber - 1
-                  );
-                  if (prev) navigateToStep(prev.id);
-                }}
-                className="text-slate-400 hover:text-slate-700 px-2 py-1 text-xs font-semibold cursor-pointer"
-              >
-                ← Back
-              </button>
-            )}
           </div>
-        </div>
 
-        {/* ============================================================ */}
-        {/* STEP 1: LEARN                                                */}
-        {/* ============================================================ */}
-        {currentStep === "learn" && (
-          <div className="p-8 sm:p-10 flex flex-col justify-between min-h-[300px]">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#6d28d9] bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
-                Core Lesson Concept
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-2.5">
-                {lesson.learn?.concept || lesson.title}
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed mt-3 mb-6 max-w-3xl">
-                {lesson.learn?.explanation || lesson.instructions}
-              </p>
-
-              <div className="bg-purple-50/60 rounded-2xl p-5 border border-purple-100 max-w-2xl">
-                <h4 className="text-[11px] font-black uppercase tracking-wider text-[#6d28d9] mb-2.5">
-                  Technique &amp; Posture Checklist
-                </h4>
-                <ul className="space-y-2 text-xs font-medium text-slate-700">
-                  {(
-                    lesson.learn?.tips || [
-                      "Sit upright with both feet flat on the floor.",
-                      "Keep wrists hovering gently above the keyboard deck.",
-                      "Strike each key lightly with springy fingertip taps.",
-                    ]
-                  ).map((tip, idx) => (
-                    <li key={idx} className="flex items-center gap-2">
-                      <span className="text-[#6d28d9] font-bold">•</span>
-                      <span>{tip}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-6 border-t border-slate-100 mt-6 text-xs">
-              <span className="text-slate-400 font-semibold hidden sm:inline">
-                Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border text-slate-600 font-mono text-[10px]">Enter</kbd> to continue
-              </span>
-              <button
-                type="button"
-                onClick={handleNextAction}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs font-black shadow-md shadow-purple-500/20 transition-all cursor-pointer flex items-center gap-2 hover:scale-[1.01]"
-              >
-                <span>Next: Demonstration</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ============================================================ */}
-        {/* STEP 2: DEMONSTRATION                                        */}
-        {/* ============================================================ */}
-        {currentStep === "demo" && (
-          <div className="p-8 sm:p-10 flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#6d28d9] bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
-                  Finger Placement
-                </span>
-                <h2 className="text-2xl font-bold text-slate-900 tracking-tight mt-1">
-                  Keyboard Alignment
-                </h2>
-              </div>
-              <span className="text-xs font-bold text-[#6d28d9] bg-purple-50 px-3 py-1 rounded-xl border border-purple-200">
-                Assigned: {lesson.demonstration?.primaryFinger || "Index Finger"}
-              </span>
-            </div>
-
-            <p className="text-xs text-slate-600 font-medium leading-relaxed max-w-2xl">
-              {lesson.demonstration?.postureTip ||
-                "Observe the active keys on the keyboard below. Rest your index fingers gently on the F and J bumps."}
-            </p>
-
-            <div className="flex items-center justify-between pt-4 border-t border-slate-100 text-xs">
-              <button
-                type="button"
-                onClick={() => navigateToStep("learn")}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer font-semibold"
-              >
-                ← Back
-              </button>
+          {/* Completion State Card & Actions */}
+          {isCompleted ? (
+            <div className="bg-purple-50/70 border border-purple-200/80 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="text-slate-400 font-semibold hidden sm:inline">
-                  Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border text-slate-600 font-mono text-[10px]">Enter</kbd> to type
-                </span>
+                <div className="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold">
+                  ✓
+                </div>
+                <div>
+                  <h4 className="text-sm font-black text-slate-900">Drill Completed!</h4>
+                  <p className="text-xs text-slate-500">
+                    Speed: <span className="font-bold text-[#6d28d9]">{stats.wpm} WPM</span> | Accuracy:{" "}
+                    <span className="font-bold text-emerald-600">{stats.accuracy}%</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleNextAction}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs font-black shadow-md shadow-purple-500/20 transition-all cursor-pointer flex items-center gap-2 hover:scale-[1.01]"
+                  onClick={resetTypingState}
+                  className="bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-1.5 cursor-pointer"
                 >
-                  <span>Start Practice</span>
-                  <span>→</span>
+                  <RotateCcw className="w-3.5 h-3.5" /> Retry
                 </button>
+
+                {currentStep === "guided" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const drills = lesson.guidedDrills || [];
+                      if (drillIndex < drills.length - 1) {
+                        setDrillIndex((prev) => prev + 1);
+                        resetTypingState();
+                      } else {
+                        handleStepChange("independent");
+                      }
+                    }}
+                    className="bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-xs font-black py-2.5 px-5 rounded-xl shadow-md flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Next Drill</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+
+                {currentStep === "independent" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const indep = lesson.independentDrills || [];
+                      if (drillIndex < indep.length - 1) {
+                        setDrillIndex((prev) => prev + 1);
+                        resetTypingState();
+                      } else {
+                        handleStepChange("challenge");
+                      }
+                    }}
+                    className="bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-xs font-black py-2.5 px-5 rounded-xl shadow-md flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Take Final Challenge</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
-          </div>
-        )}
-
-        {/* ============================================================ */}
-        {/* STEPS 3, 4, 5: FULL-WIDTH CONTINUOUS TYPING FLOW             */}
-        {/* ============================================================ */}
-        {(currentStep === "guided" || currentStep === "independent" || currentStep === "challenge") && (
-          <div
-            ref={containerRef}
-            tabIndex={0}
-            onKeyDown={handleKeyDown}
-            onClick={focusTypingInput}
-            className="relative flex flex-col items-center justify-center min-h-[180px] px-8 py-8 md:px-12 md:py-9 cursor-text select-none outline-none"
-          >
-            {/* Live Metrics Header Bar */}
-            <div className="w-full max-w-4xl flex items-center justify-between mb-5 pb-3 border-b border-slate-100/90 text-xs font-semibold">
-              <div className="flex items-center gap-6">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">WPM:</span>
-                  <span className="text-base font-black text-[#6d28d9]">{liveWpm}</span>
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">ACC:</span>
-                  <span className="text-base font-black text-emerald-600">{liveAccuracy}%</span>
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">TIME:</span>
-                  <span className="text-base font-black text-amber-500">{elapsedSeconds}s</span>
-                </div>
-              </div>
-
-              <div className="text-xs font-bold text-slate-400">
-                Target: <span className="text-slate-700">{targetWpm} WPM</span> • Min: <span className="text-slate-700">{minAccuracy}%</span>
-              </div>
-            </div>
-
-            {/* FULL-LINE TYPOGRAPHY: Fills width across multiple continuous lines */}
-            <div className="w-full max-w-4xl flex flex-wrap items-baseline gap-x-3 gap-y-3 text-2xl sm:text-3xl md:text-[34px] font-bold tracking-normal leading-[1.8] text-left select-none font-sans">
-              {(() => {
-                let cumulativeCharIndex = 0;
-
-                return wordsList.map((word, wordIndex) => {
-                  const wordChars = word.split("");
-                  const wordStart = cumulativeCharIndex;
-                  const wordLength = wordChars.length;
-                  cumulativeCharIndex += wordLength + 1; // +1 for trailing space
-
-                  return (
-                    <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
-                      {wordChars.map((char, charIdx) => {
-                        const globalCharIndex = wordStart + charIdx;
-                        const isCurrent = globalCharIndex === userInput.length;
-                        const isTyped = globalCharIndex < userInput.length;
-                        const isCorrect = isTyped && userInput[globalCharIndex] === char;
-                        const isWrong = isTyped && userInput[globalCharIndex] !== char;
-
-                        // TypePerfectly True Palette:
-                        // Correct: Electric Purple #6d28d9
-                        // Wrong: Crimson Red #dc2626
-                        // Upcoming: Crisp Slate-Grey #50617a
-                        let colorClass = "text-[#50617a]";
-                        if (isCorrect) colorClass = "text-[#6d28d9]";
-                        if (isWrong) colorClass = "text-rose-600 bg-rose-100 rounded px-0.5";
-
-                        return (
-                          <span key={charIdx} className={`relative ${colorClass}`}>
-                            {isCurrent && (
-                              <span className="absolute -left-[2px] top-[10%] bottom-[10%] w-[3px] bg-[#6d28d9] rounded-full animate-pulse shadow-[0_0_8px_rgba(109,40,217,0.7)]" />
-                            )}
-                            {char}
-                          </span>
-                        );
-                      })}
-
-                      {/* Space between words */}
-                      {wordIndex < wordsList.length - 1 && (() => {
-                        const spaceIndex = wordStart + wordLength;
-                        const isSpaceCurrent = spaceIndex === userInput.length;
-                        const isSpaceWrong = spaceIndex < userInput.length && userInput[spaceIndex] !== " ";
-
-                        return (
-                          <span className="relative inline-block w-2 sm:w-2.5 text-transparent">
-                            {isSpaceCurrent && (
-                              <span className="absolute left-0 top-[10%] bottom-[10%] w-[3px] bg-[#6d28d9] rounded-full animate-pulse" />
-                            )}
-                            {isSpaceWrong && (
-                              <span className="absolute inset-0 bg-rose-200 rounded" />
-                            )}
-                            &nbsp;
-                          </span>
-                        );
-                      })()}
-                    </span>
-                  );
-                });
-              })()}
-            </div>
-
-            {/* Bottom Footer: Legend + Restart Session Button */}
-            <div className="w-full max-w-4xl mt-8 pt-4 border-t border-slate-100/90 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4 text-xs font-semibold text-slate-500">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#6d28d9]" />
-                  <span>Correct</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  <span>Wrong</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#50617a]" />
-                  <span>Upcoming</span>
-                </div>
-              </div>
-
+          ) : (
+            <div className="flex items-center justify-between text-xs text-slate-400 pt-2">
+              <span>Click text canvas or start typing anytime</span>
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  resetSession(currentTargetText);
-                }}
-                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs font-black uppercase tracking-wider shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition-all cursor-pointer flex items-center gap-2 hover:scale-[1.02]"
+                onClick={resetTypingState}
+                className="hover:text-slate-600 flex items-center gap-1 cursor-pointer"
               >
-                <span>RESTART SESSION</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-white/20 text-white font-mono text-[10px]">
-                  Tab
-                </kbd>
+                <RotateCcw className="w-3 h-3" /> Reset
               </button>
             </div>
-
-            {/* Drill Complete Notification Banner */}
-            {isDrillComplete && currentStep !== "challenge" && (
-              <div className="mt-5 flex items-center justify-between gap-4 p-3.5 px-5 rounded-2xl bg-emerald-50 border border-emerald-200/80 w-full max-w-4xl animate-fade-in">
-                <div className="flex items-center gap-2 text-emerald-800 font-extrabold text-xs">
-                  <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">
-                    ✓
-                  </span>
-                  <span>Exercise Complete! Keystrokes clean and accurate.</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleNextAction();
-                  }}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm cursor-pointer flex items-center gap-1.5"
-                >
-                  <span>Continue Next</span>
-                  <kbd className="px-1 py-0.2 rounded bg-white/20 text-white font-mono text-[10px]">
-                    ↵ Enter
-                  </kbd>
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* ============================================================ */}
-      {/* 2. DOCKED VIRTUAL KEYBOARD                                   */}
-      {/* ============================================================ */}
-      <div className="bg-white rounded-3xl p-5 border border-purple-100 shadow-[0_8px_30px_rgba(109,40,217,0.03)]">
-        <VirtualKeyboard
-          activeKey={
-            currentStep === "demo"
-              ? lesson.demonstration?.activeKeys?.[0] || lesson.allowedKeys[0] || "f"
-              : activeKey
-          }
-          wrongKey={wrongKey}
-        />
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
-
-export default InteractiveLessonPlayer;
