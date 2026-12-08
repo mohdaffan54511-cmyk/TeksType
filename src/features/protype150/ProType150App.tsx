@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Gauge, CheckCircle2, Volume2, VolumeX, Sparkles, Map, ArrowRight } from "lucide-react";
+import { Gauge, CheckCircle2, Volume2, VolumeX, Sparkles, Map as MapIcon, ArrowRight } from "lucide-react";
 import { Lesson, LessonResult } from "./types/lessonTypes";
 import { generate150Curriculum } from "./engine/curriculumEngine";
 import { loadUserProgress, saveLessonResult, UserProgress } from "./services/storageService";
@@ -145,7 +145,7 @@ export const ProType150App: React.FC = () => {
 
       {/* Desktop Layout */}
       <div className="hidden md:block">
-        {/* Bento Grid Header (Modern EdTech Visual Balance) */}
+        {/* Bento Grid Header */}
         <div className="grid grid-cols-12 gap-3.5 mb-4">
           {/* Card 1: Lesson Information & Sound Toggle */}
           <div className="col-span-6 bg-white rounded-3xl p-5 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] hover:shadow-[0_8px_30px_rgba(109,40,217,0.07)] transition-all duration-300 flex flex-col justify-between">
@@ -226,6 +226,7 @@ export const ProType150App: React.FC = () => {
               onClick={() => setIsMapOpen(true)}
               className="mt-3 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs font-black py-3 px-4 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] hover:shadow-[0_8px_25px_rgba(109,40,217,0.32)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
             >
+              <MapIcon className="w-3.5 h-3.5" />
               <span>150 Lessons Map</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
