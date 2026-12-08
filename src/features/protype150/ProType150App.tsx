@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { Gauge, CheckCircle2, Volume2, VolumeX, Sparkles, Map, ArrowRight } from "lucide-react";
 import { Lesson, LessonResult } from "./types/lessonTypes";
 import { generate150Curriculum } from "./engine/curriculumEngine";
 import { loadUserProgress, saveLessonResult, UserProgress } from "./services/storageService";
@@ -120,9 +121,9 @@ export const ProType150App: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 pt-4 pb-2">
+    <div className="w-full max-w-5xl mx-auto px-4 pt-4 pb-4">
       {/* Mobile Notice */}
-      <div className="md:hidden bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_12px_36px_rgba(109,40,217,0.08)] text-center my-6">
+      <div className="md:hidden bg-white rounded-3xl p-7 border border-purple-100/90 shadow-[0_12px_36px_rgba(109,40,217,0.06)] text-center my-6">
         <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-2xl">
           ⌨️
         </div>
@@ -131,7 +132,7 @@ export const ProType150App: React.FC = () => {
         </span>
         <h2 className="text-xl font-black text-slate-900 mt-3 mb-2">Physical Keyboard Recommended</h2>
         <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
-          150 Lessons Course works best on a <span className="font-bold text-slate-700">Laptop/Desktop</span> with a physical keyboard for accurate finger placement and WPM tracking.
+          The 150 Lessons Course works best on a <span className="font-bold text-slate-700">Laptop/Desktop</span> with a physical keyboard for accurate touch typing finger placement.
         </p>
         <button
           type="button"
@@ -144,13 +145,14 @@ export const ProType150App: React.FC = () => {
 
       {/* Desktop Layout */}
       <div className="hidden md:block">
-        {/* Bento Grid Header */}
-        <div className="grid grid-cols-12 gap-3 mb-3.5">
-          <div className="col-span-6 bg-white rounded-2xl p-4 border border-purple-100 shadow-[0_6px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
+        {/* Bento Grid Header (Modern EdTech Visual Balance) */}
+        <div className="grid grid-cols-12 gap-3.5 mb-4">
+          {/* Card 1: Lesson Information & Sound Toggle */}
+          <div className="col-span-6 bg-white rounded-3xl p-5 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] hover:shadow-[0_8px_30px_rgba(109,40,217,0.07)] transition-all duration-300 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200/60">
-                  STAGE {stageNumber} / 10
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#6d28d9] bg-purple-50 px-3 py-1 rounded-full border border-purple-200/70 flex items-center gap-1.5 shadow-sm">
+                  <Sparkles className="w-3 h-3 text-[#6d28d9]" /> STAGE {stageNumber} / 10
                 </span>
                 <span className="text-xs font-bold text-slate-400">Lesson L-{currentLesson.id}</span>
               </div>
@@ -158,55 +160,74 @@ export const ProType150App: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleSound}
-                title={soundEnabled ? "Mute keyboard sound" : "Enable Blue Switch sound"}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer ${
+                title={soundEnabled ? "Mute keyboard sound" : "Enable Blue Switch mechanical sound"}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer ${
                   soundEnabled
-                    ? "bg-[#6d28d9] text-white border-[#6d28d9] shadow-sm shadow-purple-500/20"
+                    ? "bg-[#6d28d9] text-white border-[#6d28d9] shadow-sm shadow-purple-500/20 hover:bg-[#5b21b6]"
                     : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
                 }`}
               >
-                <span>{soundEnabled ? "🔊" : "🔇"}</span>
-                <span>{soundEnabled ? "Sound On" : "Muted"}</span>
+                {soundEnabled ? (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5" />
+                    <span>Sound On</span>
+                  </>
+                ) : (
+                  <>
+                    <VolumeX className="w-3.5 h-3.5" />
+                    <span>Muted</span>
+                  </>
+                )}
               </button>
             </div>
 
-            <div className="mt-2">
+            <div className="mt-3">
               <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-snug">
                 {currentLesson.title}
               </h1>
               {currentLesson.instructions && (
-                <p className="text-xs font-medium text-slate-500 mt-0.5 line-clamp-1">
+                <p className="text-xs font-medium text-slate-500 mt-1 line-clamp-1">
                   {currentLesson.instructions}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="col-span-3 bg-white rounded-2xl p-4 border border-purple-100 shadow-[0_6px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Target Speed</span>
-            <div className="flex items-baseline gap-1 my-1">
-              <span className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{targetWpmValue}</span>
-              <span className="text-xs font-black text-[#6d28d9]">WPM</span>
+          {/* Card 2: Target Speed & Min Accuracy */}
+          <div className="col-span-3 bg-white rounded-3xl p-5 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] hover:shadow-[0_8px_30px_rgba(109,40,217,0.07)] transition-all duration-300 flex flex-col justify-between">
+            <div className="flex items-center gap-1.5 text-slate-400">
+              <Gauge className="w-3.5 h-3.5 text-purple-600" />
+              <span className="text-[10px] font-black uppercase tracking-widest">Target Speed</span>
             </div>
-            <div className="text-[11px] font-bold text-slate-400">
-              Min Accuracy: <span className="text-slate-700">{minAccuracyValue}%</span>
+            <div className="flex items-baseline gap-1 my-1">
+              <span className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-mono">
+                {targetWpmValue}
+              </span>
+              <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide">WPM</span>
+            </div>
+            <div className="text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Min Accuracy: <span className="text-slate-800 font-extrabold">{minAccuracyValue}%</span></span>
             </div>
           </div>
 
-          <div className="col-span-3 bg-white rounded-2xl p-4 border border-purple-100 shadow-[0_6px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
+          {/* Card 3: Curriculum Stars & Map Button */}
+          <div className="col-span-3 bg-white rounded-3xl p-5 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] hover:shadow-[0_8px_30px_rgba(109,40,217,0.07)] transition-all duration-300 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Curriculum</span>
-              <span className="text-xs font-black text-amber-500 flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                Curriculum
+              </span>
+              <span className="text-xs font-black text-amber-500 flex items-center gap-1 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/70 shadow-sm">
                 ★ {totalStars}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setIsMapOpen(true)}
-              className="mt-2.5 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs font-black py-2.5 px-4 rounded-xl shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01]"
+              className="mt-3 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs font-black py-3 px-4 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] hover:shadow-[0_8px_25px_rgba(109,40,217,0.32)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
             >
               <span>150 Lessons Map</span>
-              <span className="text-sm">→</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
