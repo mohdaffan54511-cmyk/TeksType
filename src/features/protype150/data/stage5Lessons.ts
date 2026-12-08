@@ -6,6 +6,9 @@ const BASE_ALPHABET = [
   "v", "m", "c", ",", "b", "n", ".", "x", "z", "/", " "
 ];
 
+// Helper array for all 26 capital letters (prevents line-truncation build errors)
+const ALL_CAPS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
 export const STAGE_5_LESSONS: Lesson[] = [
   // ==========================================
   // LESSON 61
@@ -315,7 +318,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
     targetWpm: 29,
     minAccuracy: 95,
     allowBackspace: true,
-    allowedKeys: [...BASE_ALPHABET, "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+    allowedKeys: [...BASE_ALPHABET, ...ALL_CAPS],
     text: "V C X Z Victor Clara Xavier Zoe Vegas Cairo Zurich Cuba",
     learn: {
       concept: "Right Shift Bottom-Row Mastery",
@@ -357,7 +360,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
     targetWpm: 30,
     minAccuracy: 95,
     allowBackspace: true,
-    allowedKeys: [...BASE_ALPHABET, "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+    allowedKeys: [...BASE_ALPHABET, ...ALL_CAPS],
     text: "Alex, Brian, Clara, David, Emma, Frank, Grace, Henry, Ivy.",
     learn: {
       concept: "All-26 Capital Coordination",
@@ -399,7 +402,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
     targetWpm: 30,
     minAccuracy: 95,
     allowBackspace: true,
-    allowedKeys: [...BASE_ALPHABET, "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+    allowedKeys: [...BASE_ALPHABET, ...ALL_CAPS],
     text: "Every new day brings a fresh chance. We learn by practice.",
     learn: {
       concept: "Sentence-Initial Capitalization",
@@ -441,7 +444,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
     targetWpm: 31,
     minAccuracy: 95,
     allowBackspace: true,
-    allowedKeys: [...BASE_ALPHABET, "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+    allowedKeys: [...BASE_ALPHABET, ...ALL_CAPS],
     text: "NASA, HTML, CSS, API, SQL, WPM, CEO, CTO, USA, UK, EU.",
     learn: {
       concept: "Sustained Acronym Capitalization",
@@ -483,7 +486,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
     targetWpm: 32,
     minAccuracy: 95,
     allowBackspace: true,
-    allowedKeys: [...BASE_ALPHABET, "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+    allowedKeys: [...BASE_ALPHABET, ...ALL_CAPS],
     text: "Dear Mr. Clark, Dr. Evans, Ms. Davis, and Professor Adams.",
     learn: {
       concept: "Professional Correspondence Syntax",
@@ -525,7 +528,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
     targetWpm: 33,
     minAccuracy: 95,
     allowBackspace: true,
-    allowedKeys: [...BASE_ALPHABET, "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+    allowedKeys: [...BASE_ALPHABET, ...ALL_CAPS],
     text: "Good communication builds trust. When teams align, projects succeed on schedule.",
     learn: {
       concept: "Executive Prose Rhythm",
@@ -567,7 +570,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
     targetWpm: 34,
     minAccuracy: 95,
     allowBackspace: true,
-    allowedKeys: [...BASE_ALPHABET, "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+    allowedKeys: [...BASE_ALPHABET, ...ALL_CAPS],
     text: "Mastering the shift key unlocks professional typing fluency across all documents.",
     learn: {
       concept: "Speed Acceleration with Shift",
@@ -610,4 +613,34 @@ export const STAGE_5_LESSONS: Lesson[] = [
     minAccuracy: 95,
     isExam: true,
     allowBackspace: true,
-    allowedKeys: [...BASE_ALPHABET, "A", "B
+    allowedKeys: [...BASE_ALPHABET, ...ALL_CAPS],
+    text: "Precision and speed go hand in hand. Professional typists use both Shift keys with balance, striking capital letters without slowing down their natural rhythm.",
+    learn: {
+      concept: "Stage 5 Gateway Certification",
+      explanation: "This exam certifies full bilateral mastery of both Shift keys across professional English prose. Achieving 35 WPM with >= 95% accuracy unlocks Stage 6: Numbers & Top-Row Numerical Mastery.",
+      tips: [
+        "Rely 100% on touch memory without glancing at either hand.",
+        "Maintain steady, relaxed rhythm through every capital and punctuation mark.",
+        "Prioritize precision; speed will follow automatically."
+      ]
+    },
+    demonstration: {
+      activeKeys: ["Shift", "p", "s", "b", ",", "."],
+      primaryFinger: "Complete Bilateral Shift Matrix",
+      anchorKeys: ["f", "j"],
+      postureTip: "Sit upright, breathe calmly, and strike each key with crisp, centered taps."
+    },
+    guidedDrills: [
+      { id: "75-g1", title: "Exam Warmup 1", text: "Precision and speed go hand in hand. Professional typists use both Shift keys with balance," },
+      { id: "75-g2", title: "Exam Warmup 2", text: "striking capital letters without slowing down their natural rhythm." }
+    ],
+    independentDrills: [
+      { id: "75-i1", title: "Pre-Exam Simulation", text: "Precision and speed go hand in hand. Professional typists use both Shift keys with balance, striking capital letters without slowing down their natural rhythm." }
+    ],
+    finalChallenge: {
+      text: "Precision and speed go hand in hand. Professional typists use both Shift keys with balance, striking capital letters without slowing down their natural rhythm.",
+      targetWpm: 35,
+      minAccuracy: 95
+    }
+  }
+];
