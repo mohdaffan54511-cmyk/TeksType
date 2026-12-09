@@ -2,13 +2,14 @@ import React, { useState } from "react";
 import "./App.css";
 import OriginalApp from "./AppNoAuth.jsx";
 import ProType150App from "./features/protype150";
+import SkyLandingPage from "./components/SkyLandingPage.jsx";
 
 export default function App() {
   const [currentView, setCurrentView] = useState("protype");
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-b from-[#f8f6fd] via-[#f1eefa] to-[#eae5f7] text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-900">
-      {/* Floating Frosted Pill Nav - Expanded to 1400px */}
+      {/* Floating Frosted Pill Nav - 1400px */}
       <header className="sticky top-2.5 z-50 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto w-full">
         <nav className="backdrop-blur-xl bg-white/90 border border-purple-100/90 rounded-full px-5 py-2.5 flex items-center justify-between shadow-[0_8px_25px_rgba(109,40,217,0.06)]">
           {/* Brand Logo */}
@@ -25,8 +26,20 @@ export default function App() {
           <div className="flex items-center gap-1.5 bg-purple-100/70 p-1.5 rounded-full border border-purple-200/60">
             <button
               type="button"
+              onClick={() => setCurrentView("sky")}
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition-all duration-200 cursor-pointer ${
+                currentView === "sky"
+                  ? "bg-white text-[#0000ee] shadow-sm font-extrabold"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Overview
+            </button>
+
+            <button
+              type="button"
               onClick={() => setCurrentView("classic")}
-              className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all duration-200 cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition-all duration-200 cursor-pointer ${
                 currentView === "classic"
                   ? "bg-white text-[#6d28d9] shadow-sm font-extrabold"
                   : "text-slate-600 hover:text-slate-900"
@@ -34,6 +47,7 @@ export default function App() {
             >
               Classic Test
             </button>
+
             <button
               type="button"
               onClick={() => setCurrentView("protype")}
@@ -52,9 +66,19 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Main Container - Full Width Expansion */}
-      <main className="flex-1 pb-10 w-full">
-        {currentView === "classic" ? <OriginalApp /> : <ProType150App />}
+      {/* Main Container */}
+      <main className="flex-1 w-full">
+        {currentView === "sky" ? (
+          <SkyLandingPage onStartPractice={() => setCurrentView("protype")} />
+        ) : currentView === "classic" ? (
+          <div className="pb-10">
+            <OriginalApp />
+          </div>
+        ) : (
+          <div className="pb-10">
+            <ProType150App />
+          </div>
+        )}
       </main>
     </div>
   );
