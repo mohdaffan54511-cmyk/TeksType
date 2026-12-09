@@ -308,20 +308,17 @@ export default function App() {
       className={`app ${sessionActive ? "session-active" : ""} ${finished ? "result-active" : ""}`}
       onKeyDown={handleKeyDown}
     >
-      <header className="topbar">
-        <div className="brand">
-          <div className="logo-mark">
-            <img 
-              src="/favicon.png" 
-              alt="Type Perfectly" 
-              onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            />
-          </div>
-          <div>
-            <div className="brand-title">Type Perfectly</div>
-            <div className="brand-subtitle">Typing Performance Lab</div>
-          </div>
+      <header className="topbar" style={{ marginTop: "12px", borderRadius: "20px" }}>
+        <div className="inline-flex items-center gap-2.5 bg-purple-50/90 border border-purple-200/80 px-4 py-2 rounded-full shadow-2xs">
+          <span className="w-2 h-2 rounded-full bg-[#6d28d9] animate-pulse shrink-0" />
+          <span className="text-xs sm:text-[13px] font-bold text-[#1D0C55] tracking-tight">
+            Golden Rule:{" "}
+            <span className="font-medium text-slate-600">
+              Don&apos;t look at the keyboard — trust your muscle memory
+            </span>
+          </span>
         </div>
+
         <div className="top-actions">
           <span className={`streak-badge ${streak > 1 ? "fire" : ""}`} aria-label={`${streak} day practice streak`}>🔥 {streak} day streak</span>
           <button type="button" className="ghost-button" onClick={() => setShowAnalytics(true)}> Analytics</button>
