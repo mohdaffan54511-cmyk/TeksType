@@ -1,27 +1,38 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Lesson, LessonResult } from "../types/lessonTypes";
 
-// Zero-Dependency Modern SVG Icons & Watermarks
+// Custom PNG Icons with Exact Brand Color Tinting
 const SpeedometerIcon = () => (
-  <svg className="w-5 h-5 text-[#6d28d9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m12 14 4-4" />
-    <path d="M3.34 19a10 10 0 1 1 17.32 0" />
-  </svg>
+  <img
+    src="/speed.png"
+    alt=""
+    className="w-5 h-5 object-contain select-none pointer-events-none"
+    style={{
+      filter: "invert(19%) sepia(88%) saturate(4680%) hue-rotate(259deg) brightness(86%) contrast(98%)",
+    }}
+  />
 );
 
 const CheckCircleIcon = () => (
-  <svg className="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" />
-    <path d="m9 12 2 2 4-4" />
-  </svg>
+  <img
+    src="/accuracy.png"
+    alt=""
+    className="w-5 h-5 object-contain select-none pointer-events-none"
+    style={{
+      filter: "invert(42%) sepia(83%) saturate(495%) hue-rotate(118deg) brightness(93%) contrast(96%)",
+    }}
+  />
 );
 
 const StopwatchIcon = () => (
-  <svg className="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="10" x2="14" y1="2" y2="2" />
-    <line x1="12" x2="15" y1="14" y2="11" />
-    <circle cx="12" cy="14" r="8" />
-  </svg>
+  <img
+    src="/time.png"
+    alt=""
+    className="w-5 h-5 object-contain select-none pointer-events-none"
+    style={{
+      filter: "invert(48%) sepia(89%) saturate(1352%) hue-rotate(12deg) brightness(94%) contrast(96%)",
+    }}
+  />
 );
 
 // Faded watermarks for stats cards
@@ -41,10 +52,14 @@ const BarsWatermark = () => (
 );
 
 const ClockWatermark = () => (
-  <svg className="w-14 h-14 stroke-amber-200 opacity-70" viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="9" />
-    <polyline points="12 6 12 12 16 14" />
-  </svg>
+  <img
+    src="/time.png"
+    alt=""
+    className="w-12 h-12 object-contain opacity-15 select-none pointer-events-none"
+    style={{
+      filter: "invert(48%) sepia(89%) saturate(1352%) hue-rotate(12deg) brightness(94%) contrast(96%)",
+    }}
+  />
 );
 
 const StepListIcon = () => (
@@ -218,7 +233,6 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
     };
   }, [userInput.length, errorCount, elapsedSeconds]);
 
-  // Clean direct keydown engine (zero prediction popups)
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
@@ -464,12 +478,12 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       {/* Steps 3, 4, 5: Interactive Typing Practice (WPM, ACC, TIME) */}
       {["guided", "independent", "challenge"].includes(currentStep) && (
         <div className="p-6 md:p-8 space-y-6">
-          {/* Exact Mockup Stats Cards with Graphic Watermarks */}
-          <div className="grid grid-cols-3 gap-4 md:gap-5">
+          {/* Stats Cards with Custom PNG Icons */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-5">
             {/* Card 1: WPM SPEED Card */}
             <div className="bg-[#fbf9fe] rounded-3xl p-5 md:p-6 border border-purple-100 shadow-[0_4px_16px_rgba(109,40,217,0.03)] flex items-center justify-between relative overflow-hidden">
               <div className="flex items-center gap-4 z-10">
-                <div className="w-12 h-12 rounded-2xl bg-purple-100/60 text-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-purple-100/70 flex items-center justify-center flex-shrink-0 shadow-xs">
                   <SpeedometerIcon />
                 </div>
                 <div>
@@ -492,7 +506,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             {/* Card 2: ACCURACY Card */}
             <div className="bg-[#f7fcf9] rounded-3xl p-5 md:p-6 border border-emerald-200/70 shadow-[0_4px_16px_rgba(16,185,129,0.03)] flex items-center justify-between relative overflow-hidden">
               <div className="flex items-center gap-4 z-10">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100/70 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100/80 flex items-center justify-center flex-shrink-0 shadow-xs">
                   <CheckCircleIcon />
                 </div>
                 <div>
@@ -514,7 +528,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             {/* Card 3: ELAPSED TIME Card */}
             <div className="bg-[#fffdf8] rounded-3xl p-5 md:p-6 border border-amber-200/70 shadow-[0_4px_16px_rgba(245,158,11,0.03)] flex items-center justify-between relative overflow-hidden">
               <div className="flex items-center gap-4 z-10">
-                <div className="w-12 h-12 rounded-2xl bg-amber-100/70 text-amber-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-amber-100/80 flex items-center justify-center flex-shrink-0 shadow-xs">
                   <StopwatchIcon />
                 </div>
                 <div>
@@ -542,7 +556,6 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             onClick={() => containerRef.current?.focus()}
             className="relative bg-white rounded-3xl p-8 md:p-12 border-2 border-purple-200/90 focus:border-purple-400 focus:outline-none min-h-[190px] md:min-h-[220px] flex items-center justify-start cursor-text select-none overflow-hidden transition-all shadow-[0_4px_24px_rgba(109,40,217,0.04)]"
           >
-            {/* Enlarged typography with high contrast */}
             <div className="text-2xl sm:text-3xl md:text-[34px] font-mono leading-[2.2] tracking-wider break-words max-w-4xl">
               {formattedTargetText.split("").map((char, index) => {
                 let colorClass = "text-slate-400";
