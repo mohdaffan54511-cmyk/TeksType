@@ -8,32 +8,43 @@ export default function App() {
   const [currentView, setCurrentView] = useState("sky");
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#f8f6fd] via-[#f1eefa] to-[#eae5f7] text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-900">
-      {/* Floating Frosted Pill Nav - Hidden on Overview so sky hero sits edge-to-edge */}
+    <div className="min-h-screen w-full bg-gradient-to-b from-[#f8f6fd] via-[#f1eefa] to-[#eae5f7] text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-900 overflow-x-hidden">
+      {/* Responsive Floating Frosted Nav - Hidden on Overview so sky hero sits edge-to-edge */}
       {currentView !== "sky" && (
-        <header className="sticky top-2.5 z-50 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto w-full">
-          <nav className="backdrop-blur-xl bg-white/95 border border-purple-100/90 rounded-full px-6 py-2.5 flex items-center justify-between shadow-[0_8px_25px_rgba(109,40,217,0.06)]">
-            {/* Clean Gradient Wordmark */}
-            <button
-              type="button"
-              onClick={() => setCurrentView("sky")}
-              className="flex items-center cursor-pointer group focus:outline-none"
-              title="Back to Overview"
-            >
-              <span
-                className="font-extrabold text-[22px] sm:text-[24px] tracking-[-0.04em] leading-none bg-gradient-to-r from-[#1e1b4b] via-[#4c1d95] to-[#7c3aed] bg-clip-text text-transparent group-hover:opacity-90 transition-opacity"
-                style={{ fontFamily: "'Geist', 'Plus Jakarta Sans', sans-serif" }}
-              >
-                TypePerfectly
-              </span>
-            </button>
-
-            {/* View Switcher */}
-            <div className="flex items-center gap-1.5 bg-purple-100/70 p-1.5 rounded-full border border-purple-200/60">
+        <header className="sticky top-2.5 z-50 px-3 sm:px-6 lg:px-8 max-w-[1400px] mx-auto w-full">
+          <nav className="backdrop-blur-xl bg-white/95 border border-purple-100/90 rounded-3xl sm:rounded-full px-3.5 py-2.5 sm:px-6 sm:py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 shadow-[0_8px_25px_rgba(109,40,217,0.06)]">
+            {/* Top Row on Mobile / Left on Desktop: Gradient Wordmark */}
+            <div className="w-full sm:w-auto flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setCurrentView("sky")}
-                className="px-3.5 py-1.5 text-xs font-bold rounded-full transition-all duration-200 cursor-pointer text-slate-600 hover:text-slate-900"
+                className="flex items-center cursor-pointer group focus:outline-none"
+                title="Back to Overview"
+              >
+                <span
+                  className="font-extrabold text-[20px] sm:text-[24px] tracking-[-0.04em] leading-none bg-gradient-to-r from-[#1e1b4b] via-[#4c1d95] to-[#7c3aed] bg-clip-text text-transparent group-hover:opacity-90 transition-opacity"
+                  style={{ fontFamily: "'Geist', 'Plus Jakarta Sans', sans-serif" }}
+                >
+                  TypePerfectly
+                </span>
+              </button>
+
+              {/* Subtle Mobile Quick-Home Link */}
+              <button
+                type="button"
+                onClick={() => setCurrentView("sky")}
+                className="sm:hidden text-[11px] font-bold text-[#6d28d9] bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200/70 cursor-pointer"
+              >
+                ← Home
+              </button>
+            </div>
+
+            {/* Bottom Full-Width Segmented Pill on Mobile / Right on Desktop */}
+            <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 sm:gap-1.5 bg-purple-100/70 p-1 sm:p-1.5 rounded-2xl sm:rounded-full border border-purple-200/60">
+              <button
+                type="button"
+                onClick={() => setCurrentView("sky")}
+                className="px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-xl sm:rounded-full transition-all duration-200 cursor-pointer text-slate-600 hover:text-slate-900 text-center whitespace-nowrap"
               >
                 Overview
               </button>
@@ -41,7 +52,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setCurrentView("classic")}
-                className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition-all duration-200 cursor-pointer ${
+                className={`px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-xl sm:rounded-full transition-all duration-200 cursor-pointer text-center whitespace-nowrap ${
                   currentView === "classic"
                     ? "bg-white text-[#6d28d9] shadow-sm font-extrabold"
                     : "text-slate-600 hover:text-slate-900"
@@ -53,14 +64,15 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setCurrentView("protype")}
-                className={`px-4 py-1.5 text-xs font-black rounded-full transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
+                className={`px-2 sm:px-4 py-1.5 text-[11px] sm:text-xs font-black rounded-xl sm:rounded-full transition-all duration-200 flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
                   currentView === "protype"
                     ? "bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white shadow-md shadow-purple-600/25"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <span>150 Lessons Course</span>
-                <span className="bg-white/20 text-white text-[9px] px-1.5 py-0.5 rounded-full uppercase tracking-wider font-extrabold">
+                <span className="sm:hidden">150 Lessons</span>
+                <span className="hidden sm:inline">150 Lessons Course</span>
+                <span className="bg-white/20 text-white text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded-full uppercase tracking-wider font-extrabold">
                   PRO
                 </span>
               </button>
