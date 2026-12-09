@@ -66,7 +66,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               Master touch typing across 150 structured lessons, real developer code syntax, and instant WPM telemetry—100% free in your browser.
             </p>
 
-            {/* Dual Action Pills */}
+            {/* Dual Action Pills using your uploaded arrow.png & play.png */}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
@@ -74,7 +74,11 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 className="bg-[#0000ee] text-[#ffffff] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_10px_25px_rgba(0,0,238,0.24)] hover:opacity-95 transition-all inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <span>Start 150 Lessons Free</span>
-                <span>↗</span>
+                <img
+                  src="/arrow.png"
+                  alt=""
+                  className="w-3.5 h-3.5 object-contain brightness-0 invert shrink-0"
+                />
               </button>
 
               <button
@@ -82,7 +86,11 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 onClick={onStartClassic}
                 className="bg-[#ffffff] text-[#000000] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.06)] hover:shadow-md transition-all inline-flex items-center gap-2.5 cursor-pointer"
               >
-                <span className="text-[11px] text-[#000000]">▶</span>
+                <img
+                  src="/play.png"
+                  alt=""
+                  className="w-3.5 h-3.5 object-contain shrink-0"
+                />
                 <span>Take Quick Typing Test</span>
               </button>
             </div>
@@ -160,7 +168,11 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 className="bg-[#0000ee] text-[#ffffff] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_10px_25px_rgba(0,0,238,0.24)] hover:opacity-95 transition-all inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <span>Start Practicing Free</span>
-                <span>↗</span>
+                <img
+                  src="/arrow.png"
+                  alt=""
+                  className="w-3.5 h-3.5 object-contain brightness-0 invert shrink-0"
+                />
               </button>
 
               <button
@@ -168,7 +180,11 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 onClick={onStartClassic}
                 className="bg-[#ffffff] text-[#000000] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.06)] hover:shadow-md transition-all inline-flex items-center gap-2.5 cursor-pointer"
               >
-                <span className="text-[11px] text-[#000000]">▶</span>
+                <img
+                  src="/play.png"
+                  alt=""
+                  className="w-3.5 h-3.5 object-contain shrink-0"
+                />
                 <span>Classic Speed Test</span>
               </button>
             </div>
@@ -253,10 +269,9 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </section>
 
-      {/* 5. MINIMALIST FOOTER (Wordmark + Bottom Legal Bar Only) */}
+      {/* 5. MINIMALIST FOOTER */}
       <footer className="w-full bg-[#ffffff] pt-4 pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="max-w-6xl mx-auto">
-          {/* Centerpiece: Clean Fit TypePerfectly Black Gradient Wordmark */}
           <div className="w-full flex justify-center select-none pointer-events-none my-2">
             <img
               src="/wordmark.png.png"
