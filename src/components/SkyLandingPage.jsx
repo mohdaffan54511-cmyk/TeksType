@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 const FAQS = [
   {
@@ -19,6 +19,65 @@ const FAQS = [
   },
 ];
 
+/* Reusable Scroll-Triggered Reveal Wrapper */
+function ScrollReveal({ children, delay = 0, className = "" }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`tp-scroll-hidden ${visible ? "tp-scroll-visible" : ""} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* Masked Word-by-Word Kinetic Headline */
+function KineticLines({ lines, baseDelay = 120 }) {
+  let wordIndex = 0;
+  return (
+    <>
+      {lines.map((line, lineIdx) => (
+        <span key={lineIdx} className="block">
+          {line.split(" ").map((word, wIdx) => {
+            const delay = baseDelay + wordIndex * 65;
+            wordIndex += 1;
+            return (
+              <span key={wIdx} className="tp-word-mask mr-[0.26em] last:mr-0">
+                <span
+                  className="tp-word-inner"
+                  style={{ animationDelay: `${delay}ms` }}
+                >
+                  {word}
+                </span>
+              </span>
+            );
+          })}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
   const [openFaq, setOpenFaq] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -34,10 +93,13 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
   };
 
   return (
-    <div className="w-full bg-[#f6f8fa] text-[#000000] font-sans antialiased selection:bg-[#0000ee] selection:text-white overflow-x-hidden">
-      {/* 1. FULL-BLEED HERO SECTION */}
+    <div
+      className="w-full bg-[#f6f8fa] text-[#000000] antialiased selection:bg-[#0000ee] selection:text-white overflow-x-hidden transform-gpu"
+      style={{ fontFamily: "'Geist', -apple-system, BlinkMacSystemFont, sans-serif" }}
+    >
+      {/* 1. FULL-BLEED HERO SECTION WITH KINETIC TYPOGRAPHY */}
       <div
-        className="relative w-full bg-cover bg-top bg-no-repeat"
+        className="relative w-full bg-cover bg-top bg-no-repeat will-change-transform"
         style={{ backgroundImage: "url('/hero-sky.png.png')" }}
       >
         <div
@@ -49,47 +111,62 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         >
           <div className="max-w-5xl mx-auto text-center px-2">
             {/* Subtle Tag Pill */}
-            <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-white rounded-full px-4 py-1.5 mb-7 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#0000ee]" />
-              <span className="font-mono text-xs uppercase tracking-wider text-[#000000]/80 font-medium">
+            <div
+              className="tp-fade-up inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-white rounded-full px-4 py-1.5 mb-7 shadow-xs"
+              style={{ animationDelay: "40ms" }}
+            >
+              <span className="w-2 h-2 rounded-full bg-[#0000ee] animate-pulse" />
+              <span
+                className="text-xs uppercase tracking-wider text-[#000000]/80 font-medium"
+                style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}
+              >
                 150-Lesson Mastery Curriculum
               </span>
             </div>
 
-            {/* Large Hero Headline */}
-            <h1 className="text-4xl sm:text-6xl md:text-[72px] font-semibold text-[#000000] tracking-[-0.035em] leading-[1.05] max-w-4xl mx-auto">
-              Build effortless speed
-              <br className="hidden sm:inline" /> and accuracy today.
+            {/* Kinetic Staggered Hero Headline */}
+            <h1 className="text-4xl sm:text-6xl md:text-[74px] font-semibold text-[#000000] tracking-[-0.038em] leading-[1.04] max-w-4xl mx-auto">
+              <KineticLines
+                lines={["Build effortless speed", "and accuracy today."]}
+                baseDelay={120}
+              />
             </h1>
 
-            <p className="mt-6 text-base sm:text-[19px] text-[#555555] font-normal max-w-2xl mx-auto leading-relaxed">
+            {/* Smooth Delayed Subtitle */}
+            <p
+              className="tp-fade-up mt-6 text-base sm:text-[19px] text-[#555555] font-normal max-w-2xl mx-auto leading-relaxed"
+              style={{ animationDelay: "520ms" }}
+            >
               Master touch typing across 150 structured lessons, real developer code syntax, and instant WPM telemetry—100% free in your browser.
             </p>
 
-            {/* Dual Action Pills using your uploaded arrow.png & play.png */}
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+            {/* Dual Action Pills */}
+            <div
+              className="tp-fade-up mt-10 flex flex-wrap items-center justify-center gap-4"
+              style={{ animationDelay: "660ms" }}
+            >
               <button
                 type="button"
                 onClick={onStartPractice}
-                className="bg-[#0000ee] text-[#ffffff] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_10px_25px_rgba(0,0,238,0.24)] hover:opacity-95 transition-all inline-flex items-center gap-2.5 cursor-pointer"
+                className="group bg-[#0000ee] text-[#ffffff] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_10px_25px_rgba(0,0,238,0.24)] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <span>Start 150 Lessons Free</span>
                 <img
                   src="/arrow.png"
                   alt=""
-                  className="w-3.5 h-3.5 object-contain brightness-0 invert shrink-0"
+                  className="w-3.5 h-3.5 object-contain brightness-0 invert shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
                 />
               </button>
 
               <button
                 type="button"
                 onClick={onStartClassic}
-                className="bg-[#ffffff] text-[#000000] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.06)] hover:shadow-md transition-all inline-flex items-center gap-2.5 cursor-pointer"
+                className="group bg-[#ffffff] text-[#000000] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.06)] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <img
                   src="/play.png"
                   alt=""
-                  className="w-3.5 h-3.5 object-contain shrink-0"
+                  className="w-3.5 h-3.5 object-contain shrink-0 group-hover:scale-110 transition-transform duration-200"
                 />
                 <span>Take Quick Typing Test</span>
               </button>
@@ -98,51 +175,64 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </div>
 
-      {/* 2. EXPANDED & CRISP FAQ ACCORDION SECTION */}
+      {/* 2. EXPANDED & SILKY SMOOTH FAQ ACCORDION SECTION */}
       <section id="sky-faq" className="w-full bg-[#f6f8fa] py-20 md:py-28 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl sm:text-4xl md:text-[46px] font-semibold text-[#000000] tracking-[-0.03em] leading-tight">
+          <ScrollReveal className="text-center mb-14">
+            <h2 className="text-3xl sm:text-4xl md:text-[48px] font-semibold text-[#000000] tracking-[-0.032em] leading-tight">
               Everything You Need to Know
             </h2>
             <p className="mt-4 text-[15px] sm:text-[17px] text-[#767676] max-w-xl mx-auto leading-relaxed">
               Explore everything you need to know about TypePerfectly, from structured lessons to privacy-first progress tracking.
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="bg-[#ffffff] rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-black/[0.04] px-6 sm:px-10 divide-y divide-gray-200/80">
-            {FAQS.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div key={idx} className="py-6 sm:py-7">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="w-full flex items-center justify-between gap-6 text-left cursor-pointer group"
-                    aria-expanded={isOpen}
-                  >
-                    <span className="text-[17px] sm:text-[19px] font-semibold text-[#000000] group-hover:text-[#0000ee] transition-colors">
-                      {item.q}
-                    </span>
-                    <span className="w-9 h-9 rounded-full bg-[#0000ee] text-[#ffffff] flex items-center justify-center text-lg font-medium shrink-0 shadow-xs">
-                      {isOpen ? "−" : "+"}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <p className="pt-4 pr-12 text-[15px] sm:text-[16px] text-[#767676] leading-relaxed">
-                      {item.a}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <ScrollReveal delay={120}>
+            <div className="bg-[#ffffff] rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-black/[0.04] px-6 sm:px-10 divide-y divide-gray-200/80">
+              {FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={idx} className="py-6 sm:py-7">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      className="w-full flex items-center justify-between gap-6 text-left cursor-pointer group"
+                      aria-expanded={isOpen}
+                    >
+                      <span className="text-[17px] sm:text-[19px] font-semibold text-[#000000] group-hover:text-[#0000ee] group-hover:translate-x-1 transition-all duration-200">
+                        {item.q}
+                      </span>
+                      <span
+                        className={`w-9 h-9 rounded-full bg-[#0000ee] text-[#ffffff] flex items-center justify-center text-lg font-medium shrink-0 shadow-xs transition-transform duration-300 ${
+                          isOpen ? "rotate-180" : "rotate-0"
+                        }`}
+                      >
+                        {isOpen ? "−" : "+"}
+                      </span>
+                    </button>
+
+                    <div
+                      className={`grid transition-all duration-350 ease-out ${
+                        isOpen ? "grid-rows-[1fr] opacity-100 pt-4" : "grid-rows-[0fr] opacity-0 pt-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <p className="pr-12 text-[15px] sm:text-[16px] text-[#767676] leading-relaxed">
+                          {item.a}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 3. BOTTOM CTA BANNER (Full Edge-to-Edge Seamless Sky) */}
       <section
-        className="relative w-full bg-cover bg-center bg-no-repeat overflow-hidden"
+        className="relative w-full bg-cover bg-center bg-no-repeat overflow-hidden will-change-transform"
         style={{ backgroundImage: "url('/hero-sky.png.png')" }}
       >
         <div
@@ -152,8 +242,8 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               "linear-gradient(180deg, #f6f8fa 0%, rgba(246,248,250,0.75) 18%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.88) 88%, #ffffff 100%)",
           }}
         >
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl sm:text-5xl md:text-[54px] font-semibold text-[#000000] tracking-[-0.03em] leading-[1.08]">
+          <ScrollReveal className="max-w-4xl mx-auto text-center">
+            <h2 className="text-3xl sm:text-5xl md:text-[56px] font-semibold text-[#000000] tracking-[-0.034em] leading-[1.06]">
               Ready to Type Faster Today?
             </h2>
 
@@ -165,114 +255,116 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               <button
                 type="button"
                 onClick={onStartPractice}
-                className="bg-[#0000ee] text-[#ffffff] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_10px_25px_rgba(0,0,238,0.24)] hover:opacity-95 transition-all inline-flex items-center gap-2.5 cursor-pointer"
+                className="group bg-[#0000ee] text-[#ffffff] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_10px_25px_rgba(0,0,238,0.24)] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <span>Start Practicing Free</span>
                 <img
                   src="/arrow.png"
                   alt=""
-                  className="w-3.5 h-3.5 object-contain brightness-0 invert shrink-0"
+                  className="w-3.5 h-3.5 object-contain brightness-0 invert shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
                 />
               </button>
 
               <button
                 type="button"
                 onClick={onStartClassic}
-                className="bg-[#ffffff] text-[#000000] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.06)] hover:shadow-md transition-all inline-flex items-center gap-2.5 cursor-pointer"
+                className="group bg-[#ffffff] text-[#000000] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.06)] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <img
                   src="/play.png"
                   alt=""
-                  className="w-3.5 h-3.5 object-contain shrink-0"
+                  className="w-3.5 h-3.5 object-contain shrink-0 group-hover:scale-110 transition-transform duration-200"
                 />
                 <span>Classic Speed Test</span>
               </button>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 4. ONE-LINE VIRAL SHARE BAR */}
       <section className="w-full bg-[#ffffff] pt-4 pb-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto bg-[#f6f8fa] border border-black/[0.06] rounded-2xl sm:rounded-full px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-          <div className="flex items-center gap-2.5 text-center sm:text-left">
-            <span className="w-2 h-2 rounded-full bg-[#0000ee] shrink-0" />
-            <p className="text-[13px] sm:text-[14px] font-semibold text-[#000000]">
-              Think you type fast?{" "}
-              <span className="text-[#767676] font-normal">
-                Challenge a friend on TypePerfectly
-              </span>
-            </p>
+        <ScrollReveal>
+          <div className="max-w-4xl mx-auto bg-[#f6f8fa] border border-black/[0.06] rounded-2xl sm:rounded-full px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+            <div className="flex items-center gap-2.5 text-center sm:text-left">
+              <span className="w-2 h-2 rounded-full bg-[#0000ee] shrink-0" />
+              <p className="text-[13px] sm:text-[14px] font-semibold text-[#000000]">
+                Think you type fast?{" "}
+                <span className="text-[#767676] font-normal">
+                  Challenge a friend on TypePerfectly
+                </span>
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <a
+                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                  `${shareText} ${shareUrl}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on WhatsApp"
+                title="Share on WhatsApp"
+                className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
+              >
+                <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
+              </a>
+
+              <a
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
+                  `${shareText} ${shareUrl}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on X"
+                title="Share on X"
+                className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
+              >
+                <img src="/X.png" alt="X" className="w-4 h-4 object-contain" />
+              </a>
+
+              <a
+                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+                  shareUrl
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on LinkedIn"
+                title="Share on LinkedIn"
+                className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
+              >
+                <img src="/linkedin.png" alt="LinkedIn" className="w-4 h-4 object-contain" />
+              </a>
+
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(
+                  shareUrl
+                )}&text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on Telegram"
+                title="Share on Telegram"
+                className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
+              >
+                <img src="/telegram.png" alt="Telegram" className="w-4 h-4 object-contain" />
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="px-3.5 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 text-[#000000] text-[12px] font-medium hover:border-[#0000ee] hover:text-[#0000ee] transition-colors duration-200 cursor-pointer"
+              >
+                {copied ? "Copied ✓" : "Copy Link"}
+              </button>
+            </div>
           </div>
-
-          <div className="flex items-center gap-2.5">
-            <a
-              href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                `${shareText} ${shareUrl}`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Share on WhatsApp"
-              title="Share on WhatsApp"
-              className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all shadow-2xs"
-            >
-              <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
-            </a>
-
-            <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                `${shareText} ${shareUrl}`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Share on X"
-              title="Share on X"
-              className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all shadow-2xs"
-            >
-              <img src="/X.png" alt="X" className="w-4 h-4 object-contain" />
-            </a>
-
-            <a
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-                shareUrl
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Share on LinkedIn"
-              title="Share on LinkedIn"
-              className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all shadow-2xs"
-            >
-              <img src="/linkedin.png" alt="LinkedIn" className="w-4 h-4 object-contain" />
-            </a>
-
-            <a
-              href={`https://t.me/share/url?url=${encodeURIComponent(
-                shareUrl
-              )}&text=${encodeURIComponent(shareText)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Share on Telegram"
-              title="Share on Telegram"
-              className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all shadow-2xs"
-            >
-              <img src="/telegram.png" alt="Telegram" className="w-4 h-4 object-contain" />
-            </a>
-
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="px-3.5 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 text-[#000000] text-[12px] font-medium hover:border-[#0000ee] hover:text-[#0000ee] transition-colors cursor-pointer"
-            >
-              {copied ? "Copied ✓" : "Copy Link"}
-            </button>
-          </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 5. MINIMALIST FOOTER */}
       <footer className="w-full bg-[#ffffff] pt-4 pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="max-w-6xl mx-auto">
-          <div className="w-full flex justify-center select-none pointer-events-none my-2">
+          <ScrollReveal className="w-full flex justify-center select-none pointer-events-none my-2">
             <img
               src="/wordmark.png.png"
               alt="TypePerfectly"
@@ -282,7 +374,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 maskImage: "linear-gradient(to bottom, black 68%, transparent 100%)",
               }}
             />
-          </div>
+          </ScrollReveal>
 
           <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#767676]">
             <span>© 2026 TypePerfectly. All rights reserved.</span>
