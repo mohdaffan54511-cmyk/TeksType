@@ -1,6 +1,6 @@
-/* High-FPS GPU Performance Overrides (Desktop + Mobile) */
+/* High-FPS GPU Performance + Precision Layout Alignment (Desktop + Mobile) */
 
-/* Disable expensive real-time backdrop-filter blurs across all screen sizes */
+/* 1. Remove heavy real-time backdrop blurs for 60FPS smoothness */
 .app,
 .topbar,
 .hero,
@@ -18,22 +18,91 @@
   -webkit-backdrop-filter: none !important;
 }
 
-/* Crisp solid-white surfaces instead of laggy translucent blur */
-.topbar,
+/* 2. Remove outer wrapper border & align width cleanly with main floating navbar */
+.app {
+  max-width: 1400px !important;
+  margin: 0 auto !important;
+  padding: 16px 24px 48px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 3. Clean, non-overflowing utility bar (Golden Rule left + compact controls right) */
+.topbar {
+  width: 100% !important;
+  margin: 0 0 20px 0 !important;
+  padding: 12px 20px !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(109, 40, 217, 0.1) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 24px rgba(29, 12, 85, 0.04) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  box-sizing: border-box !important;
+}
+
+.top-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-left: auto !important;
+}
+
+/* Hide redundant keyboard hints in topbar so buttons never overflow */
+.topbar .key-hint {
+  display: none !important;
+}
+
+.topbar .ghost-button,
+.topbar .streak-badge {
+  padding: 7px 13px !important;
+  font-size: 11.5px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+}
+
+/* 4. Align Hero, Controls, and Practice Grid with consistent 20px vertical rhythm */
+.hero,
+.controls {
+  margin-bottom: 20px !important;
+  border-radius: 24px !important;
+  border: 1px solid rgba(109, 40, 217, 0.08) !important;
+  box-shadow: 0 8px 28px rgba(29, 12, 85, 0.04) !important;
+}
+
+.practice-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 300px !important;
+  gap: 20px !important;
+  align-items: stretch !important;
+  contain: layout style;
+}
+
 .typing-card,
-.stats-card,
+.stats-card {
+  background-color: rgba(255, 255, 255, 0.97) !important;
+  border: 1px solid rgba(109, 40, 217, 0.09) !important;
+  border-radius: 24px !important;
+  padding: 26px 28px !important;
+  box-shadow: 0 10px 30px rgba(29, 12, 85, 0.04) !important;
+}
+
+.typing-text {
+  contain: layout style;
+  padding: 12px 4px !important;
+}
+
 .controls,
 .social-footer {
   background-color: rgba(255, 255, 255, 0.96) !important;
 }
 
-/* Isolate typing box painting so keystrokes never repaint the whole page */
-.typing-text,
-.practice-layout {
-  contain: layout style;
-}
-
-/* GPU-accelerate hero artwork */
+/* 5. GPU-accelerate hero artwork & disable per-char transition lag */
 .hero-picture {
   will-change: transform;
   transform: translateZ(0);
@@ -51,7 +120,18 @@
   contain-intrinsic-size: 400px;
 }
 
+/* 6. Responsive tablet & mobile stacking */
+@media (max-width: 960px) {
+  .practice-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 @media (max-width: 700px) {
+  .app {
+    padding: 12px 14px 36px !important;
+  }
+
   .hero-picture {
     animation: none !important;
   }
