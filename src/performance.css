@@ -1,11 +1,57 @@
-@media (max-width: 700px) {
-  .controls,
-  .typing-card,
-  .stats-card,
-  .insight-card {
-    backdrop-filter: none !important;
-  }
+/* High-FPS GPU Performance Overrides (Desktop + Mobile) */
 
+/* Disable expensive real-time backdrop-filter blurs across all screen sizes */
+.app,
+.topbar,
+.hero,
+.controls,
+.typing-card,
+.stats-card,
+.insight-card,
+.blog-section,
+.faq-section,
+.social-footer,
+.ghost-button,
+.button-strip button,
+.lang-select {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Crisp solid-white surfaces instead of laggy translucent blur */
+.topbar,
+.typing-card,
+.stats-card,
+.controls,
+.social-footer {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+/* Isolate typing box painting so keystrokes never repaint the whole page */
+.typing-text,
+.practice-layout {
+  contain: layout style;
+}
+
+/* GPU-accelerate hero artwork */
+.hero-picture {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.char {
+  transition: none !important;
+}
+
+.seo-content,
+.faq-section,
+.footer,
+.insights-grid {
+  content-visibility: auto;
+  contain-intrinsic-size: 400px;
+}
+
+@media (max-width: 700px) {
   .hero-picture {
     animation: none !important;
   }
@@ -29,16 +75,4 @@
   .app.session-active .typing-card {
     min-height: calc(100dvh - 90px);
   }
-}
-
-.char {
-  transition: none !important;
-}
-
-.seo-content,
-.faq-section,
-.footer,
-.insights-grid {
-  content-visibility: auto;
-  contain-intrinsic-size: 400px;
 }
