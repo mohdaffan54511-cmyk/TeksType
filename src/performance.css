@@ -1,4 +1,4 @@
-/* High-FPS GPU Performance + Precision Layout Alignment (Desktop + Mobile) */
+/* High-FPS GPU Performance + Precision Layout Alignment + Buttery Tactile Buttons */
 
 /* 1. Remove heavy real-time backdrop blurs for 60FPS smoothness */
 .app,
@@ -18,7 +18,58 @@
   -webkit-backdrop-filter: none !important;
 }
 
-/* 2. Remove outer wrapper border & align width cleanly with main floating navbar */
+/* 2. Buttery Tactile Micro-Interactions for ALL Buttons Across the Entire App */
+button,
+.hero-cta,
+.primary-button,
+.restart-button,
+.ghost-button,
+.button-strip button,
+.lang-select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease !important;
+}
+
+/* Subtle magnetic lift on desktop hover */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover,
+  .hero-cta:hover,
+  .primary-button:hover,
+  .restart-button:hover,
+  .ghost-button:hover,
+  .button-strip button:hover {
+    transform: translate3d(0, -1.5px, 0) scale(1.012);
+  }
+}
+
+/* Instant physical key-press feel on click / tap */
+button:not(:disabled):active,
+.hero-cta:active,
+.primary-button:active,
+.restart-button:active,
+.ghost-button:active,
+.button-strip button:active {
+  transform: translate3d(0, 1px, 0) scale(0.965) !important;
+  transition-duration: 70ms !important;
+}
+
+/* Crisp keyboard accessibility ring without ugly browser outline */
+button:focus-visible,
+.lang-select:focus-visible {
+  outline: 2px solid rgba(109, 40, 217, 0.45) !important;
+  outline-offset: 2px !important;
+}
+
+/* 3. Remove outer wrapper border & align width cleanly with main floating navbar */
 .app {
   max-width: 1400px !important;
   margin: 0 auto !important;
@@ -28,7 +79,7 @@
   box-shadow: none !important;
 }
 
-/* 3. Clean, non-overflowing utility bar (Golden Rule left + compact controls right) */
+/* 4. Clean, non-overflowing utility bar (Golden Rule left + compact controls right) */
 .topbar {
   width: 100% !important;
   margin: 0 0 20px 0 !important;
@@ -66,7 +117,7 @@
   white-space: nowrap !important;
 }
 
-/* 4. Align Hero, Controls, and Practice Grid with consistent 20px vertical rhythm */
+/* 5. Align Hero, Controls, and Practice Grid with consistent 20px vertical rhythm */
 .hero,
 .controls {
   margin-bottom: 20px !important;
@@ -102,7 +153,7 @@
   background-color: rgba(255, 255, 255, 0.96) !important;
 }
 
-/* 5. GPU-accelerate hero artwork & disable per-char transition lag */
+/* 6. GPU-accelerate hero artwork & disable per-char transition lag */
 .hero-picture {
   will-change: transform;
   transform: translateZ(0);
@@ -120,7 +171,7 @@
   contain-intrinsic-size: 400px;
 }
 
-/* 6. Responsive tablet & mobile stacking */
+/* 7. Responsive tablet & mobile stacking */
 @media (max-width: 960px) {
   .practice-layout {
     grid-template-columns: 1fr !important;
