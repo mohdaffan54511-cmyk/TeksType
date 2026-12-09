@@ -19,7 +19,7 @@ import CommunitySection from "../../components/CommunitySection";
 
 const SOUND_STORAGE_KEY = "typeperfectly_150_sound";
 
-// Inline zero-dependency header SVGs
+// Inline zero-dependency header icons & custom PNGs
 const LightningIcon = () => (
   <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="currentColor">
     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
@@ -27,15 +27,11 @@ const LightningIcon = () => (
 );
 
 const TrophyIcon = () => (
-  <svg className="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-    <path d="M4 22h16" />
-    <path d="M10 14.66V17c0 .55-.45 1-1 1H7" />
-    <path d="M14 14.66V17c0 .55.45 1 1 1h2" />
-    <path d="M12 2v20" />
-    <path d="M12 2a8 8 0 0 0-8 8v1a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-1a8 8 0 0 0-8-8Z" />
-  </svg>
+  <img
+    src="/trophy.png"
+    alt=""
+    className="w-4 h-4 object-contain select-none pointer-events-none"
+  />
 );
 
 const FadedBarChart = () => (
@@ -47,12 +43,12 @@ const FadedBarChart = () => (
   </svg>
 );
 
-const MapIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
-    <line x1="9" x2="9" y1="3" y2="18" />
-    <line x1="15" x2="15" y1="6" y2="21" />
-  </svg>
+const CourseMapIcon = () => (
+  <img
+    src="/course.png"
+    alt=""
+    className="w-4 h-4 object-contain brightness-0 invert select-none pointer-events-none"
+  />
 );
 
 const SoundOnIcon = () => (
@@ -185,9 +181,10 @@ export const ProType150App: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsMapOpen(true)}
-          className="mt-5 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs font-black py-3.5 px-5 rounded-2xl shadow-[0_8px_20px_rgba(109,40,217,0.25)] cursor-pointer"
+          className="mt-5 w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs font-black py-3.5 px-5 rounded-2xl shadow-[0_8px_20px_rgba(109,40,217,0.25)] cursor-pointer flex items-center justify-center gap-2"
         >
-          Browse 150 Lessons Map →
+          <CourseMapIcon />
+          <span>Browse 150 Lessons Map →</span>
         </button>
       </div>
 
@@ -288,7 +285,7 @@ export const ProType150App: React.FC = () => {
               onClick={() => setIsMapOpen(true)}
               className="w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs md:text-sm font-black py-3 px-4 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
             >
-              <MapIcon />
+              <CourseMapIcon />
               <span>150 Lessons Map</span>
               <span>→</span>
             </button>
