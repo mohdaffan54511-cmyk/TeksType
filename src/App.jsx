@@ -69,7 +69,10 @@ export default function App() {
       {/* Main Container */}
       <main className="flex-1 w-full">
         {currentView === "sky" ? (
-          <SkyLandingPage onStartPractice={() => setCurrentView("protype")} />
+          <SkyLandingPage
+            onStartPractice={() => setCurrentView("protype")}
+            onStartClassic={() => setCurrentView("classic")}
+          />
         ) : currentView === "classic" ? (
           <div className="pb-10">
             <OriginalApp />
