@@ -176,10 +176,9 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </section>
 
-      {/* 4. ONE-LINE VIRAL SHARE & CHALLENGE BAR */}
+      {/* 4. ONE-LINE VIRAL SHARE BAR */}
       <section className="w-full bg-[#ffffff] pt-4 pb-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto bg-[#f6f8fa] border border-black/[0.05] rounded-2xl sm:rounded-full px-5 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-          {/* Catchy One-Liner */}
+        <div className="max-w-4xl mx-auto bg-[#f6f8fa] border border-black/[0.06] rounded-2xl sm:rounded-full px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
           <div className="flex items-center gap-2.5 text-center sm:text-left">
             <span className="w-2 h-2 rounded-full bg-[#0000ee] shrink-0" />
             <p className="text-[13px] sm:text-[14px] font-semibold text-[#000000]">
@@ -190,9 +189,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
             </p>
           </div>
 
-          {/* Crisp Brand Share Icons */}
           <div className="flex items-center gap-2.5">
-            {/* WhatsApp */}
             <a
               href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
                 `${shareText} ${shareUrl}`
@@ -201,14 +198,11 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               rel="noopener noreferrer"
               aria-label="Share on WhatsApp"
               title="Share on WhatsApp"
-              className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center hover:scale-105 transition-transform shadow-xs"
+              className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all shadow-2xs"
             >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z" />
-              </svg>
+              <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
             </a>
 
-            {/* X (Twitter) */}
             <a
               href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
                 `${shareText} ${shareUrl}`
@@ -217,14 +211,11 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               rel="noopener noreferrer"
               aria-label="Share on X"
               title="Share on X"
-              className="w-9 h-9 rounded-full bg-[#000000] text-white flex items-center justify-center hover:scale-105 transition-transform shadow-xs"
+              className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all shadow-2xs"
             >
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
+              <img src="/X.png" alt="X" className="w-4 h-4 object-contain" />
             </a>
 
-            {/* LinkedIn */}
             <a
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
                 shareUrl
@@ -233,14 +224,11 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               rel="noopener noreferrer"
               aria-label="Share on LinkedIn"
               title="Share on LinkedIn"
-              className="w-9 h-9 rounded-full bg-[#0A66C2] text-white flex items-center justify-center hover:scale-105 transition-transform shadow-xs"
+              className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all shadow-2xs"
             >
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-              </svg>
+              <img src="/linkedin.png" alt="LinkedIn" className="w-4 h-4 object-contain" />
             </a>
 
-            {/* Telegram */}
             <a
               href={`https://t.me/share/url?url=${encodeURIComponent(
                 shareUrl
@@ -249,18 +237,15 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               rel="noopener noreferrer"
               aria-label="Share on Telegram"
               title="Share on Telegram"
-              className="w-9 h-9 rounded-full bg-[#229ED9] text-white flex items-center justify-center hover:scale-105 transition-transform shadow-xs"
+              className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all shadow-2xs"
             >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-              </svg>
+              <img src="/telegram.png" alt="Telegram" className="w-4 h-4 object-contain" />
             </a>
 
-            {/* Copy Link Button */}
             <button
               type="button"
               onClick={handleCopyLink}
-              className="px-3.5 h-9 rounded-full bg-[#ffffff] border border-gray-200 text-[#000000] text-[12px] font-medium hover:border-[#0000ee] hover:text-[#0000ee] transition-colors cursor-pointer"
+              className="px-3.5 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 text-[#000000] text-[12px] font-medium hover:border-[#0000ee] hover:text-[#0000ee] transition-colors cursor-pointer"
             >
               {copied ? "Copied ✓" : "Copy Link"}
             </button>
@@ -268,98 +253,9 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </section>
 
-      {/* 5. REAL UNIFIED FOOTER WITH REAL LINKS & WORDMARK */}
-      <footer className="w-full bg-[#ffffff] pt-12 pb-10 px-4 sm:px-6 lg:px-8 border-t border-gray-100 overflow-hidden">
+      {/* 5. MINIMALIST FOOTER (Wordmark + Bottom Legal Bar Only) */}
+      <footer className="w-full bg-[#ffffff] pt-4 pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10">
-            <div className="col-span-2 md:col-span-5 space-y-3">
-              <div className="inline-flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-full bg-[#0000ee] text-white font-bold text-xs flex items-center justify-center shadow-xs">
-                  P
-                </span>
-                <span className="font-bold text-[17px] tracking-tight text-[#000000]">
-                  TypePerfectly
-                </span>
-              </div>
-              <p className="text-[13px] text-[#767676] max-w-xs leading-relaxed">
-                Precision typing training, 150-lesson mastery curriculum, and developer speed telemetry built for modern learners.
-              </p>
-            </div>
-
-            <div className="col-span-1 md:col-span-2 space-y-3">
-              <h4 className="text-[13px] font-semibold text-[#000000]">Practice</h4>
-              <ul className="space-y-2.5 text-[13px] text-[#767676]">
-                <li>
-                  <button type="button" onClick={onStartPractice} className="hover:text-[#0000ee] transition-colors cursor-pointer">
-                    150 Lessons Course
-                  </button>
-                </li>
-                <li>
-                  <button type="button" onClick={onStartClassic} className="hover:text-[#0000ee] transition-colors cursor-pointer">
-                    Classic Speed Test
-                  </button>
-                </li>
-                <li>
-                  <a href="/code-typing-test/" className="hover:text-[#0000ee] transition-colors">
-                    Code Typing Test
-                  </a>
-                </li>
-                <li>
-                  <a href="/hinglish-typing-test/" className="hover:text-[#0000ee] transition-colors">
-                    Hinglish Typing Test
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col-span-1 md:col-span-3 space-y-3">
-              <h4 className="text-[13px] font-semibold text-[#000000]">Resources</h4>
-              <ul className="space-y-2.5 text-[13px] text-[#767676]">
-                <li>
-                  <a href="/about.html" className="hover:text-[#0000ee] transition-colors">
-                    About Us
-                  </a>
-                </li>
-                <li>
-                  <a href="/contact.html" className="hover:text-[#0000ee] transition-colors">
-                    Contact Support
-                  </a>
-                </li>
-                <li>
-                  <a href="/feedback.html" className="hover:text-[#0000ee] transition-colors">
-                    Send Feedback
-                  </a>
-                </li>
-                <li>
-                  <a href="#sky-faq" className="hover:text-[#0000ee] transition-colors">
-                    FAQ
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col-span-2 md:col-span-2 space-y-3">
-              <h4 className="text-[13px] font-semibold text-[#000000]">Legal</h4>
-              <ul className="space-y-2.5 text-[13px] text-[#767676]">
-                <li>
-                  <a href="/privacy.html" className="hover:text-[#0000ee] transition-colors">
-                    Privacy Policy
-                  </a>
-                </li>
-                <li>
-                  <a href="/terms.html" className="hover:text-[#0000ee] transition-colors">
-                    Terms of Service
-                  </a>
-                </li>
-                <li>
-                  <a href="/disclaimer.html" className="hover:text-[#0000ee] transition-colors">
-                    Disclaimer
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
           {/* Centerpiece: Clean Fit TypePerfectly Black Gradient Wordmark */}
           <div className="w-full flex justify-center select-none pointer-events-none my-2">
             <img
