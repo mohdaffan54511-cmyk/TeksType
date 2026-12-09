@@ -39,157 +39,14 @@ const CodeTerminalIcon = () => (
   </svg>
 );
 
-const BriefcaseIcon = () => (
-  <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
-    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-  </svg>
-);
-
-const GraduationCapIcon = () => (
-  <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-    <path d="M6 12v5c3 3 9 3 12 0v-5" />
-  </svg>
-);
-
-const RocketIcon = () => (
-  <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
-    <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
-  </svg>
-);
-
 export default function CommunitySection({ onStartPractice }) {
   return (
     <section
-      className="w-full max-w-[1400px] mx-auto select-none antialiased"
+      className="w-full max-w-[1400px] mx-auto select-none antialiased pt-2"
       style={{
         fontFamily: "'Inter', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
-      {/* Top Bento Demographic Card */}
-      <div className="bg-white rounded-[32px] p-6 sm:p-8 md:p-10 border border-purple-100 shadow-[0_12px_40px_rgba(109,40,217,0.05)] mb-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Summary */}
-          <div className="lg:col-span-5 space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-mono">
-                18-35
-              </span>
-              <span className="text-sm font-bold text-slate-400 uppercase tracking-wider">
-                Age Group
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm font-normal text-slate-500 leading-relaxed max-w-md">
-              A diverse ecosystem where working professionals, competitive exam aspirants, and software engineers master keyboard velocity together.
-            </p>
-          </div>
-
-          {/* Right Radial Percentage Donut Charts */}
-          <div className="lg:col-span-7 grid grid-cols-3 gap-3 sm:gap-6">
-            {/* Donut 1 */}
-            <div className="flex flex-col items-center text-center">
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                  <path
-                    className="text-slate-100"
-                    strokeWidth="3.2"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <path
-                    className="text-[#6d28d9]"
-                    strokeDasharray="52, 100"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                </svg>
-                <div className="absolute flex flex-col items-center">
-                  <BriefcaseIcon />
-                  <span className="text-xs sm:text-sm font-black text-slate-900 font-mono mt-0.5">
-                    52<span className="text-[10px] text-[#6d28d9]">%</span>
-                  </span>
-                </div>
-              </div>
-              <span className="text-[11px] font-bold text-slate-600 mt-2 leading-tight">
-                Working<br />Professionals
-              </span>
-            </div>
-
-            {/* Donut 2 */}
-            <div className="flex flex-col items-center text-center">
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                  <path
-                    className="text-slate-100"
-                    strokeWidth="3.2"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <path
-                    className="text-[#7c3aed]"
-                    strokeDasharray="28, 100"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                </svg>
-                <div className="absolute flex flex-col items-center">
-                  <GraduationCapIcon />
-                  <span className="text-xs sm:text-sm font-black text-slate-900 font-mono mt-0.5">
-                    28<span className="text-[10px] text-[#7c3aed]">%</span>
-                  </span>
-                </div>
-              </div>
-              <span className="text-[11px] font-bold text-slate-600 mt-2 leading-tight">
-                Exam Aspirants<br />& Students
-              </span>
-            </div>
-
-            {/* Donut 3 */}
-            <div className="flex flex-col items-center text-center">
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                  <path
-                    className="text-slate-100"
-                    strokeWidth="3.2"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <path
-                    className="text-[#8b5cf6]"
-                    strokeDasharray="20, 100"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                </svg>
-                <div className="absolute flex flex-col items-center">
-                  <RocketIcon />
-                  <span className="text-xs sm:text-sm font-black text-slate-900 font-mono mt-0.5">
-                    20<span className="text-[10px] text-[#8b5cf6]">%</span>
-                  </span>
-                </div>
-              </div>
-              <span className="text-[11px] font-bold text-slate-600 mt-2 leading-tight">
-                Coders &<br />Founders
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Section Title — Heading 1 (28px - 34px, clean editorial weight) */}
       <div className="text-center max-w-3xl mx-auto mb-10">
         <h2 className="text-[28px] sm:text-[34px] font-medium text-slate-900 tracking-[-0.025em] leading-[1.2]">
@@ -314,7 +171,7 @@ export default function CommunitySection({ onStartPractice }) {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
-          className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs sm:text-sm font-medium py-3 px-6 rounded-xl shadow-[0_6px_20px_rgba(109,40,217,0.35)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+          className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs sm:text-sm font-medium py-3 px-6 rounded-xl shadow-[0_6px_20px_rgba(109,40,217,0.35)] hover:opacity-95 transition-opacity cursor-pointer whitespace-nowrap"
         >
           Start Practicing Free →
         </button>
