@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 import OriginalApp from "./AppNoAuth.jsx";
 import ProType150App from "./features/protype150";
@@ -6,6 +6,20 @@ import SkyLandingPage from "./components/SkyLandingPage.jsx";
 
 export default function App() {
   const [currentView, setCurrentView] = useState("sky");
+
+  // Always reset scroll position to top when switching views
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const timer = setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [currentView]);
+
+  const switchView = (view) => {
+    setCurrentView(view);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  };
 
   return (
     <div
@@ -31,7 +45,7 @@ export default function App() {
             <div className="w-full sm:w-auto flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => setCurrentView("sky")}
+                onClick={() => switchView("sky")}
                 className="flex items-center cursor-pointer group focus:outline-none"
                 title="Back to Overview"
               >
@@ -46,7 +60,7 @@ export default function App() {
               {/* Subtle Mobile Quick-Home Link */}
               <button
                 type="button"
-                onClick={() => setCurrentView("sky")}
+                onClick={() => switchView("sky")}
                 className="sm:hidden text-[11px] font-bold text-[#6d28d9] bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200/70 cursor-pointer"
               >
                 ← Home
@@ -57,7 +71,7 @@ export default function App() {
             <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 sm:gap-1.5 bg-purple-100/70 p-1 sm:p-1.5 rounded-2xl sm:rounded-full border border-purple-200/60">
               <button
                 type="button"
-                onClick={() => setCurrentView("sky")}
+                onClick={() => switchView("sky")}
                 className="px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-xl sm:rounded-full transition-all duration-200 cursor-pointer text-slate-600 hover:text-slate-900 text-center whitespace-nowrap"
               >
                 Overview
@@ -65,7 +79,7 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setCurrentView("classic")}
+                onClick={() => switchView("classic")}
                 className={`px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-xl sm:rounded-full transition-all duration-200 cursor-pointer text-center whitespace-nowrap ${
                   currentView === "classic"
                     ? "bg-white text-[#6d28d9] shadow-sm font-extrabold"
@@ -77,7 +91,7 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setCurrentView("protype")}
+                onClick={() => switchView("protype")}
                 className={`px-2 sm:px-4 py-1.5 text-[11px] sm:text-xs font-black rounded-xl sm:rounded-full transition-all duration-200 flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
                   currentView === "protype"
                     ? "bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white shadow-md shadow-purple-600/25"
@@ -99,8 +113,8 @@ export default function App() {
       <main className="flex-1 w-full">
         {currentView === "sky" ? (
           <SkyLandingPage
-            onStartPractice={() => setCurrentView("protype")}
-            onStartClassic={() => setCurrentView("classic")}
+            onStartPractice={() => switchView("protype")}
+            onStartClassic={() => switchView("classic")}
           />
         ) : currentView === "classic" ? (
           <div className="pb-10">
