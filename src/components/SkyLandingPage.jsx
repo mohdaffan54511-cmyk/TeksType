@@ -236,7 +236,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         style={{ backgroundImage: "url('/hero-sky.png.png')" }}
       >
         <div
-          className="w-full pt-28 md:pt-36 pb-28 px-4 sm:px-6 lg:px-8"
+          className="w-full pt-28 md:pt-36 pb-20 px-4 sm:px-6 lg:px-8"
           style={{
             background:
               "linear-gradient(180deg, #f6f8fa 0%, rgba(246,248,250,0.75) 18%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.88) 88%, #ffffff 100%)",
@@ -282,89 +282,11 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </section>
 
-      {/* 4. ONE-LINE VIRAL SHARE BAR */}
-      <section className="w-full bg-[#ffffff] pt-4 pb-8 px-4 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <div className="max-w-4xl mx-auto bg-[#f6f8fa] border border-black/[0.06] rounded-2xl sm:rounded-full px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-            <div className="flex items-center gap-2.5 text-center sm:text-left">
-              <span className="w-2 h-2 rounded-full bg-[#0000ee] shrink-0" />
-              <p className="text-[13px] sm:text-[14px] font-semibold text-[#000000]">
-                Think you type fast?{" "}
-                <span className="text-[#767676] font-normal">
-                  Challenge a friend on TypePerfectly
-                </span>
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <a
-                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                  `${shareText} ${shareUrl}`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Share on WhatsApp"
-                title="Share on WhatsApp"
-                className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
-              >
-                <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
-              </a>
-
-              <a
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                  `${shareText} ${shareUrl}`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Share on X"
-                title="Share on X"
-                className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
-              >
-                <img src="/X.png" alt="X" className="w-4 h-4 object-contain" />
-              </a>
-
-              <a
-                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-                  shareUrl
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Share on LinkedIn"
-                title="Share on LinkedIn"
-                className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
-              >
-                <img src="/linkedin.png" alt="LinkedIn" className="w-4 h-4 object-contain" />
-              </a>
-
-              <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(
-                  shareUrl
-                )}&text=${encodeURIComponent(shareText)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Share on Telegram"
-                title="Share on Telegram"
-                className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
-              >
-                <img src="/telegram.png" alt="Telegram" className="w-4 h-4 object-contain" />
-              </a>
-
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="px-3.5 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 text-[#000000] text-[12px] font-medium hover:border-[#0000ee] hover:text-[#0000ee] transition-colors duration-200 cursor-pointer"
-              >
-                {copied ? "Copied ✓" : "Copy Link"}
-              </button>
-            </div>
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* 5. MINIMALIST FOOTER */}
-      <footer className="w-full bg-[#ffffff] pt-4 pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      {/* 4. MINIMALIST FOOTER WITH WORDMARK ON TOP & VIRAL SHARE BAR BELOW */}
+      <footer className="w-full bg-[#ffffff] pt-2 pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="max-w-6xl mx-auto">
-          <ScrollReveal className="w-full flex justify-center select-none pointer-events-none my-2">
+          {/* Large TypePerfectly Wordmark */}
+          <ScrollReveal className="w-full flex justify-center select-none pointer-events-none">
             <img
               src="/wordmark.png.png"
               alt="TypePerfectly"
@@ -376,6 +298,84 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
             />
           </ScrollReveal>
 
+          {/* Viral Share Bar Positioned Directly Below Wordmark */}
+          <ScrollReveal delay={100} className="mt-4 mb-8">
+            <div className="max-w-4xl mx-auto bg-[#f6f8fa] border border-black/[0.06] rounded-2xl sm:rounded-full px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+              <div className="flex items-center gap-2.5 text-center sm:text-left">
+                <span className="w-2 h-2 rounded-full bg-[#0000ee] shrink-0" />
+                <p className="text-[13px] sm:text-[14px] font-semibold text-[#000000]">
+                  Think you type fast?{" "}
+                  <span className="text-[#767676] font-normal">
+                    Challenge a friend on TypePerfectly
+                  </span>
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                    `${shareText} ${shareUrl}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on WhatsApp"
+                  title="Share on WhatsApp"
+                  className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
+                >
+                  <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
+                </a>
+
+                <a
+                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
+                    `${shareText} ${shareUrl}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on X"
+                  title="Share on X"
+                  className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
+                >
+                  <img src="/X.png" alt="X" className="w-4 h-4 object-contain" />
+                </a>
+
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+                    shareUrl
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on LinkedIn"
+                  title="Share on LinkedIn"
+                  className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
+                >
+                  <img src="/linkedin.png" alt="LinkedIn" className="w-4 h-4 object-contain" />
+                </a>
+
+                <a
+                  href={`https://t.me/share/url?url=${encodeURIComponent(
+                    shareUrl
+                  )}&text=${encodeURIComponent(shareText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on Telegram"
+                  title="Share on Telegram"
+                  className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
+                >
+                  <img src="/telegram.png" alt="Telegram" className="w-4 h-4 object-contain" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="px-3.5 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 text-[#000000] text-[12px] font-medium hover:border-[#0000ee] hover:text-[#0000ee] transition-colors duration-200 cursor-pointer"
+                >
+                  {copied ? "Copied ✓" : "Copy Link"}
+                </button>
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {/* Bottom Copyright & Legal Links */}
           <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#767676]">
             <span>© 2026 TypePerfectly. All rights reserved.</span>
             <div className="flex flex-wrap items-center gap-5">
