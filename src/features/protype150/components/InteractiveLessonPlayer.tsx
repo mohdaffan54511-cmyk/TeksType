@@ -35,7 +35,6 @@ const StopwatchIcon = () => (
   />
 );
 
-// Faded watermarks for stats cards
 const WaveWatermark = () => (
   <svg className="w-24 h-12 stroke-purple-300 opacity-60" viewBox="0 0 100 40" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M 5 30 Q 25 10, 45 25 T 85 10 T 95 15" />
@@ -116,8 +115,6 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
   lesson,
   soundEnabled,
   onComplete,
-  onRestart,
-  onSelectLessonRequest
 }) => {
   const [currentStep, setCurrentStep] = useState<StepType>("guided");
   const [drillIndex, setDrillIndex] = useState<number>(0);
@@ -191,14 +188,93 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
     setErrorCount(0);
     setIsCompleted(false);
     if (timerRef.current) clearInterval(timerRef.current);
-    setTimeout(() => containerRef.current?.focus(), 40);
+    setTimeout(() => containerRef.current?.focus({ preventScroll: true }), 40);
   }, []);
 
-  const handleStepChange = (step: StepType) => {
+  const handleStepChange = useCallback((step: StepType) => {
     setCurrentStep(step);
     setDrillIndex(0);
     resetTypingState();
-  };
+  }, [resetTypingState]);
+
+  // Unified handler to advance to next drill, next step, or finish lesson
+  const handleAdvanceNext = useCallback(() => {
+    if (currentStep === "guided") {
+      const drills = lesson.guidedDrills || [];
+      if (drillIndex < drills.length - 1) {
+        setDrillIndex((prev) => prev + 1);
+        resetTypingState();
+      } else {
+        handleStepChange("independent");
+      }
+      return;
+    }
+
+    if (currentStep === "independent") {
+      const indep = lesson.independentDrills || [];
+      if (drillIndex < indep.length - 1) {
+        setDrillIndex((prev) => prev + 1);
+        resetTypingState();
+      } else {
+        handleStepChange("challenge");
+      }
+      return;
+    }
+
+    if (currentStep === "challenge") {
+      const timeInMinutes = Math.max(elapsedSeconds / 60, 0.016);
+      const finalWpm = Math.round((userInput.length / 5) / timeInMinutes) || 0;
+      const finalAcc =
+        userInput.length > 0
+          ? Math.max(0, Math.round(((userInput.length - errorCount) / userInput.length) * 100))
+          : 100;
+      const targetWpm = lesson.targetWpm || 15;
+      const minAcc = lesson.minAccuracy || 95;
+      const passed = finalWpm >= targetWpm && finalAcc >= minAcc;
+
+      onComplete({
+        lessonId: lesson.id,
+        netWpm: finalWpm,
+        grossWpm: finalWpm,
+        wpm: finalWpm,
+        accuracy: finalAcc,
+        passed,
+        stars: passed ? 4 : 2,
+        timeSpentSeconds: elapsedSeconds,
+        errorsByChar: {},
+        completedAt: new Date().toISOString()
+      } as any);
+    }
+  }, [
+    currentStep,
+    lesson,
+    drillIndex,
+    resetTypingState,
+    handleStepChange,
+    elapsedSeconds,
+    userInput.length,
+    errorCount,
+    onComplete,
+  ]);
+
+  // Clear label for what happens next
+  const nextActionLabel = useMemo(() => {
+    if (currentStep === "guided") {
+      const drills = lesson.guidedDrills || [];
+      if (drillIndex < drills.length - 1) {
+        return `Next Drill (${drillIndex + 2}/${drills.length})`;
+      }
+      return "Next: Independent";
+    }
+    if (currentStep === "independent") {
+      const indep = lesson.independentDrills || [];
+      if (drillIndex < indep.length - 1) {
+        return `Next Drill (${drillIndex + 2}/${indep.length})`;
+      }
+      return "Next: Final Challenge";
+    }
+    return "Complete Lesson & Claim Stars";
+  }, [currentStep, lesson, drillIndex]);
 
   useEffect(() => {
     if (startTime && !isCompleted) {
@@ -213,7 +289,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
 
   useEffect(() => {
     if (["guided", "independent", "challenge"].includes(currentStep)) {
-      containerRef.current?.focus();
+      containerRef.current?.focus({ preventScroll: true });
     }
   }, [currentStep, drillIndex]);
 
@@ -255,23 +331,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       }
       if (isCompleted) {
         e.preventDefault();
-        if (currentStep === "guided") {
-          const drills = lesson.guidedDrills || [];
-          if (drillIndex < drills.length - 1) {
-            setDrillIndex((prev) => prev + 1);
-            resetTypingState();
-          } else {
-            handleStepChange("independent");
-          }
-        } else if (currentStep === "independent") {
-          const indep = lesson.independentDrills || [];
-          if (drillIndex < indep.length - 1) {
-            setDrillIndex((prev) => prev + 1);
-            resetTypingState();
-          } else {
-            handleStepChange("challenge");
-          }
-        }
+        handleAdvanceNext();
         return;
       }
     }
@@ -300,7 +360,8 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       const currentIndex = userInput.length;
       if (currentIndex < formattedTargetText.length) {
         const expected = formattedTargetText[currentIndex];
-        if (e.key !== expected) {
+        const isMistake = e.key !== expected;
+        if (isMistake) {
           setErrorCount((c) => c + 1);
           playClickSound(true);
         } else {
@@ -314,13 +375,15 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
           setIsCompleted(true);
           if (timerRef.current) clearInterval(timerRef.current);
 
-          const finalWpm = stats.wpm;
-          const finalAcc = stats.accuracy;
-          const targetWpm = lesson.targetWpm || 15;
-          const minAcc = lesson.minAccuracy || 95;
-          const passed = finalWpm >= targetWpm && finalAcc >= minAcc;
-
           if (currentStep === "challenge") {
+            const finalSeconds = Math.max(Math.floor((now - (startTime || now)) / 1000), 1);
+            const finalWpm = Math.round((nextVal.length / 5) / (finalSeconds / 60)) || 0;
+            const totalErrors = errorCount + (isMistake ? 1 : 0);
+            const finalAcc = Math.max(0, Math.round(((nextVal.length - totalErrors) / nextVal.length) * 100));
+            const targetWpm = lesson.targetWpm || 15;
+            const minAcc = lesson.minAccuracy || 95;
+            const passed = finalWpm >= targetWpm && finalAcc >= minAcc;
+
             onComplete({
               lessonId: lesson.id,
               netWpm: finalWpm,
@@ -329,7 +392,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
               accuracy: finalAcc,
               passed,
               stars: passed ? 4 : 2,
-              timeSpentSeconds: elapsedSeconds,
+              timeSpentSeconds: finalSeconds,
               errorsByChar: {},
               completedAt: new Date().toISOString()
             } as any);
@@ -478,7 +541,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
       {/* Steps 3, 4, 5: Interactive Typing Practice (WPM, ACC, TIME) */}
       {["guided", "independent", "challenge"].includes(currentStep) && (
         <div className="p-6 md:p-8 space-y-6">
-          {/* Stats Cards with Custom PNG Icons */}
+          {/* Stats Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-5">
             {/* Card 1: WPM SPEED Card */}
             <div className="bg-[#fbf9fe] rounded-3xl p-5 md:p-6 border border-purple-100 shadow-[0_4px_16px_rgba(109,40,217,0.03)] flex items-center justify-between relative overflow-hidden">
@@ -553,10 +616,14 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
             ref={containerRef}
             tabIndex={0}
             onKeyDown={handleKeyDown}
-            onClick={() => containerRef.current?.focus()}
+            onClick={() => containerRef.current?.focus({ preventScroll: true })}
             className="relative bg-white rounded-3xl p-8 md:p-12 border-2 border-purple-200/90 focus:border-purple-400 focus:outline-none min-h-[190px] md:min-h-[220px] flex items-center justify-start cursor-text select-none overflow-hidden transition-all shadow-[0_4px_24px_rgba(109,40,217,0.04)]"
           >
-            <div className="text-2xl sm:text-3xl md:text-[34px] font-mono leading-[2.2] tracking-wider break-words max-w-4xl">
+            <div
+              className={`text-2xl sm:text-3xl md:text-[34px] font-mono leading-[2.2] tracking-wider break-words max-w-4xl transition-all duration-300 ${
+                isCompleted ? "opacity-25 blur-[1.5px]" : "opacity-100"
+              }`}
+            >
               {formattedTargetText.split("").map((char, index) => {
                 let colorClass = "text-slate-400";
                 const userChar = userInput[index];
@@ -569,7 +636,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                   }
                 }
 
-                const isCurrent = index === userInput.length;
+                const isCurrent = index === userInput.length && !isCompleted;
 
                 return (
                   <span key={index} className={`${colorClass} relative transition-colors duration-75`}>
@@ -581,13 +648,62 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                 );
               })}
             </div>
+
+            {/* Instant Next-Step Action Overlay When Drill Completes */}
+            {isCompleted && (
+              <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center animate-fade-in z-20">
+                <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2.5">
+                  <span>✓ Step Complete</span>
+                  <span>•</span>
+                  <span>{stats.wpm} WPM</span>
+                  <span>•</span>
+                  <span>{stats.accuracy}% Accuracy</span>
+                </div>
+
+                <h3 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">
+                  Great job! Ready for the next stage?
+                </h3>
+                <p className="text-xs md:text-sm text-slate-500 font-medium mt-1">
+                  Press <kbd className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded border border-slate-200 font-mono text-[11px]">Enter</kbd> to continue or <kbd className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded border border-slate-200 font-mono text-[11px]">Tab</kbd> to retry
+                </p>
+
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      resetTypingState();
+                    }}
+                    className="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs md:text-sm font-bold transition-colors cursor-pointer"
+                  >
+                    ↻ Retry Drill
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAdvanceNext();
+                    }}
+                    className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs md:text-sm font-black py-3 px-7 rounded-2xl shadow-[0_8px_24px_rgba(109,40,217,0.35)] hover:scale-[1.02] active:scale-[0.99] transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    <span>{nextActionLabel}</span>
+                    <ArrowRightIcon />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Bottom Footers */}
           <div className="flex items-center justify-between px-2 pt-1 text-xs md:text-sm">
             <div className="flex items-center gap-2 text-slate-400 font-semibold">
               <KeyboardIcon />
-              <span>Click canvas or press any key to start typing</span>
+              <span>
+                {isCompleted
+                  ? "Press Enter to advance to the next step"
+                  : "Click canvas or press any key to start typing"}
+              </span>
             </div>
             <button
               type="button"
