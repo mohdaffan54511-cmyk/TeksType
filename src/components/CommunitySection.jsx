@@ -62,7 +62,12 @@ const RocketIcon = () => (
 
 export default function CommunitySection({ onStartPractice }) {
   return (
-    <section className="w-full max-w-[1400px] mx-auto select-none">
+    <section
+      className="w-full max-w-[1400px] mx-auto select-none antialiased"
+      style={{
+        fontFamily: "'Inter', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif",
+      }}
+    >
       {/* Top Bento Demographic Card */}
       <div className="bg-white rounded-[32px] p-6 sm:p-8 md:p-10 border border-purple-100 shadow-[0_12px_40px_rgba(109,40,217,0.05)] mb-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -76,7 +81,7 @@ export default function CommunitySection({ onStartPractice }) {
                 Age Group
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-md">
+            <p className="text-xs sm:text-sm font-normal text-slate-500 leading-relaxed max-w-md">
               A diverse ecosystem where working professionals, competitive exam aspirants, and software engineers master keyboard velocity together.
             </p>
           </div>
@@ -185,27 +190,27 @@ export default function CommunitySection({ onStartPractice }) {
         </div>
       </div>
 
-      {/* Section Title */}
+      {/* Section Title — Heading 1 (28px - 34px, clean editorial weight) */}
       <div className="text-center max-w-3xl mx-auto mb-10">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-          The TypePerfectly <span className="text-[#6d28d9]">Community</span>
+        <h2 className="text-[28px] sm:text-[34px] font-medium text-slate-900 tracking-[-0.025em] leading-[1.2]">
+          The TypePerfectly <span className="text-[#6d28d9] font-semibold">Community</span>
         </h2>
-        <p className="text-xs sm:text-sm text-slate-500 mt-2.5 font-medium leading-relaxed">
+        <p className="text-[14.5px] sm:text-[15px] text-slate-500 mt-2.5 font-normal leading-[1.65]">
           Built for learners who take keyboard speed seriously. Explore our core features designed for daily improvement and workplace fluency.
         </p>
       </div>
 
-      {/* 4 Pillars */}
+      {/* 4 Pillars — Heading 2 (22px, Weight 400) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mb-12">
         <div className="bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_4px_20px_rgba(109,40,217,0.03)] flex items-start gap-4 hover:shadow-[0_8px_30px_rgba(109,40,217,0.08)] transition-all">
           <div className="w-13 h-13 rounded-2xl bg-[#6d28d9] flex items-center justify-center flex-shrink-0 shadow-md shadow-purple-600/30">
             <UsersIcon />
           </div>
           <div>
-            <h3 className="text-lg font-black text-slate-900 tracking-tight">
+            <h3 className="text-[20px] sm:text-[22px] font-normal text-slate-900 tracking-[-0.015em] leading-[1.3]">
               Build Daily Consistency
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+            <p className="text-[14px] sm:text-[14.5px] font-normal text-slate-500 mt-1.5 leading-[1.65]">
               Track active daily streaks and personal bests locally without needing forced registrations or invasive tracking.
             </p>
           </div>
@@ -216,10 +221,10 @@ export default function CommunitySection({ onStartPractice }) {
             <CalendarIcon />
           </div>
           <div>
-            <h3 className="text-lg font-black text-slate-900 tracking-tight">
+            <h3 className="text-[20px] sm:text-[22px] font-normal text-slate-900 tracking-[-0.015em] leading-[1.3]">
               Acoustic Rhythm Feedback
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+            <p className="text-[14px] sm:text-[14.5px] font-normal text-slate-500 mt-1.5 leading-[1.65]">
               Synthesized mechanical switch sounds (Blue, Brown, and Red) that train key-release cadence and auditory rhythm.
             </p>
           </div>
@@ -230,10 +235,10 @@ export default function CommunitySection({ onStartPractice }) {
             <TrophyBadgeIcon />
           </div>
           <div>
-            <h3 className="text-lg font-black text-slate-900 tracking-tight">
+            <h3 className="text-[20px] sm:text-[22px] font-normal text-slate-900 tracking-[-0.015em] leading-[1.3]">
               150-Lesson Master Curriculum
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+            <p className="text-[14px] sm:text-[14.5px] font-normal text-slate-500 mt-1.5 leading-[1.65]">
               Systematic 10-stage progression from F and J homing bumps all the way to 60 WPM Grandmaster certification.
             </p>
           </div>
@@ -244,45 +249,45 @@ export default function CommunitySection({ onStartPractice }) {
             <CodeTerminalIcon />
           </div>
           <div>
-            <h3 className="text-lg font-black text-slate-900 tracking-tight">
+            <h3 className="text-[20px] sm:text-[22px] font-normal text-slate-900 tracking-[-0.015em] leading-[1.3]">
               Developer Code Arena
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+            <p className="text-[14px] sm:text-[14.5px] font-normal text-slate-500 mt-1.5 leading-[1.65]">
               Real syntax workouts across JavaScript, Python, C++, TypeScript, and SQL to eliminate symbol hesitation.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Real Learner Tracks */}
+      {/* Real Learner Tracks — Heading 3 (18px, Weight 400) */}
       <div className="mb-10">
-        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block text-center mb-4">
+        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400 block text-center mb-4">
           HOW LEARNERS USE TYPEPERFECTLY
         </span>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="bg-purple-50/50 rounded-2xl p-6 border border-purple-100">
-            <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide block mb-1">
-              Govt. & SSC Exam Aspirants
+            <span className="text-[18px] font-normal text-[#6d28d9] tracking-[-0.01em] leading-[1.35] block mb-1.5">
+              Govt. &amp; SSC Exam Aspirants
             </span>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-[13.5px] font-normal text-slate-600 leading-[1.65]">
               Using the 15-minute daily test and Backspace-Off mode to hit strict 35 WPM / 96% accuracy benchmarks for SSC CGL, RRB, and high court typist tests.
             </p>
           </div>
 
           <div className="bg-purple-50/50 rounded-2xl p-6 border border-purple-100">
-            <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide block mb-1">
-              Data & Excel Specialists
+            <span className="text-[18px] font-normal text-[#6d28d9] tracking-[-0.01em] leading-[1.35] block mb-1.5">
+              Data &amp; Excel Specialists
             </span>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-[13.5px] font-normal text-slate-600 leading-[1.65]">
               Practicing numeric row extensions (Stages 6–7) to enter formulas, numbers, and dates into spreadsheets without looking down at the keyboard.
             </p>
           </div>
 
           <div className="bg-purple-50/50 rounded-2xl p-6 border border-purple-100">
-            <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wide block mb-1">
+            <span className="text-[18px] font-normal text-[#6d28d9] tracking-[-0.01em] leading-[1.35] block mb-1.5">
               Software Developers
             </span>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-[13.5px] font-normal text-slate-600 leading-[1.65]">
               Developing reflex muscle memory for brackets, curly braces, and template literals in JavaScript, Python, and SQL code syntax modes.
             </p>
           </div>
@@ -292,10 +297,10 @@ export default function CommunitySection({ onStartPractice }) {
       {/* Bottom Floating Banner */}
       <div className="bg-gradient-to-r from-purple-100/90 via-white to-purple-100/90 rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-[0_8px_30px_rgba(109,40,217,0.12)] flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h4 className="text-sm sm:text-base font-black text-slate-900">
+          <h4 className="text-[18px] font-normal text-slate-900 leading-snug">
             Get instant access to 150 Lessons, Code Arena &amp; Telemetry
           </h4>
-          <p className="text-[11px] sm:text-xs text-slate-500 font-medium">
+          <p className="text-[12.5px] sm:text-[13px] text-slate-500 font-normal mt-0.5">
             100% Free to use · No credit card · Privacy-friendly guest storage
           </p>
         </div>
@@ -309,7 +314,7 @@ export default function CommunitySection({ onStartPractice }) {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
-          className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs sm:text-sm font-black py-3 px-6 rounded-xl shadow-[0_6px_20px_rgba(109,40,217,0.35)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+          className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs sm:text-sm font-medium py-3 px-6 rounded-xl shadow-[0_6px_20px_rgba(109,40,217,0.35)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
         >
           Start Practicing Free →
         </button>
