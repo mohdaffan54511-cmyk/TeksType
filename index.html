@@ -22,13 +22,15 @@
     <link rel="icon" type="image/png" href="/favicon.png?v=10" />
     <link rel="shortcut icon" href="/favicon.svg?v=10" />
     <link rel="apple-touch-icon" href="/favicon.png?v=10" />
-    <!-- Developer & UI Fonts (JetBrains Mono & Plus Jakarta Sans) -->
+
+    <!-- Developer & UI Fonts (Geist, JetBrains Mono & Plus Jakarta Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
     <!-- Google AdSense Verification -->
     <script
       async
@@ -61,7 +63,7 @@
     <!-- Tailwind CDN Fallback -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Official Google SERP Site Name Schema (Fixes "T Type Perfectly" title) -->
+    <!-- Official Google SERP Site Name Schema -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -136,6 +138,87 @@
       gtag("js", new Date());
       gtag("config", "G-FRB5ZXK6JM");
     </script>
+
+    <!-- Kinetic Typography Motion & Lenis Smooth Scroll Styles -->
+    <style>
+      html.lenis,
+      html.lenis body {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+      .lenis.lenis-stopped {
+        overflow: hidden;
+      }
+
+      @keyframes tpWordReveal {
+        0% {
+          opacity: 0;
+          transform: translateY(115%) rotateX(-12deg);
+          filter: blur(6px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0%) rotateX(0deg);
+          filter: blur(0px);
+        }
+      }
+
+      @keyframes tpFadeUp {
+        0% {
+          opacity: 0;
+          transform: translateY(22px);
+          filter: blur(4px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+          filter: blur(0);
+        }
+      }
+
+      .tp-word-mask {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: bottom;
+        padding-bottom: 0.08em;
+        margin-bottom: -0.08em;
+      }
+
+      .tp-word-inner {
+        display: inline-block;
+        opacity: 0;
+        will-change: transform, opacity, filter;
+        animation: tpWordReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .tp-fade-up {
+        opacity: 0;
+        will-change: transform, opacity, filter;
+        animation: tpFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .tp-scroll-hidden {
+        opacity: 0;
+        transform: translateY(28px);
+        filter: blur(4px);
+        transition:
+          opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+          filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: transform, opacity, filter;
+      }
+
+      .tp-scroll-visible {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    </style>
   </head>
   <body class="bg-[#f8f6fd] antialiased">
     <div id="root">
@@ -158,6 +241,27 @@
         </section>
       </header>
     </div>
+
     <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Buttery Smooth Inertia Scroll (Lenis) -->
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script>
+      if (typeof Lenis !== "undefined") {
+        const lenis = new Lenis({
+          duration: 1.25,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+          touchMultiplier: 1.5,
+        });
+
+        function raf(time) {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+      }
+    </script>
   </body>
 </html>
