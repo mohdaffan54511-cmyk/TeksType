@@ -2,8 +2,8 @@ export default function SocialFooter({ wpm = null }) {
   const websiteUrl = "https://www.typeperfectly.com/";
 
   const shareText = wpm
-    ? `I just scored ${wpm} WPM on Type Perfectly!`
-    : "Practice English, Hinglish, code and business typing on Type Perfectly!";
+    ? `I just scored ${wpm} WPM on TypePerfectly!`
+    : "Practice English, Hinglish, code and business typing on TypePerfectly!";
 
   const encodedUrl = encodeURIComponent(websiteUrl);
   const encodedText = encodeURIComponent(shareText);
@@ -12,7 +12,7 @@ export default function SocialFooter({ wpm = null }) {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Type Perfectly",
+          title: "TypePerfectly",
           text: shareText,
           url: websiteUrl,
         });
@@ -33,10 +33,15 @@ export default function SocialFooter({ wpm = null }) {
         <a
           href="/"
           className="social-brand"
-          aria-label="Type Perfectly home"
+          aria-label="TypePerfectly home"
+          style={{ textDecoration: "none" }}
         >
-          <img src="/TeksType.jpeg" alt="Type Perfectly logo" />
-          <span>Type Perfectly</span>
+          <span
+            className="font-extrabold text-[22px] sm:text-[24px] tracking-[-0.04em] leading-none bg-gradient-to-r from-[#1e1b4b] via-[#4c1d95] to-[#7c3aed] bg-clip-text text-transparent select-none"
+            style={{ fontFamily: "'Geist', 'Plus Jakarta Sans', sans-serif" }}
+          >
+            TypePerfectly
+          </span>
         </a>
 
         <div className="social-share">
@@ -65,44 +70,43 @@ export default function SocialFooter({ wpm = null }) {
           </a>
 
           <a
-  href="https://www.instagram.com/typeperfectly/"
-  target="_blank"
-  rel="noopener noreferrer"
-  aria-label="Follow Type Perfectly on Instagram"
-  title="Follow us on Instagram"
->
-  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <rect
-      x="3"
-      y="3"
-      width="18"
-      height="18"
-      rx="5"
-      stroke="currentColor"
-      strokeWidth="2"
-    />
+            href="https://www.instagram.com/typeperfectly/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow TypePerfectly on Instagram"
+            title="Follow us on Instagram"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect
+                x="3"
+                y="3"
+                width="18"
+                height="18"
+                rx="5"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="4"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <circle
+                cx="17.5"
+                cy="6.5"
+                r="1.2"
+                fill="currentColor"
+              />
+            </svg>
+          </a>
 
-    <circle
-      cx="12"
-      cy="12"
-      r="4"
-      stroke="currentColor"
-      strokeWidth="2"
-    />
-
-    <circle
-      cx="17.5"
-      cy="6.5"
-      r="1.2"
-      fill="currentColor"
-    />
-  </svg>
-</a>
           <button
             type="button"
             onClick={handleShare}
-            aria-label="Share Type Perfectly"
-            title="Share Type Perfectly"
+            aria-label="Share TypePerfectly"
+            title="Share TypePerfectly"
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -118,7 +122,7 @@ export default function SocialFooter({ wpm = null }) {
       </div>
 
       <div className="social-footer-bottom">
-        <span>© 2026 Type Perfectly. All rights reserved.</span>
+        <span>© 2026 TypePerfectly. All rights reserved.</span>
 
         <nav aria-label="Legal and information links">
           <a href="/about.html">About</a>
