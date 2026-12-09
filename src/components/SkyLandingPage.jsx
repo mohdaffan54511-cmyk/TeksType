@@ -23,41 +23,44 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
   const [openFaq, setOpenFaq] = useState(0);
 
   return (
-    <div className="w-full bg-[#f6f8fa] text-[#000000] font-sans antialiased selection:bg-[#0000ee] selection:text-white overflow-x-hidden -mt-16 pt-16">
-      {/* 1. HERO SECTION (SKY #1) */}
+    <div className="w-full bg-[#f6f8fa] text-[#000000] font-sans antialiased selection:bg-[#0000ee] selection:text-white overflow-x-hidden">
+      {/* 1. FULL-BLEED HERO SECTION (Clean Top without Floating Bar) */}
       <div
         className="relative w-full bg-cover bg-top bg-no-repeat"
         style={{ backgroundImage: "url('/hero-sky.png.png')" }}
       >
         <div
-          className="w-full pt-12 pb-28 md:pb-36 px-4 sm:px-6 lg:px-8"
+          className="w-full pt-20 pb-32 md:pt-28 md:pb-44 px-4 sm:px-6 lg:px-8"
           style={{
             background:
-              "linear-gradient(180deg, rgba(246,248,250,0) 0%, rgba(246,248,250,0) 58%, rgba(246,248,250,0.85) 85%, #f6f8fa 100%)",
+              "linear-gradient(180deg, rgba(246,248,250,0) 0%, rgba(246,248,250,0) 55%, rgba(246,248,250,0.85) 85%, #f6f8fa 100%)",
           }}
         >
-          <div className="max-w-3xl mx-auto text-center pt-10 md:pt-16 pb-6 px-2">
-            <div className="inline-flex items-center gap-2 bg-white/75 backdrop-blur-sm border border-white rounded-full px-3.5 py-1 mb-6 shadow-xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0000ee]" />
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#000000]/80">
+          <div className="max-w-5xl mx-auto text-center px-2">
+            {/* Subtle Tag Pill */}
+            <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-white rounded-full px-4 py-1.5 mb-7 shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-[#0000ee]" />
+              <span className="font-mono text-xs uppercase tracking-wider text-[#000000]/80 font-medium">
                 150-Lesson Mastery Curriculum
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-[58px] font-semibold text-[#000000] tracking-[-0.03em] leading-[1.08]">
+            {/* Larger, Bold, Properly Fitted Hero Title */}
+            <h1 className="text-4xl sm:text-6xl md:text-[72px] font-semibold text-[#000000] tracking-[-0.035em] leading-[1.05] max-w-4xl mx-auto">
               Build effortless speed
               <br className="hidden sm:inline" /> and accuracy today.
             </h1>
 
-            <p className="mt-5 text-[15px] sm:text-[17px] text-[#555555] font-normal max-w-xl mx-auto leading-relaxed">
+            <p className="mt-6 text-base sm:text-[19px] text-[#555555] font-normal max-w-2xl mx-auto leading-relaxed">
               Master touch typing across 150 structured lessons, real developer code syntax, and instant WPM telemetry—100% free in your browser.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            {/* Dual Action Pills */}
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={onStartPractice}
-                className="bg-[#0000ee] text-[#ffffff] text-[14px] font-medium px-6 py-3 rounded-full shadow-[0_8px_20px_rgba(0,0,238,0.22)] hover:opacity-95 transition-all inline-flex items-center gap-2 cursor-pointer"
+                className="bg-[#0000ee] text-[#ffffff] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_10px_25px_rgba(0,0,238,0.24)] hover:opacity-95 transition-all inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <span>Start 150 Lessons Free</span>
                 <span>↗</span>
@@ -66,9 +69,9 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               <button
                 type="button"
                 onClick={onStartClassic}
-                className="bg-[#ffffff] text-[#000000] text-[14px] font-medium px-6 py-3 rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.06)] hover:shadow-md transition-all inline-flex items-center gap-2 cursor-pointer"
+                className="bg-[#ffffff] text-[#000000] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.06)] hover:shadow-md transition-all inline-flex items-center gap-2.5 cursor-pointer"
               >
-                <span className="text-[10px] text-[#000000]">▶</span>
+                <span className="text-[11px] text-[#000000]">▶</span>
                 <span>Take Quick Typing Test</span>
               </button>
             </div>
@@ -76,36 +79,40 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </div>
 
-      {/* 2. FAQ ACCORDION SECTION */}
-      <section id="sky-faq" className="w-full bg-[#f6f8fa] py-16 md:py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-[38px] font-semibold text-[#000000] tracking-[-0.025em]">
+      {/* 2. EXPANDED & CRISP FAQ ACCORDION SECTION */}
+      <section id="sky-faq" className="w-full bg-[#f6f8fa] py-20 md:py-28 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <h2 className="text-3xl sm:text-4xl md:text-[46px] font-semibold text-[#000000] tracking-[-0.03em] leading-tight">
               Everything You Need to Know
             </h2>
-            <p className="mt-3 text-[14px] sm:text-[15px] text-[#767676] max-w-md mx-auto leading-relaxed">
+            <p className="mt-4 text-[15px] sm:text-[17px] text-[#767676] max-w-xl mx-auto leading-relaxed">
               Explore everything you need to know about TypePerfectly, from structured lessons to privacy-first progress tracking.
             </p>
           </div>
 
-          <div className="divide-y divide-gray-200/80 border-b border-gray-200/80">
+          <div className="bg-[#ffffff] rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-black/[0.04] px-6 sm:px-10 divide-y divide-gray-200/80">
             {FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={idx} className="py-5">
+                <div key={idx} className="py-6 sm:py-7">
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                    className="w-full flex items-center justify-between gap-6 text-left cursor-pointer group"
                     aria-expanded={isOpen}
                   >
-                    <span className="text-[15px] sm:text-[16px] font-semibold text-[#000000]">{item.q}</span>
-                    <span className="w-7 h-7 rounded-full bg-[#0000ee] text-[#ffffff] flex items-center justify-center text-sm font-medium shrink-0">
+                    <span className="text-[17px] sm:text-[19px] font-semibold text-[#000000] group-hover:text-[#0000ee] transition-colors">
+                      {item.q}
+                    </span>
+                    <span className="w-9 h-9 rounded-full bg-[#0000ee] text-[#ffffff] flex items-center justify-center text-lg font-medium shrink-0 shadow-xs">
                       {isOpen ? "−" : "+"}
                     </span>
                   </button>
                   {isOpen && (
-                    <p className="pt-3 pr-10 text-[14px] text-[#767676] leading-relaxed">{item.a}</p>
+                    <p className="pt-4 pr-12 text-[15px] sm:text-[16px] text-[#767676] leading-relaxed">
+                      {item.a}
+                    </p>
                   )}
                 </div>
               );
@@ -114,34 +121,32 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </section>
 
-      {/* 3. BOTTOM CTA BANNER (SKY #2 - Full Edge-to-Edge Seamless Fit) */}
+      {/* 3. BOTTOM CTA BANNER (Full Edge-to-Edge Seamless Sky) */}
       <section
         className="relative w-full bg-cover bg-center bg-no-repeat overflow-hidden"
-        style={{
-          backgroundImage: "url('/hero-sky.png.png')",
-        }}
+        style={{ backgroundImage: "url('/hero-sky.png.png')" }}
       >
         <div
-          className="w-full pt-28 md:pt-36 pb-24 px-4 sm:px-6 lg:px-8"
+          className="w-full pt-28 md:pt-36 pb-28 px-4 sm:px-6 lg:px-8"
           style={{
             background:
               "linear-gradient(180deg, #f6f8fa 0%, rgba(246,248,250,0.75) 18%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.88) 88%, #ffffff 100%)",
           }}
         >
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl sm:text-4xl md:text-[46px] font-semibold text-[#000000] tracking-[-0.03em] leading-[1.1]">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-3xl sm:text-5xl md:text-[54px] font-semibold text-[#000000] tracking-[-0.03em] leading-[1.08]">
               Ready to Type Faster Today?
             </h2>
 
-            <p className="mt-4 text-[14px] sm:text-[16px] text-[#555555] max-w-lg mx-auto leading-relaxed">
+            <p className="mt-5 text-[15px] sm:text-[18px] text-[#555555] max-w-xl mx-auto leading-relaxed">
               Start from Lesson 1, build muscle memory across every key row, and hit 60+ WPM with clean accuracy.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={onStartPractice}
-                className="bg-[#0000ee] text-[#ffffff] text-[14px] font-medium px-6 py-3 rounded-full shadow-[0_8px_20px_rgba(0,0,238,0.22)] hover:opacity-95 transition-all inline-flex items-center gap-2 cursor-pointer"
+                className="bg-[#0000ee] text-[#ffffff] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_10px_25px_rgba(0,0,238,0.24)] hover:opacity-95 transition-all inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <span>Start Practicing Free</span>
                 <span>↗</span>
@@ -150,9 +155,9 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               <button
                 type="button"
                 onClick={onStartClassic}
-                className="bg-[#ffffff] text-[#000000] text-[14px] font-medium px-6 py-3 rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.06)] hover:shadow-md transition-all inline-flex items-center gap-2 cursor-pointer"
+                className="bg-[#ffffff] text-[#000000] text-[15px] font-medium px-8 py-4 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.06)] hover:shadow-md transition-all inline-flex items-center gap-2.5 cursor-pointer"
               >
-                <span className="text-[10px]">▶</span>
+                <span className="text-[11px]">▶</span>
                 <span>Classic Speed Test</span>
               </button>
             </div>
@@ -163,7 +168,6 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
       {/* 4. REAL UNIFIED FOOTER WITH REAL LINKS & WORDMARK */}
       <footer className="w-full bg-[#ffffff] pt-14 pb-10 px-4 sm:px-6 lg:px-8 border-t border-gray-100 overflow-hidden">
         <div className="max-w-6xl mx-auto">
-          {/* Top Brand + Real Links Row */}
           <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10">
             <div className="col-span-2 md:col-span-5 space-y-3">
               <div className="inline-flex items-center gap-2.5">
@@ -266,7 +270,6 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
             />
           </div>
 
-          {/* Bottom Real Copyright & Quick Links Bar */}
           <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#767676]">
             <span>© 2026 TypePerfectly. All rights reserved.</span>
             <div className="flex flex-wrap items-center gap-5">
