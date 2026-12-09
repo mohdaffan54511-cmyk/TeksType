@@ -21,31 +21,10 @@ const FAQS = [
 
 export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
   const [openFaq, setOpenFaq] = useState(0);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    track: "",
-    message: "",
-  });
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    const subject = encodeURIComponent(
-      `TypePerfectly Inquiry from ${formData.name || "User"} (${formData.track || "Learner"})`
-    );
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\nTrack/Role: ${formData.track}\n\nMessage:\n${formData.message}`
-    );
-    window.location.href = `mailto:support@typeperfectly.com?subject=${subject}&body=${body}`;
-    setSubmitted(true);
-    setFormData({ name: "", email: "", track: "", message: "" });
-    setTimeout(() => setSubmitted(false), 4000);
-  };
 
   return (
     <div className="w-full bg-[#f6f8fa] text-[#000000] font-sans antialiased selection:bg-[#0000ee] selection:text-white overflow-x-hidden -mt-16 pt-16">
-      {/* 1. HERO SECTION (SKY #1 - Single Unified Navbar at Top) */}
+      {/* 1. HERO SECTION (SKY #1) */}
       <div
         className="relative w-full bg-cover bg-top bg-no-repeat"
         style={{ backgroundImage: "url('/hero-sky.png.png')" }}
@@ -97,152 +76,8 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </div>
 
-      {/* 2. 2-COLUMN CONTACT SECTION */}
-      <section id="sky-contact" className="w-full bg-[#f6f8fa] py-16 md:py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
-          {/* Left Column */}
-          <div className="lg:col-span-5 space-y-6">
-            <div>
-              <h2 className="text-3xl sm:text-[36px] font-semibold text-[#000000] tracking-[-0.025em] leading-tight">
-                Send Us a message
-              </h2>
-              <p className="mt-3 text-[14px] text-[#767676] leading-relaxed max-w-sm">
-                Have feedback on a lesson, feature request, or partnership inquiry? Drop us a note and we’ll respond within one business day.
-              </p>
-            </div>
-
-            <div className="space-y-3.5 pt-2">
-              <a
-                href="mailto:support@typeperfectly.com"
-                className="bg-[#ffffff] rounded-2xl p-4 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/[0.04] hover:border-[#0000ee]/30 transition-all flex items-center gap-4"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#f6f8fa] flex items-center justify-center text-[#0000ee] shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                </div>
-                <div>
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-[#767676]">
-                    Direct Email Support
-                  </span>
-                  <span className="text-[14px] font-medium text-[#000000]">
-                    support@typeperfectly.com
-                  </span>
-                </div>
-              </a>
-
-              <a
-                href="/contact.html"
-                className="bg-[#ffffff] rounded-2xl p-4 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/[0.04] hover:border-[#0000ee]/30 transition-all flex items-center gap-4"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#f6f8fa] flex items-center justify-center text-[#0000ee] shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                  </svg>
-                </div>
-                <div>
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-[#767676]">
-                    Official Website
-                  </span>
-                  <span className="text-[14px] font-medium text-[#000000]">
-                    TypePerfectly.com
-                  </span>
-                </div>
-              </a>
-
-              <a
-                href="/feedback.html"
-                className="bg-[#ffffff] rounded-2xl p-4 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-black/[0.04] hover:border-[#0000ee]/30 transition-all flex items-center gap-4"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#f6f8fa] flex items-center justify-center text-[#0000ee] shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-[#767676]">
-                    Community &amp; Feedback
-                  </span>
-                  <span className="text-[14px] font-medium text-[#000000]">
-                    Share Suggestions &amp; Ideas ↗
-                  </span>
-                </div>
-              </a>
-            </div>
-          </div>
-
-          {/* Right Column: Working Direct Email Form */}
-          <div className="lg:col-span-7">
-            <div className="bg-[#ffffff] rounded-2xl shadow-sm border border-black/[0.04] p-7 sm:p-9">
-              <h3 className="text-[18px] font-semibold text-[#000000] mb-6">Send us a message</h3>
-
-              <form onSubmit={handleFormSubmit} className="space-y-5">
-                <div>
-                  <label className="block text-[12px] font-medium text-[#000000] mb-1.5">Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Your Name"
-                    className="w-full text-[14px] text-[#000000] placeholder-[#767676]/60 bg-transparent border-b border-gray-200 py-2.5 focus:outline-none focus:border-[#0000ee] transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[12px] font-medium text-[#000000] mb-1.5">Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="you@example.com"
-                    className="w-full text-[14px] text-[#000000] placeholder-[#767676]/60 bg-transparent border-b border-gray-200 py-2.5 focus:outline-none focus:border-[#0000ee] transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[12px] font-medium text-[#000000] mb-1.5">Track / Role</label>
-                  <input
-                    type="text"
-                    value={formData.track}
-                    onChange={(e) => setFormData({ ...formData, track: e.target.value })}
-                    placeholder="Student / Exam Aspirant / Developer"
-                    className="w-full text-[14px] text-[#000000] placeholder-[#767676]/60 bg-transparent border-b border-gray-200 py-2.5 focus:outline-none focus:border-[#0000ee] transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[12px] font-medium text-[#000000] mb-1.5">Message</label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Write your message here..."
-                    className="w-full text-[14px] text-[#000000] placeholder-[#767676]/60 bg-transparent border-b border-gray-200 py-2.5 focus:outline-none focus:border-[#0000ee] transition-colors resize-none"
-                  />
-                </div>
-
-                <div className="pt-3">
-                  <button
-                    type="submit"
-                    className="w-full bg-[#0000ee] text-[#ffffff] text-[14px] font-medium py-3.5 px-6 rounded-full shadow-[0_8px_20px_rgba(0,0,238,0.2)] hover:opacity-95 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>{submitted ? "Opening Email Client ✓" : "Send message"}</span>
-                    <span>↗</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. FAQ ACCORDION SECTION */}
-      <section id="sky-faq" className="w-full bg-[#f6f8fa] py-20 md:py-28 px-4 sm:px-6 lg:px-8">
+      {/* 2. FAQ ACCORDION SECTION */}
+      <section id="sky-faq" className="w-full bg-[#f6f8fa] py-16 md:py-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-[38px] font-semibold text-[#000000] tracking-[-0.025em]">
@@ -279,20 +114,18 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </section>
 
-      {/* 4. BOTTOM CTA BANNER (SKY #2 - Full Edge-to-Edge Fit) */}
+      {/* 3. BOTTOM CTA BANNER (SKY #2 - Full Edge-to-Edge Seamless Fit) */}
       <section
-        className="relative w-full bg-no-repeat"
+        className="relative w-full bg-cover bg-center bg-no-repeat overflow-hidden"
         style={{
-          backgroundImage: "url('/cta-sky.png.png')",
-          backgroundSize: "100% 100%",
-          backgroundPosition: "center",
+          backgroundImage: "url('/hero-sky.png.png')",
         }}
       >
         <div
           className="w-full pt-28 md:pt-36 pb-24 px-4 sm:px-6 lg:px-8"
           style={{
             background:
-              "linear-gradient(180deg, #f6f8fa 0%, rgba(246,248,250,0.72) 16%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 68%, rgba(255,255,255,0.88) 88%, #ffffff 100%)",
+              "linear-gradient(180deg, #f6f8fa 0%, rgba(246,248,250,0.75) 18%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.88) 88%, #ffffff 100%)",
           }}
         >
           <div className="max-w-3xl mx-auto text-center">
@@ -327,7 +160,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
         </div>
       </section>
 
-      {/* 5. REAL UNIFIED FOOTER WITH REAL LINKS & WORDMARK */}
+      {/* 4. REAL UNIFIED FOOTER WITH REAL LINKS & WORDMARK */}
       <footer className="w-full bg-[#ffffff] pt-14 pb-10 px-4 sm:px-6 lg:px-8 border-t border-gray-100 overflow-hidden">
         <div className="max-w-6xl mx-auto">
           {/* Top Brand + Real Links Row */}
