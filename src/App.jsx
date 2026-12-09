@@ -8,11 +8,25 @@ export default function App() {
   const [currentView, setCurrentView] = useState("sky");
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#f8f6fd] via-[#f1eefa] to-[#eae5f7] text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-900 overflow-x-hidden">
+    <div
+      className={`min-h-screen w-full text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-900 overflow-x-hidden ${
+        currentView === "sky"
+          ? "bg-[#f6f8fa]"
+          : "bg-[#f5f2fc] bg-cover bg-center bg-fixed bg-no-repeat"
+      }`}
+      style={
+        currentView !== "sky"
+          ? {
+              backgroundImage:
+                "linear-gradient(180deg, rgba(248, 246, 253, 0.55) 0%, rgba(241, 238, 250, 0.65) 100%), url('/course-bg.png')",
+            }
+          : undefined
+      }
+    >
       {/* Responsive Floating Frosted Nav - Hidden on Overview so sky hero sits edge-to-edge */}
       {currentView !== "sky" && (
         <header className="sticky top-2.5 z-50 px-3 sm:px-6 lg:px-8 max-w-[1400px] mx-auto w-full">
-          <nav className="backdrop-blur-xl bg-white/95 border border-purple-100/90 rounded-3xl sm:rounded-full px-3.5 py-2.5 sm:px-6 sm:py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 shadow-[0_8px_25px_rgba(109,40,217,0.06)]">
+          <nav className="backdrop-blur-xl bg-white/90 border border-purple-100/90 rounded-3xl sm:rounded-full px-3.5 py-2.5 sm:px-6 sm:py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 shadow-[0_8px_25px_rgba(109,40,217,0.06)]">
             {/* Top Row on Mobile / Left on Desktop: Gradient Wordmark */}
             <div className="w-full sm:w-auto flex items-center justify-between">
               <button
