@@ -192,33 +192,37 @@
         transform: translate3d(0, 0, 0);
       }
     </style>
-
-    <!-- Deferred Smooth Scroll (Lenis) -->
-    <script defer src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   </head>
   <body class="bg-[#f8f6fd] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
 
-    <!-- Initialize Lenis after DOMContentLoaded -->
+    <!-- Reliable Non-Blocking Lenis Smooth Scroll Initialization -->
     <script>
-      window.addEventListener("DOMContentLoaded", function () {
-        if (typeof Lenis !== "undefined") {
+      (function () {
+        function startLenis() {
+          if (window.__tpLenisStarted || typeof Lenis === "undefined") return;
+          window.__tpLenisStarted = true;
           const lenis = new Lenis({
-            duration: 1.25,
+            duration: 1.35,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             smoothWheel: true,
-            wheelMultiplier: 0.95,
+            wheelMultiplier: 0.9,
             touchMultiplier: 1.5,
           });
-
           function raf(time) {
             lenis.raf(time);
             requestAnimationFrame(raf);
           }
           requestAnimationFrame(raf);
         }
-      });
+
+        const lenisScript = document.createElement("script");
+        lenisScript.src = "https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js";
+        lenisScript.async = true;
+        lenisScript.onload = startLenis;
+        document.body.appendChild(lenisScript);
+      })();
     </script>
 
     <!-- Smart Deferred 3rd-Party Loader (AdSense + Google Analytics) -->
