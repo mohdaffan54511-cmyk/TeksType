@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "name": "TypePerfectly",
+  "url": "https://www.typeperfectly.com/",
+  "description": "Free online typing speed test and 150-lesson touch-typing mastery platform supporting English, Hinglish, and developer code syntax.",
+  "capabilities": [
+    "typing_speed_test",
+    "touch_typing_lessons",
+    "code_syntax_practice"
+  ],
+  "llms_txt": "https://www.typeperfectly.com/llms.txt"
+}
