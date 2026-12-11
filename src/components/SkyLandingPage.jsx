@@ -97,13 +97,20 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
       className="w-full bg-[#f6f8fa] text-[#000000] antialiased selection:bg-[#0000ee] selection:text-white overflow-x-hidden transform-gpu"
       style={{ fontFamily: "'Geist', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
-      {/* 1. FULL-BLEED HERO SECTION WITH KINETIC TYPOGRAPHY */}
-      <div
-        className="relative w-full bg-cover bg-top bg-no-repeat will-change-transform"
-        style={{ backgroundImage: "url('/hero-sky.png.png')" }}
-      >
+      {/* 1. FULL-BLEED HERO SECTION WITH DISCOVERABLE LCP IMAGE */}
+      <div className="relative w-full overflow-hidden">
+        <img
+          src="/hero-sky.webp"
+          alt=""
+          aria-hidden="true"
+          width="1920"
+          height="1080"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-top pointer-events-none select-none"
+        />
         <div
-          className="w-full pt-20 pb-32 md:pt-28 md:pb-44 px-4 sm:px-6 lg:px-8"
+          className="relative z-10 w-full pt-20 pb-32 md:pt-28 md:pb-44 px-4 sm:px-6 lg:px-8"
           style={{
             background:
               "linear-gradient(180deg, rgba(246,248,250,0) 0%, rgba(246,248,250,0) 55%, rgba(246,248,250,0.85) 85%, #f6f8fa 100%)",
@@ -134,7 +141,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
 
             {/* Smooth Delayed Subtitle */}
             <p
-              className="tp-fade-up mt-6 text-base sm:text-[19px] text-[#555555] font-normal max-w-2xl mx-auto leading-relaxed"
+              className="tp-fade-up mt-6 text-base sm:text-[19px] text-[#4a4a4a] font-normal max-w-2xl mx-auto leading-relaxed"
               style={{ animationDelay: "520ms" }}
             >
               Master touch typing across 150 structured lessons, real developer code syntax, and instant WPM telemetry—100% free in your browser.
@@ -154,6 +161,8 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 <img
                   src="/arrow.png"
                   alt=""
+                  width="14"
+                  height="14"
                   className="w-3.5 h-3.5 object-contain brightness-0 invert shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
                 />
               </button>
@@ -166,6 +175,8 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 <img
                   src="/play.png"
                   alt=""
+                  width="14"
+                  height="14"
                   className="w-3.5 h-3.5 object-contain shrink-0 group-hover:scale-110 transition-transform duration-200"
                 />
                 <span>Take Quick Typing Test</span>
@@ -182,7 +193,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
             <h2 className="text-3xl sm:text-4xl md:text-[48px] font-semibold text-[#000000] tracking-[-0.032em] leading-tight">
               Everything You Need to Know
             </h2>
-            <p className="mt-4 text-[15px] sm:text-[17px] text-[#767676] max-w-xl mx-auto leading-relaxed">
+            <p className="mt-4 text-[15px] sm:text-[17px] text-[#595959] max-w-xl mx-auto leading-relaxed">
               Explore everything you need to know about TypePerfectly, from structured lessons to privacy-first progress tracking.
             </p>
           </ScrollReveal>
@@ -217,7 +228,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <p className="pr-12 text-[15px] sm:text-[16px] text-[#767676] leading-relaxed">
+                        <p className="pr-12 text-[15px] sm:text-[16px] text-[#595959] leading-relaxed">
                           {item.a}
                         </p>
                       </div>
@@ -231,12 +242,19 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
       </section>
 
       {/* 3. BOTTOM CTA BANNER (Full Edge-to-Edge Seamless Sky) */}
-      <section
-        className="relative w-full bg-cover bg-center bg-no-repeat overflow-hidden will-change-transform"
-        style={{ backgroundImage: "url('/hero-sky.png.png')" }}
-      >
+      <section className="relative w-full overflow-hidden">
+        <img
+          src="/hero-sky.webp"
+          alt=""
+          aria-hidden="true"
+          width="1920"
+          height="1080"
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+        />
         <div
-          className="w-full pt-28 md:pt-36 pb-20 px-4 sm:px-6 lg:px-8"
+          className="relative z-10 w-full pt-28 md:pt-36 pb-20 px-4 sm:px-6 lg:px-8"
           style={{
             background:
               "linear-gradient(180deg, #f6f8fa 0%, rgba(246,248,250,0.75) 18%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.88) 88%, #ffffff 100%)",
@@ -247,7 +265,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
               Ready to Type Faster Today?
             </h2>
 
-            <p className="mt-5 text-[15px] sm:text-[18px] text-[#555555] max-w-xl mx-auto leading-relaxed">
+            <p className="mt-5 text-[15px] sm:text-[18px] text-[#4a4a4a] max-w-xl mx-auto leading-relaxed">
               Start from Lesson 1, build muscle memory across every key row, and hit 60+ WPM with clean accuracy.
             </p>
 
@@ -261,6 +279,8 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 <img
                   src="/arrow.png"
                   alt=""
+                  width="14"
+                  height="14"
                   className="w-3.5 h-3.5 object-contain brightness-0 invert shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
                 />
               </button>
@@ -273,6 +293,8 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 <img
                   src="/play.png"
                   alt=""
+                  width="14"
+                  height="14"
                   className="w-3.5 h-3.5 object-contain shrink-0 group-hover:scale-110 transition-transform duration-200"
                 />
                 <span>Classic Speed Test</span>
@@ -285,11 +307,15 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
       {/* 4. MINIMALIST FOOTER WITH WORDMARK ON TOP & VIRAL SHARE BAR BELOW */}
       <footer className="w-full bg-[#ffffff] pt-2 pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="max-w-6xl mx-auto">
-          {/* Large TypePerfectly Wordmark */}
+          {/* Large TypePerfectly Wordmark with Explicit Dimensions */}
           <ScrollReveal className="w-full flex justify-center select-none pointer-events-none">
             <img
-              src="/wordmark.png.png"
+              src="/wordmark.webp"
               alt="TypePerfectly"
+              width="1360"
+              height="425"
+              loading="lazy"
+              decoding="async"
               className="w-full max-w-5xl h-auto object-contain"
               style={{
                 WebkitMaskImage: "linear-gradient(to bottom, black 68%, transparent 100%)",
@@ -305,7 +331,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                 <span className="w-2 h-2 rounded-full bg-[#0000ee] shrink-0" />
                 <p className="text-[13px] sm:text-[14px] font-semibold text-[#000000]">
                   Think you type fast?{" "}
-                  <span className="text-[#767676] font-normal">
+                  <span className="text-[#595959] font-normal">
                     Challenge a friend on TypePerfectly
                   </span>
                 </p>
@@ -322,7 +348,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                   title="Share on WhatsApp"
                   className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
                 >
-                  <img src="/whatsapp.png" alt="WhatsApp" className="w-4 h-4 object-contain" />
+                  <img src="/whatsapp.png" alt="WhatsApp" width="16" height="16" className="w-4 h-4 object-contain" />
                 </a>
 
                 <a
@@ -335,7 +361,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                   title="Share on X"
                   className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
                 >
-                  <img src="/X.png" alt="X" className="w-4 h-4 object-contain" />
+                  <img src="/X.png" alt="X" width="16" height="16" className="w-4 h-4 object-contain" />
                 </a>
 
                 <a
@@ -348,7 +374,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                   title="Share on LinkedIn"
                   className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
                 >
-                  <img src="/linkedin.png" alt="LinkedIn" className="w-4 h-4 object-contain" />
+                  <img src="/linkedin.png" alt="LinkedIn" width="16" height="16" className="w-4 h-4 object-contain" />
                 </a>
 
                 <a
@@ -361,7 +387,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
                   title="Share on Telegram"
                   className="w-9 h-9 rounded-full bg-[#ffffff] border border-gray-200/80 flex items-center justify-center hover:border-[#0000ee] hover:scale-105 transition-all duration-200 shadow-2xs"
                 >
-                  <img src="/telegram.png" alt="Telegram" className="w-4 h-4 object-contain" />
+                  <img src="/telegram.png" alt="Telegram" width="16" height="16" className="w-4 h-4 object-contain" />
                 </a>
 
                 <button
@@ -376,7 +402,7 @@ export default function SkyLandingPage({ onStartPractice, onStartClassic }) {
           </ScrollReveal>
 
           {/* Bottom Copyright & Legal Links */}
-          <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#767676]">
+          <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#595959]">
             <span>© 2026 TypePerfectly. All rights reserved.</span>
             <div className="flex flex-wrap items-center gap-5">
               <a href="/about.html" className="hover:text-[#000000] transition-colors">About</a>
