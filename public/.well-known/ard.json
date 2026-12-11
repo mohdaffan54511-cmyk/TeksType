@@ -1,12 +1,37 @@
 {
-  "schema_version": "1.0",
+  "$schema": "https://ard.dev/schema/v1.json",
+  "version": "1.0",
   "name": "TypePerfectly",
   "url": "https://www.typeperfectly.com/",
   "description": "Free online typing speed test and 150-lesson touch-typing mastery platform supporting English, Hinglish, and developer code syntax.",
-  "capabilities": [
-    "typing_speed_test",
-    "touch_typing_lessons",
-    "code_syntax_practice"
-  ],
-  "llms_txt": "https://www.typeperfectly.com/llms.txt"
+  "entries": [
+    {
+      "id": "typing-speed-test",
+      "name": "Online Typing Speed Test",
+      "description": "Measure WPM and accuracy in 15, 30, 60, or 120 seconds with English, Hinglish, and mechanical switch sound feedback.",
+      "url": "https://www.typeperfectly.com/free-typing-test/",
+      "type": "webpage"
+    },
+    {
+      "id": "hinglish-typing-test",
+      "name": "Hinglish Typing Test",
+      "description": "Practice conversational Hinglish touch typing with real-time WPM and accuracy tracking.",
+      "url": "https://www.typeperfectly.com/hinglish-typing-test/",
+      "type": "webpage"
+    },
+    {
+      "id": "code-typing-test",
+      "name": "Developer Code Typing Practice",
+      "description": "Improve coding speed and syntax accuracy across JavaScript, Python, TypeScript, C++, and SQL.",
+      "url": "https://www.typeperfectly.com/code-typing-test/",
+      "type": "webpage"
+    },
+    {
+      "id": "llms-txt",
+      "name": "AI Documentation Guide",
+      "description": "Structured markdown documentation of TypePerfectly capabilities and routes for AI agents.",
+      "url": "https://www.typeperfectly.com/llms.txt",
+      "type": "documentation"
+    }
+  ]
 }
