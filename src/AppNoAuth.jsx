@@ -48,7 +48,7 @@ const POOLS = {
     "Simplicity is the soul of efficiency.",
     "The secret of getting ahead is getting started."
   ],
-  hinglish: [
+ hinglish: [
     "Subah alarm baja, lekin maine snooze kar diya. Paanch minute baad alarm phir baja. Maine socha thodi aur neend le leta hoon, aankh khuli to office ka time ho chuka tha.",
     "Main chai peene dukaan par gaya. Chai wale bhaiya ne poocha, strong ya normal? Maine bola, ekdum kadak bana do.",
     "Bhai kal subah meeting se pehle slides check kar lena, client ko final numbers present karne hain.",
@@ -56,13 +56,38 @@ const POOLS = {
     "Code mein ek chota sa syntax bug aa raha tha, usko fix karke production par deploy kar diya hai.",
     "Aaj shaam ko thoda time mile to call karna, pending project ka roadmap discuss karke finalize karna hai.",
     "Laptop ka keyboard bohot smooth hai, Blue Switch sound ke saath typing speed automatic fast ho jati hai.",
-    "Client ko dashboard ka walkthrough video bhej diya hai, unka feedback aate hi final delivery complete ho jayegi."
+    "Client ko dashboard ka walkthrough video bhej diya hai, unka feedback aate hi final delivery complete ho jayegi.",
+    "Aaj traffic itna zyada tha ki das minute ka rasta aadhe ghante mein cover hua.",
+    "Yaar dinner ke liye kuch light order karte hain, aaj heavy khane ka bilkul mood nahi hai.",
+    "Main ne nayi book start ki hai, pehle hi chapter se kaafi interesting lag rahi hai.",
+    "Phone ki battery sirf do percent bachi thi, time pe charger mil gaya warna call cut ho jati.",
+    "Weekend par doston ke saath plan banaya hai, bas weather accha rehna chahiye.",
+    "Kal raat late tak kaam kiya tha, isliye aaj subah neend khulne mein kaafi dikkat hui.",
+    "Online delivery waale bhaiya ne galat lane mein bell baja di, phir maine neeche jaakar parcel liya.",
+    "Is mahine thoda budget tight hai, faltu shopping bilkul band karni padegi.",
+    "Chalo thodi der bahar walk karke aate hain, din bhar screen dekh kar aankhein thak gayi hain.",
+    "Google Sheets mein formula lagate waqt ek bracket miss ho gaya tha, ab sab automatic calculate ho raha hai.",
+    "Bhai tera presentation ekdum clean bana hai, sirf font size thoda bada kar de.",
+    "Achanak baarish shuru ho gayi aur chhatri ghar par hi reh gayi, dukaan ke neeche khade hona pada.",
+    "Subah ki dhoop aur ek cup adrak wali chai, din ki shuruat isse better nahi ho sakti.",
+    "Aaj gym jaane ka mann nahi tha, par ek baar pahunch gaya to workout kaafi solid raha."
   ],
-  conversation: [
+  conversation:[
     "Aman: Did you study today? Ravi: Yes, I opened the book. Aman: Then what happened? Ravi: I fell asleep.",
     "Boss: Is the report complete? Employee: Almost, sir. Boss: What does almost mean? Employee: The data is still loading.",
     "Client: Can you deliver this by tomorrow? Freelancer: Done, consider it already on your desk.",
-    "Dev: The code works on my machine. Manager: But we are not shipping your machine to the client."
+    "Dev: The code works on my machine. Manager: But we are not shipping your machine to the client.",
+    "Mom: Have you eaten anything? Son: Yes, two biscuits. Mom: Biscuits are not food, sit down for lunch.",
+    "Friend: Are you on the way? Me: Just leaving in five minutes. Reality: I am still looking for my keys.",
+    "Teacher: Why are you late? Student: I missed the bus. Teacher: Leave earlier tomorrow. Student: Then I will miss my sleep.",
+    "Buyer: Is this the final price? Seller: For you, special discount. Buyer: Okay, tell me the real price now.",
+    "Manager: We need a quick five-minute call. Team: Sure. Result: The call lasted forty-five minutes.",
+    "Dad: Who turned on the AC? Me: Nobody. Dad: Then why is the room freezing?",
+    "Doctor: Do you exercise daily? Patient: I run out of patience every morning. Doctor: That does not count.",
+    "Sister: Can I borrow your charger? Brother: Give it back in ten minutes. Sister: I will return it tomorrow.",
+    "Interviewer: Where do you see yourself in five years? Candidate: Hopefully not in this interview room.",
+    "Customer: Does this phone hang? Shopkeeper: Never, sir. Customer: Then why is the demo frozen?",
+    "Roommate: Who finished the milk? Me: I only used half. Roommate: There was only half left."
   ],
 };
 
