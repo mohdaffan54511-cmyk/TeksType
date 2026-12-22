@@ -107,12 +107,12 @@ export default function App() {
   const [mode, setMode] = useState("words");
   const [devLanguage, setDevLanguage] = useState("javascript");
   const [devDifficulty, setDevDifficulty] = useState("beginner");
-  const [duration, setDuration] = useState(15);
+  const [duration, setDuration] = useState(60);
   const [text, setText] = useState(() => makeText("words", "english"));
   const [input, setInput] = useState("");
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(15);
+  const [timeLeft, setTimeLeft] = useState(60);
   const [soundOn, setSoundOn] = useState(true);
   const [soundProfile, setSoundProfile] = useState("blue");
   const [noBackspace, setNoBackspace] = useState(false);
