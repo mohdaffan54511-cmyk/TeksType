@@ -1458,3 +1458,96 @@ body {
   animation: none !important;
   opacity: 1 !important;
 }
+/* =========================================================
+   PRO HEADER, TOPBAR & BUTTON POLISH
+   ========================================================= */
+
+/* Cleaner outer app frame & vertical rhythm */
+.app {
+  margin-top: 10px !important;
+  padding: 0 20px 24px !important;
+  border: 1px solid rgba(101, 56, 237, 0.14) !important;
+}
+
+/* Balanced second bar (Golden Rule + action buttons) */
+.topbar {
+  min-height: 60px !important;
+  margin-top: 14px !important;
+  margin-bottom: 18px !important;
+  padding: 10px 16px !important;
+  border: 1px solid rgba(101, 56, 237, 0.12) !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 10px 28px rgba(74, 36, 199, 0.06) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+}
+
+/* Uniform, clean pill buttons (fixes tight Analytics padding) */
+.topbar .top-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+}
+
+.topbar .streak-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 0 10px !important;
+  min-height: 34px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #4c1d95 !important;
+  white-space: nowrap !important;
+}
+
+.topbar .top-actions .ghost-button {
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(101, 56, 237, 0.16) !important;
+  background: #ffffff !important;
+  color: #1e1b4b !important;
+  box-shadow: 0 2px 6px rgba(74, 36, 199, 0.05) !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  transition: all 0.16s ease !important;
+}
+
+.topbar .top-actions .ghost-button:hover {
+  border-color: rgba(101, 56, 237, 0.35) !important;
+  background: #f5f3ff !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Crisp active state for SOUND ON / BACKSPACE OFF */
+.topbar .top-actions .ghost-button.active {
+  color: #ffffff !important;
+  border-color: transparent !important;
+  background: linear-gradient(135deg, #6d28d9, #4c1d95) !important;
+  box-shadow: 0 6px 14px rgba(109, 40, 217, 0.25) !important;
+}
+
+/* Wrap cleanly on smaller screens */
+@media (max-width: 980px) {
+  .topbar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 12px 14px !important;
+  }
+  .topbar .top-actions {
+    flex-wrap: wrap !important;
+  }
+}
