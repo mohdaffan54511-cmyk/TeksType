@@ -1360,3 +1360,35 @@ body {
     font-size: 18px;
   }
 }
+/* Monkeytype-style Clean Word Size, Monospace Font & Spacing */
+.typing-text {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: clamp(20px, 2vw, 26px) !important;
+  font-weight: 400 !important;
+  line-height: 1.62 !important;
+  letter-spacing: 0.02em !important;
+  word-spacing: 0.05em !important;
+  min-height: 140px !important;
+  max-height: 165px !important;
+  padding: 12px 6px !important;
+  color: #94a3b8 !important;
+}
+
+.typing-text .char.correct {
+  color: #1e1b4b !important;
+  background: transparent !important;
+}
+
+.typing-text .char.wrong {
+  color: #d92d57 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.typing-text .char.current::before {
+  width: 2px !important;
+  height: 1.15em !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  inset-inline-start: -1px !important;
+}
