@@ -128,6 +128,7 @@ export default function App() {
 
   const appRef = useRef(null);
   const mobileInputRef = useRef(null);
+  const typingTextRef = useRef(null);
   const mobileBufferRef = useRef("");
   const startedAtRef = useRef(0);
   const savedRef = useRef(false);
@@ -150,6 +151,25 @@ export default function App() {
   const targetWords = text.trim().split(/\s+/);
   const correctWords = typedWords.filter((word, index) => word && word === targetWords[index]).length;
 
+  // Smooth auto-scroll to keep the active caret comfortably in view (scrollbar hidden)
+  useEffect(() => {
+    const container = typingTextRef.current;
+    if (!container) return;
+    if (inputChars.length === 0) {
+      container.scrollTop = 0;
+      return;
+    }
+    const activeChar = container.querySelector(".char.current");
+    if (!activeChar) return;
+    const containerRect = container.getBoundingClientRect();
+    const charRect = activeChar.getBoundingClientRect();
+    const relativeTop = charRect.top - containerRect.top + container.scrollTop;
+    const targetTop = Math.max(0, relativeTop - container.clientHeight * 0.42);
+    if (Math.abs(container.scrollTop - targetTop) > 12) {
+      container.scrollTo({ top: targetTop, behavior: "smooth" });
+    }
+  }, [inputChars.length, text]);
+
   const reset = useCallback((nextMode = mode, nextDuration = duration, nextLanguage = language, nextCustomWords = null, keepCustom = false, nextDevLang = devLanguage, nextDevDiff = devDifficulty) => {
     setMode(nextMode);
     setDuration(nextDuration);
@@ -168,6 +188,7 @@ export default function App() {
     startedAtRef.current = 0;
     savedRef.current = false;
     mobileBufferRef.current = "";
+    if (typingTextRef.current) typingTextRef.current.scrollTop = 0;
     if (mobileInputRef.current) {
       mobileInputRef.current.value = "";
       mobileInputRef.current.blur();
@@ -321,7 +342,7 @@ export default function App() {
 
         <div className="top-actions">
           <span className={`streak-badge ${streak > 1 ? "fire" : ""}`} aria-label={`${streak} day practice streak`}>🔥 {streak} day streak</span>
-          <button type="button" className="ghost-button" onClick={() => setShowAnalytics(true)}> Analytics</button>
+          <button type="button" className="ghost-button" onClick={() => setShowAnalytics(true)}>Analytics</button>
           <span className="key-hint"><kbd>Tab</kbd> Restart</span>
           <span className="key-hint"><kbd>Esc</kbd> Pause</span>
           <button type="button" className={`ghost-button ${noBackspace ? "active" : ""}`} onClick={() => setNoBackspace((value) => !value)}>{noBackspace ? "BACKSPACE OFF" : "BACKSPACE ON"}</button>
@@ -404,7 +425,7 @@ export default function App() {
                 className={mode === item ? "selected" : ""}
                 onClick={() => reset(item, duration, language, null, false, devLanguage, devDifficulty)}
               >
-                {item === "code" ? " CODE" : item.toUpperCase()}
+                {item === "code" ? "CODE" : item.toUpperCase()}
               </button>
             ))}
           </div>
@@ -450,7 +471,11 @@ export default function App() {
                   <span>{duration === 300 ? "5 MIN" : `${duration}S`}</span>
                   <span>{mode === "code" ? `DEV / ${devLanguage.toUpperCase()} (${devDifficulty.toUpperCase()})` : `${language.toUpperCase()} / ${mode.toUpperCase()}`}</span>
                 </div>
-                {!(mode === "custom" && !customActive) && <button type="button" className="primary-button" onClick={focusTyping}>START TYPING</button>}
+                {!(mode === "custom" && !customActive) && !running && (
+                  <button type="button" className="focus-hint-pill" onClick={focusTyping}>
+                    Click or start typing…
+                  </button>
+                )}
               </div>
               {mode === "custom" && !customActive ? (
                 <div className="custom-practice-setup">
@@ -460,7 +485,15 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  <div className={`typing-text ${mode === "code" ? "code-font" : ""} ${language === "arabic" ? "rtl" : ""}`} dir={language === "arabic" ? "rtl" : "ltr"} role="textbox" aria-label="Typing practice text." tabIndex={0} onPointerDown={focusTyping}>
+                  <div
+                    ref={typingTextRef}
+                    className={`typing-text ${mode === "code" ? "code-font" : ""} ${language === "arabic" ? "rtl" : ""}`}
+                    dir={language === "arabic" ? "rtl" : "ltr"}
+                    role="textbox"
+                    aria-label="Typing practice text."
+                    tabIndex={0}
+                    onPointerDown={focusTyping}
+                  >
                     {characterTokens.map(({ value, start, whitespace }) => whitespace
                       ? <span className="typing-whitespace" key={`space-${start}`}>{value}</span>
                       : <span className="word-group" key={`word-${start}`}>{Array.from(value).map((character, offset) => {
@@ -470,14 +503,16 @@ export default function App() {
                         })}</span>)}
                     {inputChars.length >= textChars.length && <span className="char current end-caret" aria-hidden="true">&#8203;</span>}
                   </div>
-                  <div className="legend-row">
-                    <span><i className="dot correct-dot" />Correct</span>
-                    <span><i className="dot wrong-dot" />Wrong</span>
-                    <span><i className="dot upcoming-dot" />Upcoming</span>
-                    {mode === "code" && <span><kbd style={{ fontSize: "10px" }}>Enter</kbd> Next Line</span>}
-                  </div>
-                  <div className="typing-actions">
-                    <button type="button" className="restart-button" onClick={() => reset()}>RESTART SESSION</button>
+                  <div className="typing-footer-bar">
+                    <div className="legend-row">
+                      <span><i className="dot correct-dot" />Correct</span>
+                      <span><i className="dot wrong-dot" />Wrong</span>
+                      <span><i className="dot upcoming-dot" />Upcoming</span>
+                      {mode === "code" && <span><kbd style={{ fontSize: "10px" }}>Enter</kbd> Next Line</span>}
+                    </div>
+                    <button type="button" className="restart-button-minimal" onClick={() => reset()}>
+                      ↻ Restart <kbd>Tab</kbd>
+                    </button>
                   </div>
                 </>
               )}
@@ -491,7 +526,7 @@ export default function App() {
               </div>
               <div className="stats-title history-title">Best &amp; Recent</div>
               <div className="history-list">
-                <p>Personal best: <strong>{bestWpm} WPM</strong></p>
+                <p className="history-best">Personal best: <strong>{bestWpm} WPM</strong></p>
                 {history.slice(0, 5).map((item, index) => (
                   <p key={`${item.id}-${index}`}>{item.wpm} WPM · {item.accuracy}% · {item.mode}</p>
                 ))}
