@@ -1393,33 +1393,9 @@ body {
   border-radius: 0 !important;
 }
 
-/* Fix caret position (no transform conflict with animation) */
-.typing-text .char.current::before {
-  content: "" !important;
-  position: absolute !important;
-  inset-inline-start: -2px !important;
-  top: 7px !important;
-  bottom: 7px !important;
-  width: 2px !important;
-  height: auto !important;
-  transform: none !important;
-  border-radius: 2px !important;
-  background-color: var(--purple-600, #6538ed) !important;
-  animation: tpCaretFade 1s ease-in-out infinite !important;
-}
-
-@keyframes tpCaretFade {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.15; }
-}
-
-.session-active .typing-text .char.current::before {
-  animation: none !important;
-  opacity: 1 !important;
-}
-/* Clean 3-Line Typing Box (Larger Comfortable Font) */
+/* Clean 3-Line Typing Box (Roboto Mono + Minimalist Polish) */
 .typing-text {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
   font-size: 28px !important;
   font-weight: 400 !important;
   line-height: 50px !important;
@@ -1444,13 +1420,21 @@ body {
   background: transparent !important;
 }
 
+/* Keep upcoming letter calm grey — only caret pops */
+.typing-text .char.current {
+  color: #94a3b8 !important;
+  background: transparent !important;
+}
+
+/* Crisp red underline for wrong characters */
 .typing-text .char.wrong {
   color: #d92d57 !important;
   background: transparent !important;
+  border-bottom: 2px solid #d92d57 !important;
   border-radius: 0 !important;
 }
 
-/* Fix caret position (no transform conflict with animation) */
+/* Clean vertical caret bar */
 .typing-text .char.current::before {
   content: "" !important;
   position: absolute !important;
