@@ -494,13 +494,47 @@ export default function App() {
                     tabIndex={0}
                     onPointerDown={focusTyping}
                   >
-                    {characterTokens.map(({ value, start, whitespace }) => whitespace
-                      ? <span className="typing-whitespace" key={`space-${start}`}>{value}</span>
-                      : <span className="word-group" key={`word-${start}`}>{Array.from(value).map((character, offset) => {
-                          const index = start + offset;
-                          const className = index < inputChars.length ? (inputChars[index] === character ? "correct" : "wrong") : index === inputChars.length ? "current" : "upcoming";
-                          return <span key={index} className={`char ${className}`}>{character}</span>;
-                        })}</span>)}
+                    {characterTokens.map(({ value, start, whitespace }) =>
+                      whitespace ? (
+                        <span className="typing-whitespace" key={`space-${start}`}>
+                          {Array.from(value).map((character, offset) => {
+                            const index = start + offset;
+                            const className =
+                              index < inputChars.length
+                                ? inputChars[index] === character
+                                  ? "correct"
+                                  : "wrong"
+                                : index === inputChars.length
+                                  ? "current"
+                                  : "upcoming";
+                            return (
+                              <span key={index} className={`char space-char ${className}`}>
+                                {character}
+                              </span>
+                            );
+                          })}
+                        </span>
+                      ) : (
+                        <span className="word-group" key={`word-${start}`}>
+                          {Array.from(value).map((character, offset) => {
+                            const index = start + offset;
+                            const className =
+                              index < inputChars.length
+                                ? inputChars[index] === character
+                                  ? "correct"
+                                  : "wrong"
+                                : index === inputChars.length
+                                  ? "current"
+                                  : "upcoming";
+                            return (
+                              <span key={index} className={`char ${className}`}>
+                                {character}
+                              </span>
+                            );
+                          })}
+                        </span>
+                      )
+                    )}
                     {inputChars.length >= textChars.length && <span className="char current end-caret" aria-hidden="true">&#8203;</span>}
                   </div>
                   <div className="typing-footer-bar">
