@@ -48,7 +48,7 @@ const POOLS = {
     "Simplicity is the soul of efficiency.",
     "The secret of getting ahead is getting started."
   ],
- hinglish: [
+  hinglish: [
     "Subah alarm baja, lekin maine snooze kar diya. Paanch minute baad alarm phir baja. Maine socha thodi aur neend le leta hoon, aankh khuli to office ka time ho chuka tha.",
     "Main chai peene dukaan par gaya. Chai wale bhaiya ne poocha, strong ya normal? Maine bola, ekdum kadak bana do.",
     "Bhai kal subah meeting se pehle slides check kar lena, client ko final numbers present karne hain.",
@@ -72,7 +72,7 @@ const POOLS = {
     "Subah ki dhoop aur ek cup adrak wali chai, din ki shuruat isse better nahi ho sakti.",
     "Aaj gym jaane ka mann nahi tha, par ek baar pahunch gaya to workout kaafi solid raha."
   ],
-  conversation:[
+  conversation: [
     "Aman: Did you study today? Ravi: Yes, I opened the book. Aman: Then what happened? Ravi: I fell asleep.",
     "Boss: Is the report complete? Employee: Almost, sir. Boss: What does almost mean? Employee: The data is still loading.",
     "Client: Can you deliver this by tomorrow? Freelancer: Done, consider it already on your desk.",
@@ -102,16 +102,20 @@ const LANGUAGE_WORDS = {
   bangla: "না এবং এই কি তার সে করে তারা কে আমি বা জন্য সাথে থেকে হয় ছিল",
 };
 
-let lastPickedItem = null;
+const pickQueues = new WeakMap();
 const pick = (items) => {
   if (!items || !items.length) return "";
   if (items.length === 1) return items[0];
-  let chosen;
-  do {
-    chosen = items[Math.floor(Math.random() * items.length)];
-  } while (chosen === lastPickedItem);
-  lastPickedItem = chosen;
-  return chosen;
+  let queue = pickQueues.get(items);
+  if (!queue || !queue.length) {
+    queue = [...items];
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+    pickQueues.set(items, queue);
+  }
+  return queue.pop();
 };
 
 const makeText = (mode, lang, customWords = null, devLang = "javascript", devDiff = "beginner") => {
@@ -371,7 +375,7 @@ export default function App() {
           <span className="key-hint"><kbd>Tab</kbd> Restart</span>
           <span className="key-hint"><kbd>Esc</kbd> Pause</span>
           <button type="button" className={`ghost-button ${noBackspace ? "active" : ""}`} onClick={() => setNoBackspace((value) => !value)}>{noBackspace ? "BACKSPACE OFF" : "BACKSPACE ON"}</button>
-          <button type="button" className={`ghost-button ${soundOn ? "active" : ""}`} onClick={() => setSoundOn((value) => !value)}>{soundOn ? `🔊 SOUND ON` : "🔈 SOUND OFF"}</button>
+          <button type="button" className={`ghost-button ${soundOn ? "active" : ""}`} onClick={() => setSoundOn((value) => !value)}>{soundOn ? "SOUND ON" : "SOUND OFF"}</button>
           {soundOn && (
             <button type="button" className="ghost-button" onClick={cycleSoundProfile} title="Click to change switch type">
               SWITCH: {soundProfile.toUpperCase()}
