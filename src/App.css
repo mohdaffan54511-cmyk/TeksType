@@ -1360,18 +1360,26 @@ body {
     font-size: 18px;
   }
 }
-/* Monkeytype-style Clean Word Size, Monospace Font & Spacing */
+/* Clean 3-Line Typing Box (Fixed Caret & Line Clipping) */
 .typing-text {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  font-size: clamp(20px, 2vw, 26px) !important;
+  font-size: 24px !important;
   font-weight: 400 !important;
-  line-height: 1.62 !important;
+  line-height: 44px !important;
   letter-spacing: 0.02em !important;
-  word-spacing: 0.05em !important;
-  min-height: 140px !important;
-  max-height: 165px !important;
-  padding: 12px 6px !important;
+  word-spacing: 0.04em !important;
+  height: 132px !important;      /* Exactly 3 lines (3 × 44px) */
+  min-height: 132px !important;
+  max-height: 132px !important;
+  padding: 0 6px !important;     /* No vertical padding so line 4 never peeks */
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: none !important;
   color: #94a3b8 !important;
+}
+
+.typing-text::-webkit-scrollbar {
+  display: none !important;
 }
 
 .typing-text .char.correct {
@@ -1385,10 +1393,27 @@ body {
   border-radius: 0 !important;
 }
 
+/* Fix caret position (no transform conflict with animation) */
 .typing-text .char.current::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: -2px !important;
+  top: 7px !important;
+  bottom: 7px !important;
   width: 2px !important;
-  height: 1.15em !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  inset-inline-start: -1px !important;
+  height: auto !important;
+  transform: none !important;
+  border-radius: 2px !important;
+  background-color: var(--purple-600, #6538ed) !important;
+  animation: tpCaretFade 1s ease-in-out infinite !important;
+}
+
+@keyframes tpCaretFade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
+.session-active .typing-text .char.current::before {
+  animation: none !important;
+  opacity: 1 !important;
 }
