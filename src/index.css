@@ -14,6 +14,7 @@ html {
   min-width: 320px;
   min-height: 100%;
   background: #f6f1ff;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -40,10 +41,37 @@ input {
   font-family: inherit;
 }
 
+button,
+a {
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease,
+    box-shadow 140ms ease;
+}
+
+button:active:not(:disabled),
+a:active {
+  transform: scale(0.97);
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 [tabindex]:focus-visible {
   outline: 3px solid rgba(124, 77, 255, 0.35);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  button,
+  a {
+    transition: none;
+  }
 }
