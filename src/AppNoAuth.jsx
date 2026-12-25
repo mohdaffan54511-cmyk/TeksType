@@ -494,7 +494,26 @@ export default function App() {
         ) : (
           <>
             <article className={`typing-card ${mode === "code" ? "code-editor-card" : ""}`}>
-              <input ref={mobileInputRef} className="mobile-capture" type="text" aria-label="Typing input" inputMode="text" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} onFocus={() => setMobileFocused(true)} onBlur={() => setMobileFocused(false)} onInput={handleMobileInput} onKeyDown={(event) => { event.stopPropagation(); if (event.key === "Backspace" && noBackspace) event.preventDefault(); }} />
+              <input
+                ref={mobileInputRef}
+                className="mobile-capture"
+                type="text"
+                aria-label="Typing input"
+                inputMode="text"
+                autoCapitalize="none"
+                autoCorrect="off"
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="done"
+                style={{ fontSize: "16px" }}
+                onFocus={() => setMobileFocused(true)}
+                onBlur={() => setMobileFocused(false)}
+                onInput={handleMobileInput}
+                onKeyDown={(event) => {
+                  event.stopPropagation();
+                  if (event.key === "Backspace" && noBackspace) event.preventDefault();
+                }}
+              />
               <div className="typing-card-header">
                 <div>
                   <span>{duration === 300 ? "5 MIN" : `${duration}S`}</span>
