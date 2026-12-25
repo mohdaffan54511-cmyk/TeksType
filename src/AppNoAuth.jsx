@@ -387,7 +387,7 @@ export default function App() {
       <section className="hero">
         <div className="hero-copy-wrap">
           <div className="eyebrow">FREE TYPING SPEED TEST</div>
-          <h1>Free Typing Test Online<br /><span>Check Your WPM in 15 Seconds</span></h1>
+          <h1>Free Typing Test Online<br /><span>Check Your Real WPM in 60 Seconds</span></h1>
           <p className="hero-description">Get instant WPM, accuracy and weak-key feedback with English, Hinglish, code and business typing practice.</p>
           <button type="button" className="hero-cta" onClick={focusTyping}>START FREE TYPING TEST</button>
           <div className="hero-trust">Free to use · No account required · Instant results</div>
