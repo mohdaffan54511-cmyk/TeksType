@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Lesson } from "../types/lessonTypes";
 import { UserProgress } from "../services/storageService";
 
@@ -24,21 +24,61 @@ const STAGES = [
   { stage: 10, title: "Stage 10 — Expert-Level Typing Mastery", start: 136, end: 150 },
 ];
 
+const PURPLE_TINT_FILTER =
+  "invert(19%) sepia(88%) saturate(4680%) hue-rotate(259deg) brightness(86%) contrast(98%)";
+
+// Strips "Lesson L-1: ", "L-2 - ", "12. " without breaking titles like "150 Words"
 const cleanLessonTitle = (title?: string) => {
   if (!title) return "";
-  return title.replace(/^(lesson\s*\d+|l-\d+)\s*[:\-—]?\s*/i, "").trim() || title;
+  return (
+    title
+      .replace(/^(?:lesson\s+(?:l[-\s]*)?\d+|l[-\s]*\d+|\d+\s*[:\-—.])\s*[:\-—.]?\s*/i, "")
+      .trim() || title
+  );
 };
 
-const StageIcon: React.FC<{ stage: number; active: boolean; locked: boolean }> = ({
+// Maps each lesson to a matching icon from public/
+const getLessonIconSrc = (les: Lesson, stage: number): string => {
+  const t = (les.title || "").toLowerCase();
+
+  if (/(exam|certification|final|championship|test|boss|grand)/.test(t)) {
+    return "/trophy.png";
+  }
+  if (/(symmetry|synergy|first real|real words|milestone|complete|mastery|bonus|badge)/.test(t)) {
+    return "/star.png";
+  }
+  if (/(anchor|precision|accuracy|control|focus|balance|pinky|ring|error|clean)/.test(t)) {
+    return "/accuracy.png";
+  }
+  if (/(time|timed|endurance|stamina|marathon|tempo|rhythm|cadence|drill)/.test(t)) {
+    return "/time.png";
+  }
+  if (/(flow|continuous|reach|reac|boost|sprint|rapid|velocity|launch|combo|burst)/.test(t)) {
+    return "/rocket.png";
+  }
+  if (/(speed|wpm|fast|quick|high-|pace|power|turbo)/.test(t)) {
+    return "/speed.png";
+  }
+  if (/(intro|concept|learn|study|guide|sentence|phrase|paragraph|placement|basic|finger)/.test(t)) {
+    return "/study.png";
+  }
+
+  // Fallback rotation so neighboring tiles stay visually varied
+  const pools = [
+    ["/study.png", "/rocket.png", "/accuracy.png", "/star.png"],
+    ["/course.png", "/time.png", "/speed.png", "/star.png"],
+    ["/speed.png", "/rocket.png", "/time.png", "/trophy.png"],
+  ];
+  const pool = stage <= 3 ? pools[0] : stage <= 7 ? pools[1] : pools[2];
+  return pool[(les.id - 1) % pool.length];
+};
+
+const FallbackStageSvg: React.FC<{ stage: number; active: boolean; locked: boolean }> = ({
   stage,
   active,
   locked,
 }) => {
-  const tone = active
-    ? "text-white"
-    : locked
-      ? "text-slate-300"
-      : "text-[#6d28d9]";
+  const tone = active ? "text-white" : locked ? "text-slate-300" : "text-[#6d28d9]";
 
   if (stage <= 4) {
     return (
@@ -63,6 +103,36 @@ const StageIcon: React.FC<{ stage: number; active: boolean; locked: boolean }> =
   );
 };
 
+const LessonIcon: React.FC<{
+  src: string;
+  stage: number;
+  active: boolean;
+  locked: boolean;
+}> = ({ src, stage, active, locked }) => {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return <FallbackStageSvg stage={stage} active={active} locked={locked} />;
+  }
+
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`h-5 w-5 object-contain select-none pointer-events-none ${
+        active
+          ? "brightness-0 invert"
+          : locked
+            ? "grayscale opacity-40"
+            : ""
+      }`}
+      style={!active && !locked ? { filter: PURPLE_TINT_FILTER } : undefined}
+    />
+  );
+};
+
 export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   isOpen,
   curriculum,
@@ -73,7 +143,6 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
 }) => {
   const activeCardRef = useRef<HTMLButtonElement | null>(null);
 
-  // Lock background html/body scrolling so only the Course Map scrollbar appears
   useEffect(() => {
     if (!isOpen) return;
     const prevBodyOverflow = document.body.style.overflow;
@@ -93,7 +162,6 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
     };
   }, [isOpen, onClose]);
 
-  // Smoothly bring active lesson into view when opening deeper stages
   useEffect(() => {
     if (!isOpen || currentLessonId <= 8) return;
     const timer = window.setTimeout(() => {
@@ -169,7 +237,6 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
           </button>
         </div>
 
-        {/* Vertical Course Completion Gauge (instead of duplicate star counter) */}
         <div
           className="flex flex-col items-center gap-2"
           title={`${completedCount} of ${totalLessons} lessons completed`}
@@ -198,10 +265,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                     src="/course.png"
                     alt=""
                     className="h-3.5 w-3.5 object-contain"
-                    style={{
-                      filter:
-                        "invert(19%) sepia(88%) saturate(4680%) hue-rotate(259deg) brightness(86%) contrast(98%)",
-                    }}
+                    style={{ filter: PURPLE_TINT_FILTER }}
                   />
                   <span>COURSE MAP</span>
                 </span>
@@ -228,7 +292,6 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
             </div>
 
             <div className="flex items-center gap-2.5">
-              {/* Compact Overall Progress Bar */}
               <div className="hidden flex-col items-end gap-1 lg:flex">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Overall Progress · {completionPercent}%
@@ -261,7 +324,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
           </div>
         </header>
 
-        {/* Stages & Clean Non-Duplicated Lesson Tiles */}
+        {/* Stages & Icon-Enhanced Lesson Tiles */}
         <div className="mx-auto max-w-6xl space-y-11 px-4 py-8 pb-20 sm:px-8 lg:px-10">
           {STAGES.map((st) => {
             const stageLessons = curriculum.slice(st.start - 1, st.end);
@@ -274,7 +337,6 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
 
             return (
               <section key={st.stage}>
-                {/* Stage Heading + Progress Pill */}
                 <div
                   className={`flex flex-wrap items-center justify-between gap-2 border-b border-purple-200/60 pb-2.5 ${
                     hasActiveInStage ? "mb-10" : "mb-4"
@@ -302,7 +364,6 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                   </div>
                 </div>
 
-                {/* Responsive Square Grid */}
                 <div
                   className={`grid grid-cols-2 gap-x-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 ${
                     hasActiveInStage ? "gap-y-10" : "gap-y-3.5"
@@ -332,6 +393,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                       shortKeys.length > 0;
 
                     const labelTitle = cleanLessonTitle(les.title) || `Lesson ${les.id}`;
+                    const iconSrc = getLessonIconSrc(les, st.stage);
 
                     return (
                       <button
@@ -351,14 +413,14 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                                 : "border-purple-200/80 bg-white/95 text-slate-700 shadow-2xs hover:z-10 hover:-translate-y-0.5 hover:border-[#6d28d9]/60 cursor-pointer"
                         }`}
                       >
-                        {/* Floating Tooltip — safely clears heading & row above */}
+                        {/* Floating Tooltip */}
                         {isCurrent && (
                           <span className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#17112c] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white shadow-md after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-4 after:border-transparent after:border-t-[#17112c]">
                             {isCompleted ? "Continue" : "Get started"}
                           </span>
                         )}
 
-                        {/* Top Row: Padded Lesson Index + Status */}
+                        {/* Top Row */}
                         <div className="flex w-full items-center justify-between text-[11px] font-extrabold tabular-nums leading-none">
                           <span className={isCurrent ? "text-purple-100" : "text-slate-400"}>
                             {padNum}
@@ -376,36 +438,47 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                           ) : null}
                         </div>
 
-                        {/* Center: Keycaps / Stage Icon + Lesson Title */}
-                        <div className="flex w-full flex-1 flex-col items-center justify-center gap-1.5 px-0.5">
+                        {/* Center: Aligned Single-Row Keycaps OR Matched PNG Icon */}
+                        <div className="flex w-full flex-1 flex-col items-center justify-center gap-1.5 overflow-hidden px-0.5">
                           {showKeycaps ? (
-                            <div className="flex flex-wrap items-center justify-center gap-1">
-                              {shortKeys.map((k, idx) => (
-                                <span
-                                  key={`${les.id}-k-${idx}`}
-                                  className={`inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-md border px-1 font-mono text-[11px] font-extrabold uppercase ${
-                                    isCurrent
-                                      ? "border-white/30 bg-white/20 text-white"
-                                      : isLocked
-                                        ? "border-slate-200 bg-slate-100/80 text-slate-400"
-                                        : "border-purple-200/90 bg-purple-50/90 text-[#5b21b6]"
-                                  }`}
-                                >
-                                  {k === " " ? "␣" : k}
-                                </span>
-                              ))}
+                            <div className="flex max-w-full flex-nowrap items-center justify-center gap-1">
+                              {shortKeys.map((k, idx) => {
+                                const isSpace = k === " ";
+                                return (
+                                  <span
+                                    key={`${les.id}-k-${idx}`}
+                                    className={`inline-flex h-[22px] shrink-0 items-center justify-center rounded-md border font-mono text-[10px] font-extrabold uppercase ${
+                                      isSpace ? "w-5" : "min-w-[1.25rem] px-0.5"
+                                    } ${
+                                      isCurrent
+                                        ? "border-white/30 bg-white/20 text-white"
+                                        : isLocked
+                                          ? "border-slate-200 bg-slate-100/80 text-slate-400"
+                                          : "border-purple-200/90 bg-purple-50/90 text-[#5b21b6]"
+                                    }`}
+                                  >
+                                    {isSpace ? "␣" : k}
+                                  </span>
+                                );
+                              })}
                             </div>
                           ) : (
                             <div
-                              className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${
                                 isCurrent
                                   ? "bg-white/15"
                                   : isLocked
                                     ? "bg-slate-100"
-                                    : "bg-purple-50"
+                                    : "bg-purple-50/90"
                               }`}
                             >
-                              <StageIcon stage={st.stage} active={isCurrent} locked={isLocked} />
+                              <LessonIcon
+                                key={iconSrc}
+                                src={iconSrc}
+                                stage={st.stage}
+                                active={isCurrent}
+                                locked={isLocked}
+                              />
                             </div>
                           )}
 
@@ -422,7 +495,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                           </span>
                         </div>
 
-                        {/* Bottom Status: 4-Star Track / Open / Locked */}
+                        {/* Bottom Status */}
                         <div className="text-[10px] font-bold leading-none">
                           {isLocked ? (
                             <span className="text-[9px] font-medium text-slate-400">Locked</span>
