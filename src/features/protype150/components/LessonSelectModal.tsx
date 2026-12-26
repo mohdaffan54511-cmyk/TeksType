@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Lesson } from "../types/lessonTypes";
 import { UserProgress } from "../services/storageService";
 
@@ -11,6 +11,58 @@ interface LessonSelectModalProps {
   onClose: () => void;
 }
 
+const STAGES = [
+  { stage: 1, title: "Stage 1 — Keyboard & Finger Placement", start: 1, end: 15 },
+  { stage: 2, title: "Stage 2 — Home Row Mastery", start: 16, end: 30 },
+  { stage: 3, title: "Stage 3 — Top Row Mastery", start: 31, end: 45 },
+  { stage: 4, title: "Stage 4 — Bottom Row Mastery", start: 46, end: 60 },
+  { stage: 5, title: "Stage 5 — Complete Alphabet & Basic Punctuation", start: 61, end: 75 },
+  { stage: 6, title: "Stage 6 — Numbers & Special Characters", start: 76, end: 90 },
+  { stage: 7, title: "Stage 7 — Words, Sentences & Paragraphs", start: 91, end: 105 },
+  { stage: 8, title: "Stage 8 — Intermediate Typing", start: 106, end: 120 },
+  { stage: 9, title: "Stage 9 — Advanced & Professional Typing", start: 121, end: 135 },
+  { stage: 10, title: "Stage 10 — Expert-Level Typing Mastery", start: 136, end: 150 },
+];
+
+const cleanLessonTitle = (title?: string) => {
+  if (!title) return "";
+  return title.replace(/^(lesson\s*\d+|l-\d+)\s*[:\-—]?\s*/i, "").trim() || title;
+};
+
+const StageIcon: React.FC<{ stage: number; active: boolean; locked: boolean }> = ({
+  stage,
+  active,
+  locked,
+}) => {
+  const tone = active
+    ? "text-white"
+    : locked
+      ? "text-slate-300"
+      : "text-[#6d28d9]";
+
+  if (stage <= 4) {
+    return (
+      <svg className={`h-5 w-5 ${tone}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="3" />
+        <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 14h10" />
+      </svg>
+    );
+  }
+  if (stage <= 7) {
+    return (
+      <svg className={`h-5 w-5 ${tone}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+    );
+  }
+  return (
+    <svg className={`h-5 w-5 ${tone}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    </svg>
+  );
+};
+
 export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   isOpen,
   curriculum,
@@ -19,11 +71,43 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   onSelectLesson,
   onClose,
 }) => {
+  const activeCardRef = useRef<HTMLButtonElement | null>(null);
+
+  // Lock background html/body scrolling so only the Course Map scrollbar appears
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  // Smoothly bring active lesson into view when opening deeper stages
+  useEffect(() => {
+    if (!isOpen || currentLessonId <= 8) return;
+    const timer = window.setTimeout(() => {
+      activeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, currentLessonId]);
+
   if (!isOpen) return null;
 
   const completedMap = (progress as any)?.completedLessons || {};
   const unlockedLessonId = progress?.unlockedLessonId || 1;
-  const totalPossibleStars = curriculum.length * 4;
+  const totalLessons = curriculum.length;
+  const totalPossibleStars = totalLessons * 4;
 
   const totalEarnedStars = Object.values(completedMap).reduce((acc: number, val: any) => {
     const rawStars = typeof val === "number" ? val : val?.stars || 0;
@@ -31,21 +115,22 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
     return acc + safeStars;
   }, 0);
 
-  const stages = [
-    { stage: 1, title: "Stage 1 — Keyboard & Finger Placement (Lessons 1 to 15)", start: 1, end: 15 },
-    { stage: 2, title: "Stage 2 — Home Row Mastery (Lessons 16 to 30)", start: 16, end: 30 },
-    { stage: 3, title: "Stage 3 — Top Row Mastery (Lessons 31 to 45)", start: 31, end: 45 },
-    { stage: 4, title: "Stage 4 — Bottom Row Mastery (Lessons 46 to 60)", start: 46, end: 60 },
-    { stage: 5, title: "Stage 5 — Complete Alphabet & Basic Punctuation (Lessons 61 to 75)", start: 61, end: 75 },
-    { stage: 6, title: "Stage 6 — Numbers & Special Characters (Lessons 76 to 90)", start: 76, end: 90 },
-    { stage: 7, title: "Stage 7 — Words, Sentences & Paragraphs (Lessons 91 to 105)", start: 91, end: 105 },
-    { stage: 8, title: "Stage 8 — Intermediate Typing (Lessons 106 to 120)", start: 106, end: 120 },
-    { stage: 9, title: "Stage 9 — Advanced & Professional Typing (Lessons 121 to 135)", start: 121, end: 135 },
-    { stage: 10, title: "Stage 10 — Expert-Level Typing Mastery (Lessons 136 to 150)", start: 136, end: 150 },
-  ];
+  const completedCount = curriculum.filter((les) => Boolean(completedMap[les.id])).length;
+  const completionPercent = totalLessons
+    ? Math.round((completedCount / totalLessons) * 100)
+    : 0;
+
+  const scrollToActive = () => {
+    activeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex overflow-hidden bg-[#f6f1ff] text-[#17112c]">
+    <div
+      className="fixed inset-0 z-[9999] flex overflow-hidden bg-[#f6f1ff] text-[#17112c]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="150 Lessons Curriculum Course Map"
+    >
       {/* Subtle Lavender Grid Background */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -57,48 +142,62 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
       />
 
       {/* Slim Left Icon Sidebar (Desktop) */}
-      <aside className="relative z-10 hidden w-16 shrink-0 flex-col items-center justify-between border-r border-purple-200/80 bg-white/85 py-5 backdrop-blur-md md:flex">
+      <aside className="relative z-20 hidden w-16 shrink-0 flex-col items-center justify-between border-r border-purple-200/80 bg-white/85 py-5 backdrop-blur-md md:flex">
         <div className="flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={onClose}
-            title="Back to Practice"
+            title="Back to Practice (Esc)"
             aria-label="Back to Practice"
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-purple-200/80 bg-purple-50 text-sm font-bold text-[#6d28d9] transition hover:bg-[#6d28d9] hover:text-white cursor-pointer"
           >
             ←
           </button>
 
-          <div
-            title="Course Map"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6d28d9] text-sm font-bold text-white shadow-sm"
+          <button
+            type="button"
+            onClick={scrollToActive}
+            title={`Jump to Lesson ${currentLessonId}`}
+            aria-label={`Jump to Lesson ${currentLessonId}`}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6d28d9] text-white shadow-[0_6px_16px_rgba(109,40,217,0.3)] transition hover:bg-[#5b21b6] cursor-pointer"
           >
             <img
               src="/course.png"
               alt=""
-              className="w-4 h-4 object-contain brightness-0 invert"
+              className="h-4 w-4 object-contain brightness-0 invert"
             />
-          </div>
+          </button>
         </div>
 
-        <div className="flex flex-col items-center gap-0.5 text-center">
-          <span className="text-[11px] font-black text-amber-500">★ {totalEarnedStars}</span>
-          <span className="text-[10px] font-semibold text-slate-400">/{totalPossibleStars}</span>
+        {/* Vertical Course Completion Gauge (instead of duplicate star counter) */}
+        <div
+          className="flex flex-col items-center gap-2"
+          title={`${completedCount} of ${totalLessons} lessons completed`}
+        >
+          <div className="relative h-20 w-2 overflow-hidden rounded-full bg-purple-100">
+            <div
+              className="absolute bottom-0 left-0 right-0 rounded-full bg-gradient-to-t from-[#6d28d9] to-[#a78bfa] transition-all duration-500"
+              style={{ height: `${Math.max(completionPercent, 4)}%` }}
+            />
+          </div>
+          <span className="text-[11px] font-black tabular-nums text-[#6d28d9]">
+            {completionPercent}%
+          </span>
         </div>
       </aside>
 
-      {/* Main Scrollable Course Canvas */}
-      <div className="tp-map-scroll relative z-10 flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-6xl">
-          {/* Header */}
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-purple-200/70 pb-5">
+      {/* Main Single Scroll Container */}
+      <div className="tp-map-scroll relative z-10 flex-1 overflow-y-auto overflow-x-hidden">
+        {/* Compact Sticky Header */}
+        <header className="sticky top-0 z-30 border-b border-purple-200/70 bg-[#f6f1ff]/90 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 lg:px-10">
             <div>
-              <div className="mb-2 flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#6d28d9] shadow-2xs">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-white/95 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#6d28d9] shadow-2xs">
                   <img
                     src="/course.png"
                     alt=""
-                    className="w-3.5 h-3.5 object-contain"
+                    className="h-3.5 w-3.5 object-contain"
                     style={{
                       filter:
                         "invert(19%) sepia(88%) saturate(4680%) hue-rotate(259deg) brightness(86%) contrast(98%)",
@@ -106,77 +205,161 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                   />
                   <span>COURSE MAP</span>
                 </span>
-                <h2 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+                <h2 className="text-lg font-black tracking-tight text-slate-900 sm:text-2xl">
                   150 Lessons Curriculum
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
-                <img src="/trophy.png" alt="" className="w-4 h-4 object-contain" />
-                <span>Total Stars:</span>
-                <span className="font-black text-amber-500">★ {totalEarnedStars}</span>
-                <span className="text-slate-400">/ {totalPossibleStars}</span>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-500">
+                <span className="inline-flex items-center gap-1">
+                  <img src="/trophy.png" alt="" className="h-3.5 w-3.5 object-contain" />
+                  <span className="font-black text-amber-500">★ {totalEarnedStars}</span>
+                  <span className="text-slate-400">/ {totalPossibleStars}</span>
+                </span>
                 <span className="text-slate-300">•</span>
                 <span className="font-bold text-emerald-600">
                   Unlocked up to Lesson {unlockedLessonId}
                 </span>
+                <span className="hidden text-slate-300 sm:inline">•</span>
+                <span className="hidden font-semibold text-slate-600 sm:inline">
+                  {completedCount}/{totalLessons} completed
+                </span>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close Course Map"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-purple-200/80 bg-white text-sm font-bold text-slate-500 shadow-xs transition hover:border-[#6d28d9] hover:text-[#6d28d9] cursor-pointer"
-            >
-              ✕
-            </button>
+            <div className="flex items-center gap-2.5">
+              {/* Compact Overall Progress Bar */}
+              <div className="hidden flex-col items-end gap-1 lg:flex">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Overall Progress · {completionPercent}%
+                </span>
+                <div className="h-2 w-36 overflow-hidden rounded-full bg-purple-200/70">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#6d28d9] to-[#8b5cf6] transition-all duration-500"
+                    style={{ width: `${completionPercent}%` }}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={scrollToActive}
+                className="rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-[#6d28d9] shadow-2xs transition hover:border-[#6d28d9] hover:bg-purple-50 cursor-pointer"
+              >
+                Go to L-{currentLessonId}
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close Course Map"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-purple-200/80 bg-white text-sm font-bold text-slate-500 shadow-2xs transition hover:border-[#6d28d9] hover:text-[#6d28d9] cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
           </div>
+        </header>
 
-          {/* Stages & Full Square Lesson Tiles */}
-          <div className="space-y-10 pb-20">
-            {stages.map((st) => (
+        {/* Stages & Clean Non-Duplicated Lesson Tiles */}
+        <div className="mx-auto max-w-6xl space-y-11 px-4 py-8 pb-20 sm:px-8 lg:px-10">
+          {STAGES.map((st) => {
+            const stageLessons = curriculum.slice(st.start - 1, st.end);
+            const stageCompleted = stageLessons.filter((l) => Boolean(completedMap[l.id])).length;
+            const stagePercent = stageLessons.length
+              ? Math.round((stageCompleted / stageLessons.length) * 100)
+              : 0;
+            const hasActiveInStage =
+              currentLessonId >= st.start && currentLessonId <= st.end;
+
+            return (
               <section key={st.stage}>
-                <h3 className="mb-4 text-xs font-black uppercase tracking-wider text-slate-500">
-                  {st.title}
-                </h3>
+                {/* Stage Heading + Progress Pill */}
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2 border-b border-purple-200/60 pb-2.5 ${
+                    hasActiveInStage ? "mb-10" : "mb-4"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 sm:text-[13px]">
+                      {st.title}
+                    </h3>
+                    <span className="text-[11px] font-semibold text-slate-400">
+                      Lessons {st.start}–{st.end}
+                    </span>
+                  </div>
 
-                <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-                  {curriculum.slice(st.start - 1, st.end).map((les) => {
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-purple-100">
+                      <div
+                        className="h-full rounded-full bg-[#6d28d9] transition-all duration-300"
+                        style={{ width: `${stagePercent}%` }}
+                      />
+                    </div>
+                    <span className="text-[11px] font-bold tabular-nums text-slate-500">
+                      {stageCompleted}/{stageLessons.length}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Responsive Square Grid */}
+                <div
+                  className={`grid grid-cols-2 gap-x-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 ${
+                    hasActiveInStage ? "gap-y-10" : "gap-y-3.5"
+                  }`}
+                >
+                  {stageLessons.map((les) => {
                     const isCurrent = les.id === currentLessonId;
                     const lessonResult = completedMap[les.id];
                     const isCompleted = Boolean(lessonResult);
                     const isLocked = les.id > unlockedLessonId;
                     const rawStars =
-                      typeof lessonResult === "number" ? lessonResult : lessonResult?.stars || 0;
+                      typeof lessonResult === "number"
+                        ? lessonResult
+                        : lessonResult?.stars || 0;
                     const stars = Math.max(0, Math.min(4, Number(rawStars) || 0));
                     const padNum = String(les.id).padStart(2, "0");
+
+                    const shortKeys = Array.isArray(les.allowedKeys)
+                      ? les.allowedKeys
+                          .filter((k) => k === " " || (typeof k === "string" && k.trim().length === 1))
+                          .slice(0, 4)
+                      : [];
+                    const showKeycaps =
+                      Array.isArray(les.allowedKeys) &&
+                      les.allowedKeys.length > 0 &&
+                      les.allowedKeys.length <= 4 &&
+                      shortKeys.length > 0;
+
+                    const labelTitle = cleanLessonTitle(les.title) || `Lesson ${les.id}`;
 
                     return (
                       <button
                         key={les.id}
+                        ref={isCurrent ? activeCardRef : undefined}
                         type="button"
                         disabled={isLocked}
                         onClick={() => !isLocked && onSelectLesson(les.id)}
-                        className={`group relative flex aspect-square flex-col items-center justify-between rounded-2xl border p-3 text-center transition-all duration-150 ${
+                        title={les.title || `Lesson ${les.id}`}
+                        className={`group relative flex aspect-square flex-col items-center justify-between rounded-2xl border p-2.5 text-center transition-all duration-150 ${
                           isCurrent
-                            ? "border-[#6d28d9] bg-gradient-to-br from-[#6d28d9] to-[#7c3aed] text-white shadow-[0_12px_26px_rgba(109,40,217,0.3)] ring-2 ring-[#6d28d9]/25 cursor-pointer"
+                            ? "z-20 border-[#6d28d9] bg-gradient-to-br from-[#6d28d9] to-[#7c3aed] text-white shadow-[0_14px_30px_rgba(109,40,217,0.32)] ring-2 ring-[#6d28d9]/25 cursor-pointer"
                             : isLocked
-                              ? "border-slate-200/60 bg-white/55 text-slate-400 opacity-65 cursor-not-allowed"
+                              ? "border-slate-200/70 bg-white/55 text-slate-400 opacity-65 cursor-not-allowed"
                               : isCompleted
-                                ? "border-purple-200/90 bg-purple-50/80 text-slate-800 hover:-translate-y-0.5 hover:border-[#6d28d9]/50 hover:bg-purple-100/70 cursor-pointer"
-                                : "border-purple-200/80 bg-white/95 text-slate-700 shadow-2xs hover:-translate-y-0.5 hover:border-[#6d28d9]/60 cursor-pointer"
+                                ? "border-purple-200/90 bg-white text-slate-800 shadow-2xs hover:z-10 hover:-translate-y-0.5 hover:border-[#6d28d9]/60 hover:bg-purple-50/70 cursor-pointer"
+                                : "border-purple-200/80 bg-white/95 text-slate-700 shadow-2xs hover:z-10 hover:-translate-y-0.5 hover:border-[#6d28d9]/60 cursor-pointer"
                         }`}
                       >
-                        {/* Floating Tooltip on Current Lesson */}
+                        {/* Floating Tooltip — safely clears heading & row above */}
                         {isCurrent && (
-                          <span className="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#17112c] px-2.5 py-1 text-[10px] font-bold text-white shadow-md after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-4 after:border-transparent after:border-t-[#17112c]">
+                          <span className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#17112c] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white shadow-md after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-4 after:border-transparent after:border-t-[#17112c]">
                             {isCompleted ? "Continue" : "Get started"}
                           </span>
                         )}
 
-                        {/* Top Row: Number + Lock/Play */}
-                        <div className="flex w-full items-center justify-between text-[10px] font-bold">
+                        {/* Top Row: Padded Lesson Index + Status */}
+                        <div className="flex w-full items-center justify-between text-[11px] font-extrabold tabular-nums leading-none">
                           <span className={isCurrent ? "text-purple-100" : "text-slate-400"}>
                             {padNum}
                           </span>
@@ -188,23 +371,82 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                             />
                           ) : isCurrent ? (
                             <span className="text-[9px] text-purple-100">▶</span>
+                          ) : isCompleted && stars === 4 ? (
+                            <span className="text-[10px] font-black text-emerald-500">✓</span>
                           ) : null}
                         </div>
 
-                        {/* Center Label */}
-                        <div className="flex flex-1 flex-col items-center justify-center">
-                          <span className="text-base font-extrabold tracking-tight">
-                            L-{les.id}
+                        {/* Center: Keycaps / Stage Icon + Lesson Title */}
+                        <div className="flex w-full flex-1 flex-col items-center justify-center gap-1.5 px-0.5">
+                          {showKeycaps ? (
+                            <div className="flex flex-wrap items-center justify-center gap-1">
+                              {shortKeys.map((k, idx) => (
+                                <span
+                                  key={`${les.id}-k-${idx}`}
+                                  className={`inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-md border px-1 font-mono text-[11px] font-extrabold uppercase ${
+                                    isCurrent
+                                      ? "border-white/30 bg-white/20 text-white"
+                                      : isLocked
+                                        ? "border-slate-200 bg-slate-100/80 text-slate-400"
+                                        : "border-purple-200/90 bg-purple-50/90 text-[#5b21b6]"
+                                  }`}
+                                >
+                                  {k === " " ? "␣" : k}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <div
+                              className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                                isCurrent
+                                  ? "bg-white/15"
+                                  : isLocked
+                                    ? "bg-slate-100"
+                                    : "bg-purple-50"
+                              }`}
+                            >
+                              <StageIcon stage={st.stage} active={isCurrent} locked={isLocked} />
+                            </div>
+                          )}
+
+                          <span
+                            className={`line-clamp-2 w-full text-[10px] font-semibold leading-tight ${
+                              isCurrent
+                                ? "text-purple-50"
+                                : isLocked
+                                  ? "text-slate-400"
+                                  : "text-slate-600"
+                            }`}
+                          >
+                            {labelTitle}
                           </span>
                         </div>
 
-                        {/* Bottom Status */}
+                        {/* Bottom Status: 4-Star Track / Open / Locked */}
                         <div className="text-[10px] font-bold leading-none">
                           {isLocked ? (
                             <span className="text-[9px] font-medium text-slate-400">Locked</span>
                           ) : isCompleted ? (
-                            <span className={isCurrent ? "text-amber-200" : "text-amber-500"}>
-                              {"★".repeat(stars)}
+                            <span
+                              className={`inline-flex items-center gap-0.5 ${
+                                isCurrent ? "text-amber-200" : "text-amber-400"
+                              }`}
+                              aria-label={`${stars} out of 4 stars`}
+                            >
+                              {[1, 2, 3, 4].map((n) => (
+                                <span
+                                  key={n}
+                                  className={
+                                    n <= stars
+                                      ? "opacity-100"
+                                      : isCurrent
+                                        ? "text-white/30"
+                                        : "text-slate-300"
+                                  }
+                                >
+                                  ★
+                                </span>
+                              ))}
                             </span>
                           ) : (
                             <span
@@ -221,8 +463,8 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                   })}
                 </div>
               </section>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </div>
