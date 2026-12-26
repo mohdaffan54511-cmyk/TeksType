@@ -111,6 +111,27 @@ const STEPS: { key: StepType; label: string; number: number }[] = [
   { key: "challenge", label: "Challenge", number: 5 }
 ];
 
+// Finger guidance map & visual keyboard rows for Step 2 (Beginner Key Guide)
+const FINGER_LABEL: Record<string, string> = {
+  q: "left pinky", a: "left pinky", z: "left pinky",
+  w: "left ring finger", s: "left ring finger", x: "left ring finger",
+  e: "left middle finger", d: "left middle finger", c: "left middle finger",
+  r: "left index finger", f: "left index finger", v: "left index finger",
+  t: "left index finger", g: "left index finger", b: "left index finger",
+  y: "right index finger", h: "right index finger", n: "right index finger",
+  u: "right index finger", j: "right index finger", m: "right index finger",
+  i: "right middle finger", k: "right middle finger", ",": "right middle finger",
+  o: "right ring finger", l: "right ring finger", ".": "right ring finger",
+  p: "right pinky", ";": "right pinky", "/": "right pinky",
+  " ": "thumb",
+};
+
+const KB_ROWS = [
+  ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+  ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"],
+  ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/"],
+];
+
 export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = ({
   lesson,
   soundEnabled,
@@ -491,52 +512,98 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
         </div>
       )}
 
-      {/* Step 2: Demonstration View */}
-      {currentStep === "demonstration" && (
-        <div className="p-7 md:p-10 space-y-6">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-3.5 py-1.5 rounded-full border border-purple-200/70 mb-3 shadow-sm">
-              ⌨️ Finger Assignment & Placement
-            </span>
-            <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-              {lesson.demonstration?.primaryFinger || "Home Row Anchors"}
-            </h2>
-            <p className="text-base text-slate-600 leading-relaxed mt-2.5">
-              {lesson.demonstration?.postureTip || "Maintain home row stationing while fingers articulate to their target keys."}
-            </p>
-          </div>
+      {/* Step 2: Demonstration View (Beginner Visual Key Guide) */}
+      {currentStep === "demonstration" && (() => {
+        const targetKeys = (lesson.allowedKeys || ["f", "j"]).map((k) => k.toLowerCase());
+        const primaryKey = targetKeys[0] || "f";
+        const fingerText = FINGER_LABEL[primaryKey] || "home row finger";
 
-          <div className="bg-slate-50/80 rounded-3xl p-7 border border-slate-200/80">
-            <span className="text-xs font-black uppercase tracking-widest text-slate-400 block mb-4">
-              Target Key Targets for this Lesson
-            </span>
-            <div className="flex flex-wrap gap-3">
-              {lesson.allowedKeys?.map((k, i) => (
-                <span
-                  key={i}
-                  className="w-12 h-12 rounded-2xl bg-white border border-purple-200 text-slate-900 font-mono font-black text-base flex items-center justify-center shadow-sm"
-                >
-                  {k === " " ? "␣" : k}
+        return (
+          <div className="p-7 md:p-10 space-y-7 text-center">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#6d28d9] bg-purple-50 px-3.5 py-1.5 rounded-full border border-purple-200/70 mb-3 shadow-sm">
+                New Key Introduction
+              </span>
+              <h2 className="flex flex-wrap items-center justify-center gap-2.5 text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+                <span>Type the</span>
+                <kbd className="inline-flex min-w-[2.6rem] items-center justify-center rounded-xl border-b-4 border-[#4c1d95] bg-[#6d28d9] px-3 py-1 font-mono text-xl font-extrabold text-white shadow-sm">
+                  {primaryKey === " " ? "Space" : primaryKey}
+                </kbd>
+                <span>
+                  key using your <span className="text-[#6d28d9]">{fingerText}</span>.
                 </span>
-              ))}
+              </h2>
+              <p className="text-sm md:text-base text-slate-600 leading-relaxed mt-2.5 max-w-xl mx-auto">
+                {lesson.demonstration?.postureTip ||
+                  "Rest left fingers on A S D F and right fingers on J K L ; while reaching smoothly."}
+              </p>
+            </div>
+
+            {/* Minimal Visual Keyboard */}
+            <div className="mx-auto max-w-2xl rounded-3xl border border-purple-200/80 bg-[#fbf9fe] p-4 sm:p-6 shadow-[0_14px_40px_rgba(109,40,217,0.06)]">
+              <div className="flex flex-col gap-2">
+                {KB_ROWS.map((row, rIdx) => (
+                  <div
+                    key={rIdx}
+                    className="flex justify-center gap-1.5 sm:gap-2"
+                    style={{ paddingLeft: `${rIdx * 12}px` }}
+                  >
+                    {row.map((k) => {
+                      const isTarget = targetKeys.includes(k);
+                      const isHomeRow = rIdx === 1;
+                      return (
+                        <div
+                          key={k}
+                          className={`flex h-9 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-lg border text-xs sm:text-sm font-bold uppercase transition-all ${
+                            isTarget
+                              ? "border-[#6d28d9] bg-[#6d28d9] text-white shadow-[0_0_0_4px_rgba(109,40,217,0.18)] scale-105"
+                              : isHomeRow
+                                ? "border-purple-200 bg-purple-50 text-[#4c1d95]"
+                                : "border-slate-200 bg-white text-slate-400"
+                          }`}
+                        >
+                          {k}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+
+                {/* Spacebar */}
+                <div className="mt-1 flex justify-center">
+                  <div
+                    className={`flex h-9 w-48 sm:h-10 sm:w-64 items-center justify-center rounded-lg border text-[11px] font-bold uppercase tracking-wider ${
+                      targetKeys.includes(" ")
+                        ? "border-[#6d28d9] bg-[#6d28d9] text-white shadow-[0_0_0_4px_rgba(109,40,217,0.18)]"
+                        : "border-slate-200 bg-white text-slate-400"
+                    }`}
+                  >
+                    Space
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+              <span className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+                Press{" "}
+                <kbd className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md border border-slate-200 font-mono text-[11px] shadow-sm">
+                  Enter
+                </kbd>{" "}
+                to start guided drills
+              </span>
+              <button
+                type="button"
+                onClick={() => handleStepChange("guided")}
+                className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs md:text-sm font-black py-3.5 px-7 rounded-2xl shadow-[0_8px_25px_rgba(109,40,217,0.28)] hover:shadow-[0_10px_30px_rgba(109,40,217,0.38)] hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <span>Begin Guided Drills</span>
+                <ArrowRightIcon />
+              </button>
             </div>
           </div>
-
-          <div className="pt-4 flex items-center justify-between border-t border-slate-100">
-            <span className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
-              Press <kbd className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md border border-slate-200 font-mono text-[11px] shadow-sm">Enter</kbd> to start guided drills
-            </span>
-            <button
-              type="button"
-              onClick={() => handleStepChange("guided")}
-              className="bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white text-xs md:text-sm font-black py-3.5 px-7 rounded-2xl shadow-[0_8px_25px_rgba(109,40,217,0.28)] hover:shadow-[0_10px_30px_rgba(109,40,217,0.38)] hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center gap-2 cursor-pointer"
-            >
-              <span>Begin Guided Drills</span>
-              <ArrowRightIcon />
-            </button>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Steps 3, 4, 5: Interactive Typing Practice (WPM, ACC, TIME) */}
       {["guided", "independent", "challenge"].includes(currentStep) && (
