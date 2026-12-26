@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Lesson } from "../types/lessonTypes";
 import { UserProgress } from "../services/storageService";
@@ -119,7 +119,7 @@ const LessonIcon: React.FC<{
     <img
       src={src}
       alt=""
-      loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className={`h-5 w-5 object-contain select-none pointer-events-none ${
         active ? "brightness-0 invert" : locked ? "grayscale opacity-40" : ""
@@ -139,33 +139,44 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
 }) => {
   const activeCardRef = useRef<HTMLButtonElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Lock background page scroll safely without re-running on parent renders
   useEffect(() => {
     if (!isOpen) return;
-    const prevBodyOverflow = document.body.style.overflow;
+    const prevOverflow =
+      document.body.style.overflow === "hidden" ? "" : document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Route mouse wheel & keyboard scrolling directly to the map container
-    scrollRef.current?.focus({ preventScroll: true });
-
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
+
+  // Scroll only the Course Map container (never touches the window)
+  const scrollToActive = useCallback(() => {
+    const container = scrollRef.current;
+    const card = activeCardRef.current;
+    if (!container || !card) return;
+    const cRect = container.getBoundingClientRect();
+    const elRect = card.getBoundingClientRect();
+    const targetTop =
+      container.scrollTop + (elRect.top - cRect.top) - cRect.height / 2 + elRect.height / 2;
+    container.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  }, []);
 
   useEffect(() => {
     if (!isOpen || currentLessonId <= 8) return;
-    const timer = window.setTimeout(() => {
-      activeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 120);
+    const timer = window.setTimeout(scrollToActive, 100);
     return () => window.clearTimeout(timer);
-  }, [isOpen, currentLessonId]);
+  }, [isOpen, currentLessonId, scrollToActive]);
 
   if (!isOpen || typeof document === "undefined") return null;
 
@@ -185,44 +196,33 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
     ? Math.round((completedCount / totalLessons) * 100)
     : 0;
 
-  const scrollToActive = () => {
-    activeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
-  // Forward wheel events from the left sidebar so scrolling works anywhere on the overlay
-  const handleOverlayWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const el = scrollRef.current;
-    if (!el || el.contains(e.target as Node)) return;
-    el.scrollTop += e.deltaY;
-  };
-
   return createPortal(
     <div
-      onWheel={handleOverlayWheel}
-      className="fixed inset-0 z-[9999] flex h-[100dvh] w-full overflow-hidden bg-[#f6f1ff] text-[#17112c]"
+      ref={scrollRef}
+      className="tp-map-scroll fixed inset-0 z-[9999] overflow-y-auto overflow-x-hidden bg-[#f6f1ff] text-[#17112c]"
       role="dialog"
       aria-modal="true"
       aria-label="150 Lessons Curriculum Course Map"
     >
-      {/* Subtle Lavender Grid Background */}
+      {/* Subtle Fixed Lavender Grid Background */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none fixed inset-0 z-0"
         style={{
           backgroundImage:
-            "linear-gradient(90deg, rgba(124,77,255,0.045) 1px, transparent 1px), linear-gradient(rgba(124,77,255,0.045) 1px, transparent 1px), radial-gradient(circle at 18% 0%, rgba(183,150,255,0.22), transparent 36%)",
-          backgroundSize: "72px 72px, 72px 72px, auto",
+            "linear-gradient(90deg, rgba(124,77,255,0.045) 1px, transparent 1px), linear-gradient(rgba(124,77,255,0.045) 1px, transparent 1px)",
+          backgroundSize: "72px 72px",
         }}
       />
 
-      {/* Slim Left Icon Sidebar (Desktop) */}
-      <aside className="relative z-20 hidden w-16 shrink-0 flex-col items-center justify-between border-r border-purple-200/80 bg-white/85 py-5 backdrop-blur-md md:flex">
+      {/* Slim Fixed Left Icon Sidebar (Desktop) */}
+      <aside className="fixed bottom-0 left-0 top-0 z-30 hidden w-16 flex-col items-center justify-between border-r border-purple-200/80 bg-white py-5 md:flex">
         <div className="flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={onClose}
             title="Back to Practice (Esc)"
             aria-label="Back to Practice"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-purple-200/80 bg-purple-50 text-sm font-bold text-[#6d28d9] transition hover:bg-[#6d28d9] hover:text-white cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-purple-200/80 bg-purple-50 text-sm font-bold text-[#6d28d9] hover:bg-[#6d28d9] hover:text-white cursor-pointer"
           >
             ←
           </button>
@@ -232,7 +232,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
             onClick={scrollToActive}
             title={`Jump to Lesson ${currentLessonId}`}
             aria-label={`Jump to Lesson ${currentLessonId}`}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6d28d9] text-white shadow-[0_6px_16px_rgba(109,40,217,0.3)] transition hover:bg-[#5b21b6] cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6d28d9] text-white shadow-[0_6px_16px_rgba(109,40,217,0.3)] hover:bg-[#5b21b6] cursor-pointer"
           >
             <img
               src="/course.png"
@@ -248,7 +248,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
         >
           <div className="relative h-20 w-2 overflow-hidden rounded-full bg-purple-100">
             <div
-              className="absolute bottom-0 left-0 right-0 rounded-full bg-gradient-to-t from-[#6d28d9] to-[#a78bfa] transition-all duration-500"
+              className="absolute bottom-0 left-0 right-0 rounded-full bg-gradient-to-t from-[#6d28d9] to-[#a78bfa]"
               style={{ height: `${Math.max(completionPercent, 4)}%` }}
             />
           </div>
@@ -258,18 +258,14 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
         </div>
       </aside>
 
-      {/* Main Single Scroll Container */}
-      <div
-        ref={scrollRef}
-        tabIndex={-1}
-        className="tp-map-scroll relative z-10 h-full min-h-0 flex-1 overflow-y-scroll overflow-x-hidden focus:outline-none"
-      >
-        {/* Compact Sticky Header */}
-        <header className="sticky top-0 z-30 border-b border-purple-200/70 bg-[#f6f1ff]/90 backdrop-blur-md">
+      {/* Main Content Flow */}
+      <div className="relative z-10 min-h-full md:pl-16">
+        {/* Solid Sticky Header (no blur lag, sits cleanly above active tooltips) */}
+        <header className="sticky top-0 z-40 border-b border-purple-200/70 bg-[#f6f1ff]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 lg:px-10">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-white/95 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#6d28d9] shadow-2xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#6d28d9]">
                   <img
                     src="/course.png"
                     alt=""
@@ -307,7 +303,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                 </span>
                 <div className="h-2 w-36 overflow-hidden rounded-full bg-purple-200/70">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#6d28d9] to-[#8b5cf6] transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-[#6d28d9] to-[#8b5cf6]"
                     style={{ width: `${completionPercent}%` }}
                   />
                 </div>
@@ -316,7 +312,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
               <button
                 type="button"
                 onClick={scrollToActive}
-                className="rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-[#6d28d9] shadow-2xs transition hover:border-[#6d28d9] hover:bg-purple-50 cursor-pointer"
+                className="rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-[#6d28d9] hover:border-[#6d28d9] hover:bg-purple-50 cursor-pointer"
               >
                 Go to L-{currentLessonId}
               </button>
@@ -325,7 +321,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Course Map"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-purple-200/80 bg-white text-sm font-bold text-slate-500 shadow-2xs transition hover:border-[#6d28d9] hover:text-[#6d28d9] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-purple-200/80 bg-white text-sm font-bold text-slate-500 hover:border-[#6d28d9] hover:text-[#6d28d9] cursor-pointer"
               >
                 ✕
               </button>
@@ -334,7 +330,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
         </header>
 
         {/* Stages & Icon-Enhanced Lesson Tiles */}
-        <div className="mx-auto max-w-6xl space-y-11 px-4 py-8 pb-20 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-6xl space-y-11 px-4 py-8 pb-24 sm:px-8 lg:px-10">
           {STAGES.map((st) => {
             const stageLessons = curriculum.slice(st.start - 1, st.end);
             const stageCompleted = stageLessons.filter((l) => Boolean(completedMap[l.id])).length;
@@ -363,7 +359,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                   <div className="flex items-center gap-2">
                     <div className="h-1.5 w-16 overflow-hidden rounded-full bg-purple-100">
                       <div
-                        className="h-full rounded-full bg-[#6d28d9] transition-all duration-300"
+                        className="h-full rounded-full bg-[#6d28d9]"
                         style={{ width: `${stagePercent}%` }}
                       />
                     </div>
@@ -412,14 +408,14 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                         disabled={isLocked}
                         onClick={() => !isLocked && onSelectLesson(les.id)}
                         title={les.title || `Lesson ${les.id}`}
-                        className={`group relative flex aspect-square flex-col items-center justify-between rounded-2xl border p-2.5 text-center transition-all duration-150 ${
+                        className={`group relative flex aspect-square flex-col items-center justify-between rounded-2xl border p-2.5 text-center transition-colors transition-transform duration-150 ${
                           isCurrent
-                            ? "z-20 border-[#6d28d9] bg-gradient-to-br from-[#6d28d9] to-[#7c3aed] text-white shadow-[0_14px_30px_rgba(109,40,217,0.32)] ring-2 ring-[#6d28d9]/25 cursor-pointer"
+                            ? "z-20 border-[#6d28d9] bg-gradient-to-br from-[#6d28d9] to-[#7c3aed] text-white shadow-[0_14px_30px_rgba(109,40,217,0.3)] ring-2 ring-[#6d28d9]/25 cursor-pointer"
                             : isLocked
-                              ? "border-slate-200/70 bg-white/55 text-slate-400 opacity-65 cursor-not-allowed"
+                              ? "border-slate-200/70 bg-white/60 text-slate-400 opacity-65 cursor-not-allowed"
                               : isCompleted
-                                ? "border-purple-200/90 bg-white text-slate-800 shadow-2xs hover:z-10 hover:-translate-y-0.5 hover:border-[#6d28d9]/60 hover:bg-purple-50/70 cursor-pointer"
-                                : "border-purple-200/80 bg-white/95 text-slate-700 shadow-2xs hover:z-10 hover:-translate-y-0.5 hover:border-[#6d28d9]/60 cursor-pointer"
+                                ? "border-purple-200/90 bg-white text-slate-800 hover:z-10 hover:-translate-y-0.5 hover:border-[#6d28d9]/60 hover:bg-purple-50/70 cursor-pointer"
+                                : "border-purple-200/80 bg-white text-slate-700 hover:z-10 hover:-translate-y-0.5 hover:border-[#6d28d9]/60 cursor-pointer"
                         }`}
                       >
                         {/* Floating Tooltip */}
@@ -429,7 +425,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                           </span>
                         )}
 
-                        {/* Top Row (play icon removed from active card) */}
+                        {/* Top Row */}
                         <div className="flex w-full items-center justify-between text-[11px] font-extrabold tabular-nums leading-none">
                           <span className={isCurrent ? "text-purple-100" : "text-slate-400"}>
                             {padNum}
@@ -471,7 +467,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                             </div>
                           ) : (
                             <div
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                                 isCurrent
                                   ? "bg-white/15"
                                   : isLocked
