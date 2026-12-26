@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Lesson } from "../types/lessonTypes";
 import { UserProgress } from "../services/storageService";
 
@@ -63,7 +64,6 @@ const getLessonIconSrc = (les: Lesson, stage: number): string => {
     return "/study.png";
   }
 
-  // Fallback rotation so neighboring tiles stay visually varied
   const pools = [
     ["/study.png", "/rocket.png", "/accuracy.png", "/star.png"],
     ["/course.png", "/time.png", "/speed.png", "/star.png"],
@@ -122,11 +122,7 @@ const LessonIcon: React.FC<{
       loading="lazy"
       onError={() => setFailed(true)}
       className={`h-5 w-5 object-contain select-none pointer-events-none ${
-        active
-          ? "brightness-0 invert"
-          : locked
-            ? "grayscale opacity-40"
-            : ""
+        active ? "brightness-0 invert" : locked ? "grayscale opacity-40" : ""
       }`}
       style={!active && !locked ? { filter: PURPLE_TINT_FILTER } : undefined}
     />
@@ -142,13 +138,15 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   onClose,
 }) => {
   const activeCardRef = useRef<HTMLButtonElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+
+    // Route mouse wheel & keyboard scrolling directly to the map container
+    scrollRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -157,7 +155,6 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
 
     return () => {
       document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -170,7 +167,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
     return () => window.clearTimeout(timer);
   }, [isOpen, currentLessonId]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const completedMap = (progress as any)?.completedLessons || {};
   const unlockedLessonId = progress?.unlockedLessonId || 1;
@@ -192,9 +189,17 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
     activeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  return (
+  // Forward wheel events from the left sidebar so scrolling works anywhere on the overlay
+  const handleOverlayWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (!el || el.contains(e.target as Node)) return;
+    el.scrollTop += e.deltaY;
+  };
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex overflow-hidden bg-[#f6f1ff] text-[#17112c]"
+      onWheel={handleOverlayWheel}
+      className="fixed inset-0 z-[9999] flex h-[100dvh] w-full overflow-hidden bg-[#f6f1ff] text-[#17112c]"
       role="dialog"
       aria-modal="true"
       aria-label="150 Lessons Curriculum Course Map"
@@ -254,7 +259,11 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
       </aside>
 
       {/* Main Single Scroll Container */}
-      <div className="tp-map-scroll relative z-10 flex-1 overflow-y-auto overflow-x-hidden">
+      <div
+        ref={scrollRef}
+        tabIndex={-1}
+        className="tp-map-scroll relative z-10 h-full min-h-0 flex-1 overflow-y-scroll overflow-x-hidden focus:outline-none"
+      >
         {/* Compact Sticky Header */}
         <header className="sticky top-0 z-30 border-b border-purple-200/70 bg-[#f6f1ff]/90 backdrop-blur-md">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 lg:px-10">
@@ -420,7 +429,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                           </span>
                         )}
 
-                        {/* Top Row */}
+                        {/* Top Row (play icon removed from active card) */}
                         <div className="flex w-full items-center justify-between text-[11px] font-extrabold tabular-nums leading-none">
                           <span className={isCurrent ? "text-purple-100" : "text-slate-400"}>
                             {padNum}
@@ -431,9 +440,7 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
                               alt=""
                               className="h-3 w-3 object-contain opacity-45"
                             />
-                          ) : isCurrent ? (
-                            <span className="text-[9px] text-purple-100">▶</span>
-                          ) : isCompleted && stars === 4 ? (
+                          ) : !isCurrent && isCompleted && stars === 4 ? (
                             <span className="text-[10px] font-black text-emerald-500">✓</span>
                           ) : null}
                         </div>
@@ -540,7 +547,8 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
