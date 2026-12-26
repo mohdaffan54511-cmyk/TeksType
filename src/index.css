@@ -164,3 +164,27 @@ input:focus-visible,
     transition: none;
   }
 }
+/* Custom Course Map Lavender Scrollbar */
+.tp-map-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.tp-map-scroll::-webkit-scrollbar-track {
+  background: rgba(124, 77, 255, 0.06);
+  border-radius: 9999px;
+}
+
+.tp-map-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%);
+  border-radius: 9999px;
+  border: 2px solid #f6f1ff;
+}
+
+.tp-map-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #7c3aed 0%, #4c1d95 100%);
+}
+
+.tp-map-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #7c3aed rgba(124, 77, 255, 0.08);
+}
