@@ -165,26 +165,33 @@ input:focus-visible,
   }
 }
 
-/* Course Map: hide visible scrollbars while keeping wheel/touch scrolling working */
-html:has(.tp-map-scroll),
-body:has(.tp-map-scroll) {
-  overflow: hidden;
-}
-
+/* Single Smooth Course Map Scrollbar */
 .tp-map-scroll {
   -webkit-overflow-scrolling: touch;
   scroll-behavior: auto;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Old Edge / IE */
-}
-
-.tp-map-scroll:focus,
-.tp-map-scroll:focus-visible {
-  outline: none;
 }
 
 .tp-map-scroll::-webkit-scrollbar {
-  display: none; /* Chrome, Edge, Safari */
-  width: 0;
-  height: 0;
+  width: 8px;
+}
+
+.tp-map-scroll::-webkit-scrollbar-track {
+  background: rgba(124, 77, 255, 0.06);
+}
+
+.tp-map-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%);
+  border-radius: 9999px;
+  border: 2px solid #f6f1ff;
+}
+
+.tp-map-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #7c3aed 0%, #4c1d95 100%);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .tp-map-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #7c3aed rgba(124, 77, 255, 0.08);
+  }
 }
