@@ -45,105 +45,185 @@ export const LessonSelectModal: React.FC<LessonSelectModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-5xl max-h-[88vh] bg-white border border-purple-100 rounded-[32px] p-6 sm:p-8 shadow-[0_30px_90px_rgba(109,40,217,0.2)] flex flex-col">
-        
-        {/* Header with Custom Course & Trophy PNGs */}
-        <div className="flex items-center justify-between pb-6 border-b border-purple-100">
-          <div>
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#6d28d9] bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
-                <img
-                  src="/course.png"
-                  alt=""
-                  className="w-3.5 h-3.5 object-contain"
-                  style={{
-                    filter: "invert(19%) sepia(88%) saturate(4680%) hue-rotate(259deg) brightness(86%) contrast(98%)",
-                  }}
-                />
-                <span>COURSE MAP</span>
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">150 Lessons Curriculum</h2>
-            </div>
-            <div className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-              <img src="/trophy.png" alt="" className="w-4 h-4 object-contain" />
-              <span>Total Stars:</span>
-              <span className="text-amber-500 font-black">★ {totalEarnedStars}</span>
-              <span className="text-slate-400">/ {totalPossibleStars}</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-emerald-600 font-bold">Unlocked up to Lesson {unlockedLessonId}</span>
-            </div>
-          </div>
+    <div className="fixed inset-0 z-50 flex overflow-hidden bg-[#f6f1ff] text-[#17112c]">
+      {/* Subtle Lavender Grid Background */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(90deg, rgba(124,77,255,0.045) 1px, transparent 1px), linear-gradient(rgba(124,77,255,0.045) 1px, transparent 1px), radial-gradient(circle at 18% 0%, rgba(183,150,255,0.22), transparent 36%)",
+          backgroundSize: "72px 72px, 72px 72px, auto",
+        }}
+      />
+
+      {/* Slim Left Icon Sidebar (Desktop) */}
+      <aside className="relative z-10 hidden w-16 shrink-0 flex-col items-center justify-between border-r border-purple-200/80 bg-white/85 py-5 backdrop-blur-md md:flex">
+        <div className="flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center text-sm font-bold transition-colors cursor-pointer border border-slate-200/60"
+            title="Back to Practice"
+            aria-label="Back to Practice"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-purple-200/80 bg-purple-50 text-sm font-bold text-[#6d28d9] transition hover:bg-[#6d28d9] hover:text-white cursor-pointer"
           >
-            ✕
+            ←
           </button>
+
+          <div
+            title="Course Map"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6d28d9] text-sm font-bold text-white shadow-sm"
+          >
+            <img
+              src="/course.png"
+              alt=""
+              className="w-4 h-4 object-contain brightness-0 invert"
+            />
+          </div>
         </div>
 
-        {/* Scrollable Stage Grid */}
-        <div className="overflow-y-auto pr-2 mt-6 space-y-7 scrollbar-thin scrollbar-thumb-purple-200">
-          {stages.map((st) => (
-            <div key={st.stage}>
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-3">
-                {st.title}
-              </h3>
-              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5">
-                {curriculum.slice(st.start - 1, st.end).map((les) => {
-                  const isCurrent = les.id === currentLessonId;
-                  const lessonResult = completedMap[les.id];
-                  const isCompleted = Boolean(lessonResult);
-                  const isLocked = les.id > unlockedLessonId;
-                  const rawStars = typeof lessonResult === "number" ? lessonResult : lessonResult?.stars || 0;
-                  const stars = Math.max(0, Math.min(4, Number(rawStars) || 0));
+        <div className="flex flex-col items-center gap-0.5 text-center">
+          <span className="text-[11px] font-black text-amber-500">★ {totalEarnedStars}</span>
+          <span className="text-[10px] font-semibold text-slate-400">/{totalPossibleStars}</span>
+        </div>
+      </aside>
 
-                  return (
-                    <button
-                      key={les.id}
-                      type="button"
-                      disabled={isLocked}
-                      onClick={() => !isLocked && onSelectLesson(les.id)}
-                      className={`h-14 rounded-2xl flex flex-col items-center justify-center text-xs font-bold transition-all border ${
-                        isCurrent
-                          ? "bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white border-[#6d28d9] shadow-[0_6px_18px_rgba(109,40,217,0.35)] scale-105 cursor-pointer"
-                          : isLocked
-                          ? "bg-slate-100/70 text-slate-400 border-slate-200/50 cursor-not-allowed opacity-70"
-                          : isCompleted
-                          ? "bg-purple-50/70 text-slate-800 border-purple-200/80 hover:bg-purple-100/70 cursor-pointer"
-                          : "bg-white text-slate-700 border-purple-200 hover:border-purple-300 hover:bg-purple-50/30 cursor-pointer shadow-sm"
-                      }`}
-                    >
-                      <span className="font-extrabold flex items-center gap-1">
-                        <span>L-{les.id}</span>
-                        {isLocked && (
-                          <img
-                            src="/lock.png"
-                            alt=""
-                            className="w-3 h-3 object-contain opacity-45"
-                          />
-                        )}
-                      </span>
-                      <div className="text-[10px] mt-0.5 leading-none">
-                        {isLocked ? (
-                          <span className="text-slate-400 text-[9px] font-medium">Locked</span>
-                        ) : isCompleted ? (
-                          <span className={isCurrent ? "text-white" : "text-amber-500"}>
-                            {"★".repeat(stars)}
-                          </span>
-                        ) : (
-                          <span className="text-emerald-500 font-bold text-[9px]">Open</span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
+      {/* Main Scrollable Course Canvas */}
+      <div className="tp-map-scroll relative z-10 flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-6xl">
+          {/* Header */}
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-purple-200/70 pb-5">
+            <div>
+              <div className="mb-2 flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#6d28d9] shadow-2xs">
+                  <img
+                    src="/course.png"
+                    alt=""
+                    className="w-3.5 h-3.5 object-contain"
+                    style={{
+                      filter:
+                        "invert(19%) sepia(88%) saturate(4680%) hue-rotate(259deg) brightness(86%) contrast(98%)",
+                    }}
+                  />
+                  <span>COURSE MAP</span>
+                </span>
+                <h2 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+                  150 Lessons Curriculum
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+                <img src="/trophy.png" alt="" className="w-4 h-4 object-contain" />
+                <span>Total Stars:</span>
+                <span className="font-black text-amber-500">★ {totalEarnedStars}</span>
+                <span className="text-slate-400">/ {totalPossibleStars}</span>
+                <span className="text-slate-300">•</span>
+                <span className="font-bold text-emerald-600">
+                  Unlocked up to Lesson {unlockedLessonId}
+                </span>
               </div>
             </div>
-          ))}
-        </div>
 
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Course Map"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-purple-200/80 bg-white text-sm font-bold text-slate-500 shadow-xs transition hover:border-[#6d28d9] hover:text-[#6d28d9] cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Stages & Full Square Lesson Tiles */}
+          <div className="space-y-10 pb-20">
+            {stages.map((st) => (
+              <section key={st.stage}>
+                <h3 className="mb-4 text-xs font-black uppercase tracking-wider text-slate-500">
+                  {st.title}
+                </h3>
+
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+                  {curriculum.slice(st.start - 1, st.end).map((les) => {
+                    const isCurrent = les.id === currentLessonId;
+                    const lessonResult = completedMap[les.id];
+                    const isCompleted = Boolean(lessonResult);
+                    const isLocked = les.id > unlockedLessonId;
+                    const rawStars =
+                      typeof lessonResult === "number" ? lessonResult : lessonResult?.stars || 0;
+                    const stars = Math.max(0, Math.min(4, Number(rawStars) || 0));
+                    const padNum = String(les.id).padStart(2, "0");
+
+                    return (
+                      <button
+                        key={les.id}
+                        type="button"
+                        disabled={isLocked}
+                        onClick={() => !isLocked && onSelectLesson(les.id)}
+                        className={`group relative flex aspect-square flex-col items-center justify-between rounded-2xl border p-3 text-center transition-all duration-150 ${
+                          isCurrent
+                            ? "border-[#6d28d9] bg-gradient-to-br from-[#6d28d9] to-[#7c3aed] text-white shadow-[0_12px_26px_rgba(109,40,217,0.3)] ring-2 ring-[#6d28d9]/25 cursor-pointer"
+                            : isLocked
+                              ? "border-slate-200/60 bg-white/55 text-slate-400 opacity-65 cursor-not-allowed"
+                              : isCompleted
+                                ? "border-purple-200/90 bg-purple-50/80 text-slate-800 hover:-translate-y-0.5 hover:border-[#6d28d9]/50 hover:bg-purple-100/70 cursor-pointer"
+                                : "border-purple-200/80 bg-white/95 text-slate-700 shadow-2xs hover:-translate-y-0.5 hover:border-[#6d28d9]/60 cursor-pointer"
+                        }`}
+                      >
+                        {/* Floating Tooltip on Current Lesson */}
+                        {isCurrent && (
+                          <span className="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#17112c] px-2.5 py-1 text-[10px] font-bold text-white shadow-md after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-4 after:border-transparent after:border-t-[#17112c]">
+                            {isCompleted ? "Continue" : "Get started"}
+                          </span>
+                        )}
+
+                        {/* Top Row: Number + Lock/Play */}
+                        <div className="flex w-full items-center justify-between text-[10px] font-bold">
+                          <span className={isCurrent ? "text-purple-100" : "text-slate-400"}>
+                            {padNum}
+                          </span>
+                          {isLocked ? (
+                            <img
+                              src="/lock.png"
+                              alt=""
+                              className="h-3 w-3 object-contain opacity-45"
+                            />
+                          ) : isCurrent ? (
+                            <span className="text-[9px] text-purple-100">▶</span>
+                          ) : null}
+                        </div>
+
+                        {/* Center Label */}
+                        <div className="flex flex-1 flex-col items-center justify-center">
+                          <span className="text-base font-extrabold tracking-tight">
+                            L-{les.id}
+                          </span>
+                        </div>
+
+                        {/* Bottom Status */}
+                        <div className="text-[10px] font-bold leading-none">
+                          {isLocked ? (
+                            <span className="text-[9px] font-medium text-slate-400">Locked</span>
+                          ) : isCompleted ? (
+                            <span className={isCurrent ? "text-amber-200" : "text-amber-500"}>
+                              {"★".repeat(stars)}
+                            </span>
+                          ) : (
+                            <span
+                              className={`text-[9px] font-bold ${
+                                isCurrent ? "text-purple-100" : "text-emerald-600"
+                              }`}
+                            >
+                              Open
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
