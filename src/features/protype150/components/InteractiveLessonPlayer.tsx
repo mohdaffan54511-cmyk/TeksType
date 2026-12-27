@@ -289,7 +289,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const charRefs = useRef>(new Map());
+  const charRefs = useRef<Record<number, HTMLSpanElement | null>>({});
   const startTimeRef = useRef<number | null>(null);
   const pausedElapsedMsRef = useRef<number>(0);
   const timerRef = useRef<number | null>(null);
@@ -414,7 +414,7 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
     if (!stageEl || !formattedTargetText.length) return;
 
     const targetIdx = Math.min(userInput.length, formattedTargetText.length - 1);
-    const el = charRefs.current.get(targetIdx);
+    const el = charRefs.current?.[targetIdx];
     if (!el) return;
 
     const stageRect = stageEl.getBoundingClientRect();
@@ -981,8 +981,9 @@ export const InteractiveLessonPlayer: React.FC<InteractiveLessonPlayerProps> = (
                     <span
                       key={index}
                       ref={(node) => {
-                        if (node) charRefs.current.set(index, node);
-                        else charRefs.current.delete(index);
+                        if (!charRefs.current) charRefs.current = {};
+                        if (node) charRefs.current[index] = node;
+                        else delete charRefs.current[index];
                       }}
                       className={`inline-block transition-colors duration-75 ${colorClass} ${pulseClass} ${
                         isSpace ? "min-w-[0.48em]" : ""
