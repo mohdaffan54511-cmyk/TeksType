@@ -21,6 +21,22 @@ import {
 
 const SOUND_STORAGE_KEY = "tp_numbers_sound_enabled";
 
+const LEFT_FINGER_SHAPES = [
+  "h-4 w-2.5", // Pinky
+  "h-6 w-2.5", // Ring
+  "h-7 w-2.5", // Middle
+  "h-6 w-2.5", // Index
+  "h-2.5 w-6", // Thumb
+];
+
+const RIGHT_FINGER_SHAPES = [
+  "h-2.5 w-6", // Thumb
+  "h-6 w-2.5", // Index
+  "h-7 w-2.5", // Middle
+  "h-6 w-2.5", // Ring
+  "h-4 w-2.5", // Pinky
+];
+
 const SpeakerOnIcon = () => (
   <svg
     className="w-3.5 h-3.5"
@@ -96,18 +112,20 @@ export default function NumbersPracticePanel({
 
   const [isFocused, setIsFocused] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [timeLeft, setTimeLeft] = useState(durationSeconds);
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
   const [lastPulse, setLastPulse] = useState({ key: "", kind: "", seq: 0 });
-  const [caretStyle, setCaretStyle] = useState({ x: 0, y: 0, h: 36, ready: false });
+  const [caretStyle, setCaretStyle] = useState({ x: 0, y: 0, h: 34, ready: false });
 
-  // High-frequency refs for zero-lag scoring & timer accuracy
+  // High-frequency refs for low-lag scoring & accurate pause/resume timer
   const inputRef = useRef(null);
   const stageRef = useRef(null);
   const charRefs = useRef(new Map());
   const startTimeRef = useRef(null);
+  const pausedElapsedMsRef = useRef(0);
   const timerRef = useRef(null);
   const pulseTimerRef = useRef(null);
   const totalKeystrokesRef = useRef(0);
@@ -115,6 +133,7 @@ export default function NumbersPracticePanel({
   const tokenErrorSetRef = useRef(new Set());
   const cleanTokensRef = useRef(0);
   const streakRef = useRef(0);
+  const bestStreakRef = useRef(0);
   const finishedStatsRef = useRef(null);
 
   const visibleCount = mode === "beast" ? 6 : mode === "real" ? 9 : 14;
@@ -154,32 +173,41 @@ export default function NumbersPracticePanel({
     inputRef.current?.focus({ preventScroll: true });
   }, []);
 
+  const getElapsedMs = useCallback(() => {
+    if (startTimeRef.current) {
+      return Math.max(0, Date.now() - startTimeRef.current);
+    }
+    return pausedElapsedMsRef.current;
+  }, []);
+
   const emitStats = useCallback(
-    (overrideTimeLeft = timeLeft, done = false) => {
-      const elapsedSec = startTimeRef.current
-        ? Math.max((Date.now() - startTimeRef.current) / 1000, 0.25)
-        : 0;
+    (overrideTimeLeft = timeLeft, done = false, runningFlag = null) => {
+      const elapsedSec = getElapsedMs() / 1000;
       const total = totalKeystrokesRef.current;
       const correct = correctKeystrokesRef.current;
+      const errors = Math.max(0, total - correct);
       const wpm =
         elapsedSec >= 0.4
           ? Math.round((correct / 5) / (Math.max(elapsedSec, 1) / 60))
           : 0;
       const accuracy = total > 0 ? Math.round((correct / total) * 100) : 100;
+      const activeRun =
+        runningFlag !== null ? runningFlag : Boolean(startTimeRef.current) && !done;
 
       const payload = {
         timeLeft: overrideTimeLeft,
         wpm,
         accuracy,
+        errors,
         streak: streakRef.current,
-        bestStreak: bestStreak,
-        isRunning: Boolean(startTimeRef.current) && !done,
+        bestStreak: bestStreakRef.current,
+        isRunning: activeRun,
         isFinished: done,
       };
       onStatsChange?.(payload);
       return payload;
     },
-    [onStatsChange, timeLeft, bestStreak]
+    [getElapsedMs, onStatsChange, timeLeft]
   );
 
   const resetSession = useCallback(
@@ -188,11 +216,13 @@ export default function NumbersPracticePanel({
       if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
 
       startTimeRef.current = null;
+      pausedElapsedMsRef.current = 0;
       totalKeystrokesRef.current = 0;
       correctKeystrokesRef.current = 0;
       tokenErrorSetRef.current = new Set();
       cleanTokensRef.current = 0;
       streakRef.current = 0;
+      bestStreakRef.current = 0;
       finishedStatsRef.current = null;
 
       setTokens(generateNumberTokens(nextMode, nextMode === "beast" ? 12 : 20, true));
@@ -201,6 +231,7 @@ export default function NumbersPracticePanel({
       setCursorCharIdx(0);
       setTypedMap({});
       setIsRunning(false);
+      setIsPaused(false);
       setIsFinished(false);
       setTimeLeft(nextDuration);
       setStreak(0);
@@ -212,6 +243,7 @@ export default function NumbersPracticePanel({
         timeLeft: nextDuration,
         wpm: 0,
         accuracy: 100,
+        errors: 0,
         streak: 0,
         bestStreak: 0,
         isRunning: false,
@@ -228,21 +260,24 @@ export default function NumbersPracticePanel({
     resetSession(mode, durationSeconds);
   }, [durationSeconds]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Countdown timer synced to wall clock so stats never drift
+  // Countdown timer synced to wall clock (pause-aware)
   useEffect(() => {
     if (!isRunning || isFinished) return;
 
     timerRef.current = window.setInterval(() => {
       if (!startTimeRef.current) return;
-      const elapsed = (Date.now() - startTimeRef.current) / 1000;
-      const remaining = Math.max(0, Math.ceil(durationSeconds - elapsed));
+      const elapsedSec = (Date.now() - startTimeRef.current) / 1000;
+      const remaining = Math.max(0, Math.ceil(durationSeconds - elapsedSec));
       setTimeLeft(remaining);
 
       if (remaining <= 0) {
         clearInterval(timerRef.current);
+        pausedElapsedMsRef.current = durationSeconds * 1000;
+        startTimeRef.current = null;
         setIsRunning(false);
+        setIsPaused(false);
         setIsFinished(true);
-        const finalStats = emitStats(0, true);
+        const finalStats = emitStats(0, true, false);
         finishedStatsRef.current = finalStats;
         playCompletionChime(soundEnabled, "long");
         onComplete?.({
@@ -253,7 +288,7 @@ export default function NumbersPracticePanel({
           completedAt: new Date().toISOString(),
         });
       } else {
-        emitStats(remaining, false);
+        emitStats(remaining, false, true);
       }
     }, 200);
 
@@ -262,25 +297,29 @@ export default function NumbersPracticePanel({
     };
   }, [isRunning, isFinished, durationSeconds, emitStats, onComplete, mode, soundEnabled]);
 
-  // Smooth magnetic caret measurement
+  // Smooth proportional magnetic caret measurement
   const updateCaret = useCallback(() => {
     const stageEl = stageRef.current;
     if (!stageEl || !activeToken) return;
 
-    const targetKey =
-      cursorCharIdx < activeToken.text.length
-        ? `${activeToken.id}:${cursorCharIdx}`
-        : `${activeToken.id}:space`;
+    const isOnDigit = cursorCharIdx < activeToken.text.length;
+    const targetKey = isOnDigit
+      ? `${activeToken.id}:${cursorCharIdx}`
+      : `${activeToken.id}:space`;
 
     const el = charRefs.current.get(targetKey);
     if (!el) return;
 
     const stageRect = stageEl.getBoundingClientRect();
     const charRect = el.getBoundingClientRect();
+    const fontSize = parseFloat(window.getComputedStyle(el).fontSize) || 32;
+    const caretHeight = Math.round(fontSize * 1.12);
+    const xOffset = isOnDigit ? -3 : 1;
+
     setCaretStyle({
-      x: Math.round(charRect.left - stageRect.left),
-      y: Math.round(charRect.top - stageRect.top + 3),
-      h: Math.max(24, Math.round(charRect.height - 6)),
+      x: Math.round(charRect.left - stageRect.left + xOffset),
+      y: Math.round(charRect.top - stageRect.top + (charRect.height - caretHeight) / 2),
+      h: caretHeight,
       ready: true,
     });
   }, [activeToken, cursorCharIdx]);
@@ -331,13 +370,33 @@ export default function NumbersPracticePanel({
     resetSession(nextModeId, durationSeconds);
   };
 
+  const pauseSession = useCallback(() => {
+    if (!startTimeRef.current || isFinished) {
+      inputRef.current?.blur();
+      return;
+    }
+    if (timerRef.current) clearInterval(timerRef.current);
+    pausedElapsedMsRef.current = Math.max(0, Date.now() - startTimeRef.current);
+    startTimeRef.current = null;
+    const remaining = Math.max(
+      0,
+      Math.ceil(durationSeconds - pausedElapsedMsRef.current / 1000)
+    );
+    setTimeLeft(remaining);
+    setIsRunning(false);
+    setIsPaused(true);
+    emitStats(remaining, false, false);
+    inputRef.current?.blur();
+  }, [durationSeconds, emitStats, isFinished]);
+
   const processChar = useCallback(
     (key) => {
       if (isFinished || !activeToken) return;
 
       if (!startTimeRef.current) {
-        startTimeRef.current = Date.now();
+        startTimeRef.current = Date.now() - pausedElapsedMsRef.current;
         setIsRunning(true);
+        setIsPaused(false);
       }
 
       const expected =
@@ -351,7 +410,10 @@ export default function NumbersPracticePanel({
         const nextStreak = streakRef.current + 1;
         streakRef.current = nextStreak;
         setStreak(nextStreak);
-        setBestStreak((b) => (nextStreak > b ? nextStreak : b));
+        if (nextStreak > bestStreakRef.current) {
+          bestStreakRef.current = nextStreak;
+          setBestStreak(nextStreak);
+        }
         playKeyClick(soundEnabled, nextStreak);
         triggerPulse(
           expected === " "
@@ -406,7 +468,7 @@ export default function NumbersPracticePanel({
         }
       }
 
-      emitStats(timeLeft, false);
+      emitStats(timeLeft, false, true);
     },
     [
       isFinished,
@@ -430,6 +492,12 @@ export default function NumbersPracticePanel({
     if (e.key === "Tab") {
       e.preventDefault();
       resetSession(mode, durationSeconds);
+      return;
+    }
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      pauseSession();
       return;
     }
 
@@ -494,7 +562,7 @@ export default function NumbersPracticePanel({
   return (
     <section
       onClick={() => inputRef.current?.focus({ preventScroll: true })}
-      className="relative flex flex-col justify-between bg-white rounded-[28px] border border-purple-100/90 shadow-[0_12px_40px_rgba(109,40,217,0.06)] p-6 sm:p-8 min-h-[310px] cursor-text select-none transition-colors focus-within:border-purple-300"
+      className="relative flex flex-col justify-between bg-white rounded-[28px] border border-purple-100/90 shadow-[0_12px_40px_rgba(109,40,217,0.06)] p-6 sm:p-8 min-h-[320px] cursor-text select-none transition-colors focus-within:border-purple-300"
     >
       {/* Hidden input keeps desktop & mobile numeric keyboards seamlessly responsive */}
       <input
@@ -513,18 +581,20 @@ export default function NumbersPracticePanel({
         className="absolute opacity-0 pointer-events-none w-px h-px -left-10"
       />
 
-      {/* Top Header Row: Left Info + Streak + Speaker | Right 4-Step Mode Switcher */}
+      {/* Top Header Row: Left Info + Streak + Speaker | Right Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-purple-50">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-xs font-black uppercase tracking-[0.12em] text-[#5b21b6]">
             {formatTimeHeader(durationSeconds)} {language.toUpperCase()} / NUMBERS
           </span>
 
-          {/* Subtle Tiered Streak Badge */}
+          {/* Subtle Tiered Streak Badge (stays muted while 0) */}
           <span
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider tabular-nums transition-all duration-200 ${getStreakTierClasses(
               streak
-            )} ${streak >= 10 && lastPulse.kind === "ok" ? "scale-105" : ""}`}
+            )} ${streak === 0 ? "opacity-60" : "opacity-100"} ${
+              streak >= 10 && lastPulse.kind === "ok" ? "scale-105" : ""
+            }`}
             title="Consecutive error-free digits"
           >
             <span>{streak >= 50 ? "★" : streak >= 10 ? "✦" : "•"}</span>
@@ -559,6 +629,7 @@ export default function NumbersPracticePanel({
         >
           {NUMBER_MODES.map((m) => {
             const active = m.id === mode;
+            const cleanLabel = m.label || m.shortLabel.replace(/^\d+\.\s*/, "");
             return (
               <button
                 key={m.id}
@@ -567,24 +638,24 @@ export default function NumbersPracticePanel({
                 aria-selected={active}
                 title={m.hint}
                 onClick={() => handleModeSwitch(m.id)}
-                className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-extrabold transition cursor-pointer ${
+                className={`whitespace-nowrap rounded-full px-3.5 py-1 text-[11px] font-extrabold transition cursor-pointer ${
                   active
                     ? "bg-[#6d28d9] text-white shadow-[0_3px_10px_rgba(109,40,217,0.3)]"
                     : "text-slate-600 hover:text-[#5b21b6] hover:bg-white/70"
                 }`}
               >
-                {m.shortLabel}
+                {cleanLabel}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Main Number Canvas with Magnetic Caret & Visual Chunk Grouping */}
-      <div className="relative my-6 sm:my-8 flex-1 flex flex-col justify-center">
+      {/* Main Number Canvas — Balanced Centered Flow & Soft Focus Hierarchy */}
+      <div className="relative my-5 sm:my-7 flex-1 flex flex-col justify-center">
         <div
           ref={stageRef}
-          className={`relative font-mono tracking-[0.06em] leading-[1.95] text-2xl sm:text-[32px] md:text-[34px] text-slate-400 flex flex-wrap items-baseline gap-y-2 transition-opacity duration-200 ${
+          className={`relative mx-auto w-full max-w-[780px] font-mono tabular-nums tracking-[0.04em] leading-[1.35] text-2xl sm:text-[32px] md:text-[34px] text-slate-400 flex flex-wrap items-baseline justify-center gap-y-4 transition-opacity duration-200 ${
             isFinished ? "opacity-25 blur-[1px]" : "opacity-100"
           }`}
         >
@@ -592,9 +663,9 @@ export default function NumbersPracticePanel({
           {!isFinished && caretStyle.ready && (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute left-0 top-0 w-[3px] rounded-full bg-[#6d28d9] shadow-[0_0_10px_rgba(109,40,217,0.55)] tp-num-caret ${
+              className={`pointer-events-none absolute left-0 top-0 w-[3px] rounded-full bg-[#6d28d9] shadow-[0_0_10px_rgba(109,40,217,0.5)] tp-num-caret ${
                 !isRunning && isFocused ? "tp-num-caret-idle" : ""
-              } ${!isFocused && !isRunning ? "opacity-60" : "opacity-100"}`}
+              } ${!isFocused && !isRunning ? "opacity-55" : "opacity-100"}`}
               style={{
                 height: `${caretStyle.h}px`,
                 transform: `translate3d(${caretStyle.x}px, ${caretStyle.y}px, 0)`,
@@ -641,16 +712,18 @@ export default function NumbersPracticePanel({
                           const isPulsingErr =
                             lastPulse.key === cellKey && lastPulse.kind === "err";
 
-                          let toneClass = "text-slate-400";
+                          let toneClass = isActiveToken
+                            ? "text-slate-600"
+                            : "text-slate-400/75";
                           if (isHit) {
                             toneClass = isPast
-                              ? "text-[#4c1d95]/85 font-semibold"
-                              : "text-emerald-600 font-bold";
+                              ? "text-[#5b21b6]/70 font-medium"
+                              : "text-emerald-600 font-semibold";
                           } else if (isMiss) {
                             toneClass =
                               "text-rose-600 bg-rose-100/90 rounded px-[1px] underline font-bold";
                           } else if (isActiveToken && i === cursorCharIdx) {
-                            toneClass = "text-[#17112c]";
+                            toneClass = "text-[#3b1c8c] font-semibold";
                           }
 
                           return (
@@ -701,8 +774,14 @@ export default function NumbersPracticePanel({
             </p>
             <p className="mt-1 text-xs font-semibold text-slate-500">
               Best streak: <span className="text-[#6d28d9] font-black">{bestStreak}</span>{" "}
-              error-free hits · Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px]">Enter</kbd> or{" "}
-              <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px]">Tab</kbd>
+              error-free hits · Press{" "}
+              <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px]">
+                Enter
+              </kbd>{" "}
+              or{" "}
+              <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px]">
+                Tab
+              </kbd>
             </p>
             <button
               type="button"
@@ -718,81 +797,90 @@ export default function NumbersPracticePanel({
         )}
       </div>
 
-      {/* Zero-Look Minimal 10-Dot / Pill Mini Finger Bar */}
-      <div className="pt-4 border-t border-purple-50 flex flex-col items-center gap-2.5">
-        <div
-          className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 opacity-90"
-          aria-label="Touch-typing finger guide"
-        >
-          {/* Left Hand (5 pills) */}
-          <div className="flex items-center gap-1.5">
-            {FINGER_PILLS.slice(0, 5).map((fp) => {
-              const isPrimary = fingerGuide.fingers.includes(fp.id);
-              const isShift = fingerGuide.shiftFinger === fp.id;
-              return (
-                <div
-                  key={fp.id}
-                  title={fp.label}
-                  className={`flex h-6 min-w-[26px] items-center justify-center rounded-full px-1.5 text-[9px] font-black tracking-wide border transition-all duration-150 ${
-                    isPrimary
-                      ? "bg-[#6d28d9] text-white border-[#6d28d9] scale-105 shadow-[0_0_12px_rgba(109,40,217,0.4)]"
-                      : isShift
-                        ? "bg-purple-100 text-[#6d28d9] border-[#6d28d9]/60"
-                        : "bg-purple-50/70 text-slate-400 border-purple-100/80"
-                  }`}
-                >
-                  {fp.short}
-                </div>
-              );
-            })}
+      {/* Minimal Hand-Contour Finger Bar & Balanced Footer */}
+      <div className="pt-4 border-t border-purple-50 flex flex-col gap-3">
+        <div className="flex flex-col items-center gap-1.5">
+          <div
+            className="flex items-end justify-center gap-5 sm:gap-7"
+            aria-label="Touch-typing finger guide"
+          >
+            {/* Left Hand: Pinky -> Thumb */}
+            <div className="flex items-end gap-1.5">
+              {FINGER_PILLS.slice(0, 5).map((fp, idx) => {
+                const isPrimary = fingerGuide.fingers.includes(fp.id);
+                const isShift = fingerGuide.shiftFinger === fp.id;
+                return (
+                  <div
+                    key={fp.id}
+                    title={fp.label}
+                    aria-label={fp.label}
+                    className={`rounded-full border transition-all duration-150 ${LEFT_FINGER_SHAPES[idx]} ${
+                      isPrimary
+                        ? "bg-[#6d28d9] border-[#6d28d9] -translate-y-0.5 shadow-[0_0_12px_rgba(109,40,217,0.45)]"
+                        : isShift
+                          ? "bg-purple-200 border-[#6d28d9]/60"
+                          : "bg-purple-100/90 border-purple-200/70"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            <span className="h-5 w-px bg-purple-200/70" aria-hidden="true" />
+
+            {/* Right Hand: Thumb -> Pinky */}
+            <div className="flex items-end gap-1.5">
+              {FINGER_PILLS.slice(5).map((fp, idx) => {
+                const isPrimary = fingerGuide.fingers.includes(fp.id);
+                const isShift = fingerGuide.shiftFinger === fp.id;
+                return (
+                  <div
+                    key={fp.id}
+                    title={fp.label}
+                    aria-label={fp.label}
+                    className={`rounded-full border transition-all duration-150 ${RIGHT_FINGER_SHAPES[idx]} ${
+                      isPrimary
+                        ? "bg-[#6d28d9] border-[#6d28d9] -translate-y-0.5 shadow-[0_0_12px_rgba(109,40,217,0.45)]"
+                        : isShift
+                          ? "bg-purple-200 border-[#6d28d9]/60"
+                          : "bg-purple-100/90 border-purple-200/70"
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
 
-          <span className="h-3 w-px bg-purple-200/80 hidden sm:inline-block" />
-
-          {/* Right Hand (5 pills) */}
-          <div className="flex items-center gap-1.5">
-            {FINGER_PILLS.slice(5).map((fp) => {
-              const isPrimary = fingerGuide.fingers.includes(fp.id);
-              const isShift = fingerGuide.shiftFinger === fp.id;
-              return (
-                <div
-                  key={fp.id}
-                  title={fp.label}
-                  className={`flex h-6 min-w-[26px] items-center justify-center rounded-full px-1.5 text-[9px] font-black tracking-wide border transition-all duration-150 ${
-                    isPrimary
-                      ? "bg-[#6d28d9] text-white border-[#6d28d9] scale-105 shadow-[0_0_12px_rgba(109,40,217,0.4)]"
-                      : isShift
-                        ? "bg-purple-100 text-[#6d28d9] border-[#6d28d9]/60"
-                        : "bg-purple-50/70 text-slate-400 border-purple-100/80"
-                  }`}
-                >
-                  {fp.short}
-                </div>
-              );
-            })}
+          {/* Single Centered High-Contrast Finger Cue */}
+          <div className="text-xs font-semibold text-slate-600 h-5 flex items-center gap-1.5">
+            {fingerGuide.label ? (
+              <>
+                <span className="inline-flex min-w-[1.3rem] items-center justify-center rounded border border-purple-200 bg-purple-50 px-1.5 py-[1px] font-mono text-[11px] font-bold text-[#5b21b6]">
+                  {nextExpectedChar === " " ? "Space" : nextExpectedChar}
+                </span>
+                <span className="text-slate-400">·</span>
+                <span>{fingerGuide.label}</span>
+              </>
+            ) : (
+              <span className="text-slate-500">{activeModeMeta.hint}</span>
+            )}
           </div>
         </div>
 
-        {/* Minimal Footer Status Line */}
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-400">
+        {/* Clean Balanced Bottom Bar */}
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500">
           <span>
-            {fingerGuide.label ? (
-              <>
-                Next:{" "}
-                <strong className="font-mono text-[#5b21b6]">
-                  {nextExpectedChar === " " ? "Space" : nextExpectedChar}
-                </strong>{" "}
-                · {fingerGuide.label}
-              </>
-            ) : (
-              activeModeMeta.hint
-            )}
+            {isPaused
+              ? "Paused — type next key to resume"
+              : isRunning
+                ? "Focus on rhythm — avoid looking down"
+                : activeModeMeta.hint}
           </span>
 
           <div className="flex items-center gap-3">
             {!isFocused && !isRunning && !isFinished && (
-              <span className="rounded-full border border-purple-200 bg-purple-50/60 px-2.5 py-0.5 text-[10px] font-bold text-[#6d28d9]">
-                Click or start typing...
+              <span className="rounded-full border border-purple-200 bg-purple-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#6d28d9]">
+                {isPaused ? "Click to resume…" : "Click or start typing…"}
               </span>
             )}
             <button
@@ -801,9 +889,12 @@ export default function NumbersPracticePanel({
                 e.stopPropagation();
                 resetSession(mode, durationSeconds);
               }}
-              className="hover:text-[#5b21b6] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-[#5b21b6] transition-colors cursor-pointer"
             >
-              Tab · Restart
+              <span>↻ Restart</span>
+              <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
+                Tab
+              </kbd>
             </button>
           </div>
         </div>
