@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { Lesson, LessonResult } from "./types/lessonTypes";
 import { generate150Curriculum } from "./engine/curriculumEngine";
 import { loadUserProgress, saveLessonResult, UserProgress } from "./services/storageService";
@@ -19,30 +19,7 @@ import CommunitySection from "../../components/CommunitySection";
 
 const SOUND_STORAGE_KEY = "typeperfectly_150_sound";
 
-// Inline zero-dependency header icons & custom PNGs
-const LightningIcon = () => (
-  <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="currentColor">
-    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-  </svg>
-);
-
-const TrophyIcon = () => (
-  <img
-    src="/trophy.png"
-    alt=""
-    className="w-4 h-4 object-contain select-none pointer-events-none"
-  />
-);
-
-const FadedBarChart = () => (
-  <svg className="w-16 h-12 fill-purple-100/70" viewBox="0 0 60 40">
-    <rect x="5" y="22" width="9" height="18" rx="2" />
-    <rect x="18" y="14" width="9" height="26" rx="2" />
-    <rect x="31" y="6" width="9" height="34" rx="2" />
-    <rect x="44" y="0" width="9" height="40" rx="2" />
-  </svg>
-);
-
+// Inline zero-dependency icons & custom PNGs
 const CourseMapIcon = () => (
   <img
     src="/course.png"
@@ -67,6 +44,11 @@ const SoundMutedIcon = () => (
   </svg>
 );
 
+function cleanLessonHeading(title: string | undefined): string {
+  if (!title) return "";
+  return title.replace(/^lesson\s+l[-\s]*\d+\s*[:\-—.]?\s*/i, "").trim() || title;
+}
+
 export const ProType150App: React.FC = () => {
   const curriculum = useMemo(() => {
     const baseCurriculum = generate150Curriculum();
@@ -89,10 +71,7 @@ export const ProType150App: React.FC = () => {
   }, []);
 
   const [progress, setProgress] = useState<UserProgress>(() => loadUserProgress());
-
-  // Always start from Lesson 1 by default
   const [currentLessonId, setCurrentLessonId] = useState<number>(1);
-
   const [isMapOpen, setIsMapOpen] = useState<boolean>(false);
   const [activeResult, setActiveResult] = useState<LessonResult | null>(null);
   const [restartCounter, setRestartCounter] = useState<number>(0);
@@ -106,7 +85,7 @@ export const ProType150App: React.FC = () => {
     }
   });
 
-  const toggleSound = () => {
+  const toggleSound = useCallback(() => {
     setSoundEnabled((prev) => {
       const next = !prev;
       try {
@@ -116,7 +95,7 @@ export const ProType150App: React.FC = () => {
       }
       return next;
     });
-  };
+  }, []);
 
   const currentLesson = useMemo(() => {
     return curriculum.find((l) => l.id === currentLessonId) || curriculum[0];
@@ -130,53 +109,147 @@ export const ProType150App: React.FC = () => {
   const targetWpmValue =
     (currentLesson as any)?.targetWPM ?? (currentLesson as any)?.targetWpm ?? 15;
   const minAccuracyValue = (currentLesson as any)?.minAccuracy ?? 95;
+  const displayTitle = useMemo(
+    () => cleanLessonHeading(currentLesson.title),
+    [currentLesson.title]
+  );
+
+  const totalLessons = curriculum.length;
+
+  const completedCount = useMemo(() => {
+    const completed = progress?.completedLessons as Record<string, unknown> | unknown[] | undefined;
+    if (!completed) return 0;
+    if (Array.isArray(completed)) return completed.length;
+    return Object.keys(completed).filter((key) => Boolean(completed[key])).length;
+  }, [progress]);
+
+  const completionPercent = totalLessons
+    ? Math.round((completedCount / totalLessons) * 100)
+    : 0;
 
   const totalStars = useMemo(() => {
     if (!progress) return 0;
     if (typeof (progress as any).totalStars === "number") return (progress as any).totalStars;
-    if (progress.completedLessons) {
-      if (Array.isArray(progress.completedLessons)) {
-        return progress.completedLessons.length * 4;
-      }
-      return Object.values(progress.completedLessons).reduce((acc: number, val: any) => {
-        const stars = typeof val === "number" ? val : val?.stars || 0;
-        return acc + stars;
-      }, 0);
-    }
-    return 0;
+    const completed = progress.completedLessons as Record<string, any> | unknown[] | undefined;
+    if (!completed) return 0;
+    if (Array.isArray(completed)) return completed.length * 4;
+    return Object.values(completed).reduce((acc: number, val: any) => {
+      const raw = typeof val === "number" ? val : val?.stars || 0;
+      const safe = Math.max(0, Math.min(4, Number(raw) || 0));
+      return acc + safe;
+    }, 0);
   }, [progress]);
 
-  const handleLessonComplete = (result: LessonResult) => {
+  const handleLessonComplete = useCallback((result: LessonResult) => {
     saveLessonResult(result);
     setProgress(loadUserProgress());
     setActiveResult(result);
-  };
+  }, []);
 
-  const handleNextLesson = () => {
+  const handleNextLesson = useCallback(() => {
     setActiveResult(null);
-    if (currentLessonId < curriculum.length) {
-      setCurrentLessonId((prev) => prev + 1);
-    }
-  };
+    setCurrentLessonId((prev) => (prev < totalLessons ? prev + 1 : prev));
+  }, [totalLessons]);
 
-  const handleRetry = () => {
+  const handleRetry = useCallback(() => {
     setActiveResult(null);
     setRestartCounter((c) => c + 1);
-  };
+  }, []);
+
+  // Keep latest handlers in refs so the modal listener never attaches stale closures
+  const handleNextRef = useRef(handleNextLesson);
+  handleNextRef.current = handleNextLesson;
+
+  const handleRetryRef = useRef(handleRetry);
+  handleRetryRef.current = handleRetry;
+
+  const isResultOpen = Boolean(activeResult);
+
+  // Global keyboard shortcuts when ResultModal is open:
+  // Enter -> Next Lesson (respects Tab focus on Try Again / Close)
+  // R     -> Try Again
+  // Esc   -> Close modal
+  useEffect(() => {
+    if (!isResultOpen) return;
+
+    const openedAt = Date.now();
+    const prevActive = document.activeElement;
+    if (prevActive instanceof HTMLElement && prevActive !== document.body) {
+      prevActive.blur();
+    }
+
+    const handleResultKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+
+      const target = event.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setActiveResult(null);
+        return;
+      }
+
+      if (event.key === "r" || event.key === "R") {
+        event.preventDefault();
+        event.stopPropagation();
+        handleRetryRef.current();
+        return;
+      }
+
+      if (event.key === "Enter" && !event.shiftKey) {
+        // Short guard prevents accidental instant skip on the final keypress
+        if (Date.now() - openedAt < 250) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+
+        // If the user explicitly Tabbed onto Try Again / Close / Map, let that button fire
+        const activeEl = document.activeElement;
+        if (activeEl instanceof HTMLButtonElement) {
+          const label = `${activeEl.textContent || ""} ${activeEl.getAttribute("aria-label") || ""}`;
+          if (/try again|retry|close|dismiss|cancel|map/i.test(label)) {
+            return;
+          }
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        handleNextRef.current();
+      }
+    };
+
+    window.addEventListener("keydown", handleResultKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", handleResultKeyDown, true);
+    };
+  }, [isResultOpen]);
 
   return (
     <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12">
       {/* Mobile Notice */}
-      <div className="md:hidden bg-white rounded-3xl p-7 border border-purple-100 shadow-[0_12px_36px_rgba(109,40,217,0.06)] text-center my-6">
+      <div className="md:hidden bg-white rounded-3xl p-7 border border-[var(--tp-border,#e5dcfa)] shadow-[0_12px_36px_rgba(109,40,217,0.06)] text-center my-6">
         <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-2xl">
           ⌨️
         </div>
-        <span className="text-[10px] font-black uppercase tracking-widest text-[#6d28d9] bg-purple-50 px-3 py-1 rounded-full border border-purple-200/60">
-          Desktop Required
+        <span className="text-[10px] font-black uppercase tracking-widest text-[var(--tp-primary,#6d28d9)] bg-purple-50 px-3 py-1 rounded-full border border-purple-200/60">
+          Desktop Recommended
         </span>
-        <h2 className="text-xl font-black text-slate-900 mt-3 mb-2">Physical Keyboard Recommended</h2>
-        <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
-          The 150 Lessons Course works best on a <span className="font-bold text-slate-700">Laptop/Desktop</span> with a physical keyboard for accurate touch typing finger placement.
+        <h2 className="text-xl font-black text-[var(--tp-ink,#17112c)] mt-3 mb-2">
+          Physical Keyboard Recommended
+        </h2>
+        <p className="text-xs text-[var(--tp-ink-muted,#4b4464)] leading-relaxed max-w-md mx-auto">
+          The 150 Lessons Course works best on a{" "}
+          <span className="font-bold text-[var(--tp-ink,#17112c)]">Laptop or Desktop</span> with
+          a physical keyboard for accurate touch typing finger placement.
         </p>
         <button
           type="button"
@@ -188,109 +261,96 @@ export const ProType150App: React.FC = () => {
         </button>
       </div>
 
-      {/* Desktop Layout - Spacious 1400px Grid */}
+      {/* Desktop Layout — Slim Single-Row Lesson Header + Spacious Workspace */}
       <div className="hidden md:block">
-        {/* Bento Grid Header */}
-        <div className="grid grid-cols-12 gap-5 mb-6">
-          {/* Card 1: Lesson Information & Sound Toggle */}
-          <div className="col-span-6 bg-white rounded-3xl p-6 md:p-8 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="text-xs font-black uppercase tracking-wider text-[#6d28d9] bg-purple-50 px-3.5 py-1 rounded-full border border-purple-200/70 shadow-sm">
-                  STAGE {stageNumber} / 10
+        <header className="mb-4 rounded-3xl border border-[var(--tp-border,#e5dcfa)] bg-white px-6 py-4 shadow-[0_4px_24px_rgba(109,40,217,0.04)]">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            {/* Left: Stage, Lesson ID & Clean Heading */}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full border border-purple-200/80 bg-purple-50 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[var(--tp-primary,#6d28d9)]">
+                  Stage {stageNumber} / 10
                 </span>
-                <span className="text-xs font-bold text-slate-400">Lesson L-{currentLesson.id}</span>
+                <span className="text-xs font-bold tabular-nums text-[var(--tp-ink-subtle,#645c7d)]">
+                  L-{currentLesson.id}
+                </span>
+                <span className="text-slate-300" aria-hidden="true">•</span>
+                <span className="text-xs font-semibold tabular-nums text-[var(--tp-ink-muted,#4b4464)]">
+                  Target: <strong className="text-[var(--tp-ink,#17112c)]">{targetWpmValue} WPM</strong> ·{" "}
+                  <strong className="text-[var(--tp-ink,#17112c)]">{minAccuracyValue}% acc</strong>
+                </span>
+              </div>
+
+              <div className="mt-1.5 flex items-baseline gap-3 border-l-[3px] border-[var(--tp-primary,#6d28d9)] pl-3">
+                <h1 className="truncate text-xl font-black tracking-tight text-[var(--tp-ink,#17112c)] lg:text-2xl">
+                  {displayTitle}
+                </h1>
+              </div>
+
+              {currentLesson.instructions && (
+                <p className="mt-1 truncate pl-3.5 text-xs font-medium text-[var(--tp-ink-muted,#4b4464)]">
+                  {currentLesson.instructions}
+                </p>
+              )}
+            </div>
+
+            {/* Right: Real Progress, Secondary Sound Toggle & Single Primary CTA */}
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <div
+                className="hidden sm:flex flex-col items-end gap-1 pr-2 border-r border-purple-100"
+                title={`${completedCount} of ${totalLessons} lessons completed`}
+              >
+                <div className="flex items-center gap-2 text-[11px] font-bold tabular-nums text-[var(--tp-ink-muted,#4b4464)]">
+                  <span>
+                    {completedCount}/{totalLessons} done
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-200/80 bg-amber-50 px-1.5 py-[1px] text-[10px] font-black text-amber-600">
+                    ★ {totalStars}
+                  </span>
+                </div>
+                <div className="h-1.5 w-28 overflow-hidden rounded-full bg-purple-100">
+                  <div
+                    className="h-full rounded-full bg-[var(--tp-primary,#6d28d9)] transition-all duration-300"
+                    style={{ width: `${completionPercent}%` }}
+                  />
+                </div>
               </div>
 
               <button
                 type="button"
                 onClick={toggleSound}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all cursor-pointer ${
+                aria-label={soundEnabled ? "Mute typing sound" : "Enable typing sound"}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer ${
                   soundEnabled
-                    ? "bg-[#6d28d9] text-white border-[#6d28d9] shadow-sm shadow-purple-500/20"
-                    : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
+                    ? "border-purple-200 bg-purple-50 text-[var(--tp-primary,#6d28d9)] hover:bg-purple-100"
+                    : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100"
                 }`}
               >
                 {soundEnabled ? (
                   <>
                     <SoundOnIcon />
-                    <span>SOUND ON</span>
+                    <span>Sound On</span>
                   </>
                 ) : (
                   <>
                     <SoundMutedIcon />
-                    <span>MUTED</span>
+                    <span>Muted</span>
                   </>
                 )}
               </button>
-            </div>
 
-            <div className="mt-4">
-              <div className="border-l-[4px] border-[#6d28d9] pl-4 py-0.5">
-                <h1 className="text-2xl md:text-[28px] font-black text-slate-900 tracking-tight leading-snug">
-                  {currentLesson.title}
-                </h1>
-              </div>
-              {currentLesson.instructions && (
-                <p className="text-xs md:text-sm text-slate-500 font-medium mt-2 pl-4 line-clamp-1">
-                  {currentLesson.instructions}
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={() => setIsMapOpen(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--tp-primary,#6d28d9)] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(109,40,217,0.22)] hover:bg-[var(--tp-primary-hover,#5b21b6)] transition-colors cursor-pointer sm:text-[13px]"
+              >
+                <CourseMapIcon />
+                <span>Lessons Map</span>
+                <span aria-hidden="true">→</span>
+              </button>
             </div>
           </div>
-
-          {/* Card 2: Target Speed */}
-          <div className="col-span-3 bg-white rounded-3xl p-6 md:p-8 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between relative overflow-hidden">
-            <div className="flex items-center gap-1.5 text-slate-400">
-              <LightningIcon />
-              <span className="text-[11px] font-black uppercase tracking-widest">TARGET SPEED</span>
-            </div>
-            
-            <div className="relative my-2">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight font-mono">
-                  {targetWpmValue}
-                </span>
-                <span className="text-xs font-black text-[#6d28d9] uppercase tracking-wider">WPM</span>
-              </div>
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none">
-                <FadedBarChart />
-              </div>
-            </div>
-
-            <div className="text-xs font-bold text-slate-400">
-              Min Accuracy: <span className="text-slate-800 font-black">{minAccuracyValue}%</span>
-            </div>
-          </div>
-
-          {/* Card 3: Curriculum */}
-          <div className="col-span-3 bg-white rounded-3xl p-6 md:p-8 border border-purple-100/90 shadow-[0_4px_24px_rgba(109,40,217,0.04)] flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-slate-400">
-                <TrophyIcon />
-                <span className="text-[11px] font-black uppercase tracking-widest">CURRICULUM</span>
-              </div>
-              <span className="text-xs font-black text-amber-500 flex items-center gap-1 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/70 shadow-sm">
-                ★ {totalStars}
-              </span>
-            </div>
-
-            <div className="my-2">
-              <span className="text-xs font-bold text-slate-400 block">Course Progress</span>
-              <span className="text-sm font-black text-slate-800">150 Skill Lessons</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsMapOpen(true)}
-              className="w-full bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] hover:from-[#5b21b6] hover:to-[#6d28d9] text-white text-xs md:text-sm font-black py-3 px-4 rounded-2xl shadow-[0_6px_20px_rgba(109,40,217,0.22)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
-            >
-              <CourseMapIcon />
-              <span>150 Lessons Map</span>
-              <span>→</span>
-            </button>
-          </div>
-        </div>
+        </header>
 
         {/* 5-Step Interactive Lesson Player */}
         <div className="mb-6">
