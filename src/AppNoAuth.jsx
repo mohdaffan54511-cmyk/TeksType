@@ -1,4 +1,5 @@
 import AnalyticsDashboard from "./components/AnalyticsDashboard";
+import NumbersPracticePanel from "./components/NumbersPracticePanel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FAQ from "./FAQ";
 import SocialFooter from "./SocialFooter";
@@ -20,7 +21,7 @@ const LANGUAGES = [
   ["portuguese_1k", "Portuguese 1k"], ["bangla", "Bangla"],
 ];
 
-const MODES = ["words", "code", "hinglish", "business", "conversation", "quotes", "bigrams", "trigrams", "custom"];
+const MODES = ["words", "code", "hinglish", "business", "conversation", "quotes", "bigrams", "trigrams", "numbers", "custom"];
 const DIFFICULTIES = ["beginner", "intermediate", "advanced"];
 const SWITCH_PROFILES = ["blue", "brown", "red"];
 
@@ -119,6 +120,7 @@ const pick = (items) => {
 };
 
 const makeText = (mode, lang, customWords = null, devLang = "javascript", devDiff = "beginner") => {
+  if (mode === "numbers") return "";
   if (mode === "code") {
     const list = CODE_SNIPPETS[devLang]?.[devDiff] || CODE_SNIPPETS.javascript.beginner;
     return pick(list);
@@ -142,6 +144,13 @@ export default function App() {
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
   const [timeLeft, setTimeLeft] = useState(60);
+  const [numStats, setNumStats] = useState({
+    timeLeft: 60,
+    wpm: 0,
+    accuracy: 100,
+    isRunning: false,
+    isFinished: false,
+  });
   const [soundOn, setSoundOn] = useState(true);
   const [soundProfile, setSoundProfile] = useState("blue");
   const [noBackspace, setNoBackspace] = useState(false);
@@ -174,11 +183,39 @@ export default function App() {
   const correctChars = useMemo(() => inputChars.reduce((count, char, index) => count + (char === textChars[index] ? 1 : 0), 0), [inputChars, textChars]);
   const accuracy = inputChars.length ? Math.round((correctChars / inputChars.length) * 100) : 100;
   const wpm = inputChars.length && elapsedMs >= 250 ? Math.round((correctChars / 5) / (Math.max(elapsedMs, 1) / 60000)) : 0;
-  const sessionActive = running || mobileFocused;
-  const languageName = mode === "code" ? `Code (${devLanguage})` : (LANGUAGES.find(([id]) => id === language)?.[1] || language);
+
+  const isNumbersMode = mode === "numbers";
+  const displayTimeLeft = isNumbersMode ? numStats.timeLeft : timeLeft;
+  const displayWpm = isNumbersMode ? numStats.wpm : wpm;
+  const displayAccuracy = isNumbersMode ? numStats.accuracy : accuracy;
+  const sessionActive = (isNumbersMode ? numStats.isRunning : running) || mobileFocused;
+  const displayLanguage = LANGUAGES.find(([id]) => id === language)?.[1] || language;
+  const languageName = mode === "code" ? `Code (${devLanguage})` : displayLanguage;
   const typedWords = input.trim().split(/\s+/);
   const targetWords = text.trim().split(/\s+/);
   const correctWords = typedWords.filter((word, index) => word && word === targetWords[index]).length;
+
+  const handleNumbersStats = useCallback((nextStats) => {
+    setNumStats(nextStats);
+  }, []);
+
+  const handleNumbersComplete = useCallback((result) => {
+    setBestWpm((prev) => {
+      const nextBest = Math.max(prev, result.wpm);
+      localStorage.setItem("Type Perfectly-best", String(nextBest));
+      return nextBest;
+    });
+    const updatedHistory = saveGuestResult({
+      wpm: result.wpm,
+      accuracy: result.accuracy,
+      errors: result.errors ?? 0,
+      duration: duration === 300 ? "5 min" : `${duration}s`,
+      mode: result.mode ? `numbers-${result.mode}` : "numbers",
+      language,
+    });
+    setHistory(updatedHistory);
+    setStreak(getGuestStreak().currentStreak);
+  }, [duration, language]);
 
   // Smooth auto-scroll to keep the active caret comfortably in view (scrollbar hidden)
   useEffect(() => {
@@ -210,6 +247,13 @@ export default function App() {
     setRunning(false);
     setFinished(false);
     setTimeLeft(nextDuration);
+    setNumStats({
+      timeLeft: nextDuration,
+      wpm: 0,
+      accuracy: 100,
+      isRunning: false,
+      isFinished: false,
+    });
     setElapsedMs(0);
     setMobileFocused(false);
     setCustomActive(nextMode === "custom" && keepCustom);
@@ -222,7 +266,9 @@ export default function App() {
       mobileInputRef.current.value = "";
       mobileInputRef.current.blur();
     }
-    requestAnimationFrame(() => appRef.current?.focus({ preventScroll: true }));
+    if (nextMode !== "numbers") {
+      requestAnimationFrame(() => appRef.current?.focus({ preventScroll: true }));
+    }
   }, [devDifficulty, devLanguage, duration, language, mode]);
 
   const finish = useCallback(() => {
@@ -256,8 +302,8 @@ export default function App() {
   }, [finished, noBackspace, soundOn, soundProfile]);
 
   useEffect(() => {
-    if (textChars.length && inputChars.length >= textChars.length && running && !finished) finish();
-  }, [finish, finished, inputChars.length, running, textChars.length]);
+    if (mode !== "numbers" && textChars.length && inputChars.length >= textChars.length && running && !finished) finish();
+  }, [finish, finished, inputChars.length, mode, running, textChars.length]);
 
   useEffect(() => { appRef.current?.focus({ preventScroll: true }); }, []);
 
@@ -276,7 +322,7 @@ export default function App() {
   }, [duration, finish, finished, running]);
 
   useEffect(() => {
-    if (!finished || savedRef.current) return;
+    if (!finished || savedRef.current || mode === "numbers") return;
     savedRef.current = true;
     const nextBest = Math.max(bestWpm, wpm);
     setBestWpm(nextBest);
@@ -294,6 +340,11 @@ export default function App() {
   }, [accuracy, bestWpm, correctChars, devLanguage, duration, finished, inputChars.length, language, mode, wpm]);
 
   const focusTyping = useCallback(() => {
+    if (mode === "numbers") {
+      document.querySelector('input[aria-label="Numbers typing input"]')?.focus({ preventScroll: true });
+      document.querySelector(".practice-layout")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     if (window.matchMedia?.("(pointer: coarse)").matches || window.innerWidth <= 768) {
       setMobileFocused(true);
       mobileInputRef.current?.focus({ preventScroll: true });
@@ -301,9 +352,10 @@ export default function App() {
       appRef.current?.focus({ preventScroll: true });
     }
     document.querySelector(".practice-layout")?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+  }, [mode]);
 
   const handleKeyDown = useCallback((event) => {
+    if (mode === "numbers") return;
     const target = event.target;
     if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target instanceof HTMLButtonElement || target?.isContentEditable || target === mobileInputRef.current) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -436,7 +488,11 @@ export default function App() {
             <div className="control-label">Language</div>
             <div className="button-strip">
               <div className="select-wrapper">
-                <select className="lang-select" value={language} onChange={(event) => reset("words", duration, event.target.value)}>
+                <select
+                  className="lang-select"
+                  value={language}
+                  onChange={(event) => reset(mode === "numbers" ? "numbers" : "words", duration, event.target.value)}
+                >
                   {LANGUAGES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </div>
@@ -478,7 +534,7 @@ export default function App() {
       </section>
 
       <section className="practice-layout">
-        {finished ? (
+        {finished && !isNumbersMode ? (
           <TypingResults
             wpm={wpm}
             accuracy={accuracy}
@@ -493,118 +549,127 @@ export default function App() {
           />
         ) : (
           <>
-            <article className={`typing-card ${mode === "code" ? "code-editor-card" : ""}`}>
-              <input
-                ref={mobileInputRef}
-                className="mobile-capture"
-                type="text"
-                aria-label="Typing input"
-                inputMode="text"
-                autoCapitalize="none"
-                autoCorrect="off"
-                autoComplete="off"
-                spellCheck={false}
-                enterKeyHint="done"
-                style={{ fontSize: "16px" }}
-                onFocus={() => setMobileFocused(true)}
-                onBlur={() => setMobileFocused(false)}
-                onInput={handleMobileInput}
-                onKeyDown={(event) => {
-                  event.stopPropagation();
-                  if (event.key === "Backspace" && noBackspace) event.preventDefault();
-                }}
+            {isNumbersMode ? (
+              <NumbersPracticePanel
+                language={displayLanguage}
+                durationSeconds={duration}
+                onStatsChange={handleNumbersStats}
+                onComplete={handleNumbersComplete}
               />
-              <div className="typing-card-header">
-                <div>
-                  <span>{duration === 300 ? "5 MIN" : `${duration}S`}</span>
-                  <span>{mode === "code" ? `DEV / ${devLanguage.toUpperCase()} (${devDifficulty.toUpperCase()})` : `${language.toUpperCase()} / ${mode.toUpperCase()}`}</span>
-                </div>
-                {!(mode === "custom" && !customActive) && !running && (
-                  <button type="button" className="focus-hint-pill" onClick={focusTyping}>
-                    Click or start typing…
-                  </button>
-                )}
-              </div>
-              {mode === "custom" && !customActive ? (
-                <div className="custom-practice-setup">
-                  <textarea className="custom-practice-textarea" value={customDraft} rows={8} placeholder="Paste your custom vocabulary or text here..." onChange={(event) => { setCustomDraft(event.target.value); setCustomError(""); }} />
-                  {customError && <p className="custom-practice-error" role="alert">{customError}</p>}
-                  <button type="button" className="primary-button custom-start-button" onClick={startCustom}>START PRACTICE</button>
-                </div>
-              ) : (
-                <>
-                  <div
-                    ref={typingTextRef}
-                    className={`typing-text ${mode === "code" ? "code-font" : ""} ${language === "arabic" ? "rtl" : ""}`}
-                    dir={language === "arabic" ? "rtl" : "ltr"}
-                    role="textbox"
-                    aria-label="Typing practice text."
-                    tabIndex={0}
-                    onPointerDown={focusTyping}
-                  >
-                    {characterTokens.map(({ value, start, whitespace }) =>
-                      whitespace ? (
-                        <span className="typing-whitespace" key={`space-${start}`}>
-                          {Array.from(value).map((character, offset) => {
-                            const index = start + offset;
-                            const className =
-                              index < inputChars.length
-                                ? inputChars[index] === character
-                                  ? "correct"
-                                  : "wrong"
-                                : index === inputChars.length
-                                  ? "current"
-                                  : "upcoming";
-                            return (
-                              <span key={index} className={`char space-char ${className}`}>
-                                {character}
-                              </span>
-                            );
-                          })}
-                        </span>
-                      ) : (
-                        <span className="word-group" key={`word-${start}`}>
-                          {Array.from(value).map((character, offset) => {
-                            const index = start + offset;
-                            const className =
-                              index < inputChars.length
-                                ? inputChars[index] === character
-                                  ? "correct"
-                                  : "wrong"
-                                : index === inputChars.length
-                                  ? "current"
-                                  : "upcoming";
-                            return (
-                              <span key={index} className={`char ${className}`}>
-                                {character}
-                              </span>
-                            );
-                          })}
-                        </span>
-                      )
-                    )}
-                    {inputChars.length >= textChars.length && <span className="char current end-caret" aria-hidden="true">&#8203;</span>}
+            ) : (
+              <article className={`typing-card ${mode === "code" ? "code-editor-card" : ""}`}>
+                <input
+                  ref={mobileInputRef}
+                  className="mobile-capture"
+                  type="text"
+                  aria-label="Typing input"
+                  inputMode="text"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  style={{ fontSize: "16px" }}
+                  onFocus={() => setMobileFocused(true)}
+                  onBlur={() => setMobileFocused(false)}
+                  onInput={handleMobileInput}
+                  onKeyDown={(event) => {
+                    event.stopPropagation();
+                    if (event.key === "Backspace" && noBackspace) event.preventDefault();
+                  }}
+                />
+                <div className="typing-card-header">
+                  <div>
+                    <span>{duration === 300 ? "5 MIN" : `${duration}S`}</span>
+                    <span>{mode === "code" ? `DEV / ${devLanguage.toUpperCase()} (${devDifficulty.toUpperCase()})` : `${language.toUpperCase()} / ${mode.toUpperCase()}`}</span>
                   </div>
-                  <div className="typing-footer-bar">
-                    <div className="legend-row">
-                      <span><i className="dot correct-dot" />Correct</span>
-                      <span><i className="dot wrong-dot" />Wrong</span>
-                      <span><i className="dot upcoming-dot" />Upcoming</span>
-                      {mode === "code" && <span><kbd style={{ fontSize: "10px" }}>Enter</kbd> Next Line</span>}
-                    </div>
-                    <button type="button" className="restart-button-minimal" onClick={() => reset()}>
-                      ↻ Restart <kbd>Tab</kbd>
+                  {!(mode === "custom" && !customActive) && !running && (
+                    <button type="button" className="focus-hint-pill" onClick={focusTyping}>
+                      Click or start typing…
                     </button>
+                  )}
+                </div>
+                {mode === "custom" && !customActive ? (
+                  <div className="custom-practice-setup">
+                    <textarea className="custom-practice-textarea" value={customDraft} rows={8} placeholder="Paste your custom vocabulary or text here..." onChange={(event) => { setCustomDraft(event.target.value); setCustomError(""); }} />
+                    {customError && <p className="custom-practice-error" role="alert">{customError}</p>}
+                    <button type="button" className="primary-button custom-start-button" onClick={startCustom}>START PRACTICE</button>
                   </div>
-                </>
-              )}
-            </article>
+                ) : (
+                  <>
+                    <div
+                      ref={typingTextRef}
+                      className={`typing-text ${mode === "code" ? "code-font" : ""} ${language === "arabic" ? "rtl" : ""}`}
+                      dir={language === "arabic" ? "rtl" : "ltr"}
+                      role="textbox"
+                      aria-label="Typing practice text."
+                      tabIndex={0}
+                      onPointerDown={focusTyping}
+                    >
+                      {characterTokens.map(({ value, start, whitespace }) =>
+                        whitespace ? (
+                          <span className="typing-whitespace" key={`space-${start}`}>
+                            {Array.from(value).map((character, offset) => {
+                              const index = start + offset;
+                              const className =
+                                index < inputChars.length
+                                  ? inputChars[index] === character
+                                    ? "correct"
+                                    : "wrong"
+                                  : index === inputChars.length
+                                    ? "current"
+                                    : "upcoming";
+                              return (
+                                <span key={index} className={`char space-char ${className}`}>
+                                  {character}
+                                </span>
+                              );
+                            })}
+                          </span>
+                        ) : (
+                          <span className="word-group" key={`word-${start}`}>
+                            {Array.from(value).map((character, offset) => {
+                              const index = start + offset;
+                              const className =
+                                index < inputChars.length
+                                  ? inputChars[index] === character
+                                    ? "correct"
+                                    : "wrong"
+                                  : index === inputChars.length
+                                    ? "current"
+                                    : "upcoming";
+                              return (
+                                <span key={index} className={`char ${className}`}>
+                                  {character}
+                                </span>
+                              );
+                            })}
+                          </span>
+                        )
+                      )}
+                      {inputChars.length >= textChars.length && <span className="char current end-caret" aria-hidden="true">&#8203;</span>}
+                    </div>
+                    <div className="typing-footer-bar">
+                      <div className="legend-row">
+                        <span><i className="dot correct-dot" />Correct</span>
+                        <span><i className="dot wrong-dot" />Wrong</span>
+                        <span><i className="dot upcoming-dot" />Upcoming</span>
+                        {mode === "code" && <span><kbd style={{ fontSize: "10px" }}>Enter</kbd> Next Line</span>}
+                      </div>
+                      <button type="button" className="restart-button-minimal" onClick={() => reset()}>
+                        ↻ Restart <kbd>Tab</kbd>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </article>
+            )}
             <aside className="stats-card">
               <div className="stats-title">Live Stats</div>
               <div className="stats-grid">
-                <div><span>Time</span><strong>{timeLeft}s</strong></div>
-                <div><span>WPM</span><strong>{wpm}</strong></div>
-                <div><span>Accuracy</span><strong>{accuracy}%</strong></div>
+                <div><span>Time</span><strong>{displayTimeLeft}s</strong></div>
+                <div><span>WPM</span><strong>{displayWpm}</strong></div>
+                <div><span>Accuracy</span><strong>{displayAccuracy}%</strong></div>
               </div>
               <div className="stats-title history-title">Best &amp; Recent</div>
               <div className="history-list">
@@ -621,7 +686,7 @@ export default function App() {
       <div className="content-stack">
         <BlogSection onStartTyping={focusTyping} />
         <FAQ />
-        <SocialFooter wpm={finished ? wpm : null} />
+        <SocialFooter wpm={finished && !isNumbersMode ? wpm : null} />
       </div>
 
       <AnalyticsDashboard
