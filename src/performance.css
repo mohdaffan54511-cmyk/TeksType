@@ -207,3 +207,166 @@ button:focus-visible,
     min-height: calc(100dvh - 90px);
   }
 }
+
+@media (max-width: 639px) {
+  .mobile-tab-list {
+    display: flex !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .mobile-tab-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-tab-list > button {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+
+  .app {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .app .topbar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 10px !important;
+  }
+
+  .golden-rule-banner {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    text-align: center;
+  }
+
+  .golden-rule-banner > span:last-child {
+    font-size: 11px !important;
+    line-height: 1.4;
+  }
+
+  .app .topbar .top-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch !important;
+    justify-items: stretch;
+    gap: 8px !important;
+    width: 100%;
+    margin-left: 0 !important;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .app .topbar .top-actions > .streak-badge {
+    display: inline-flex !important;
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-height: 34px;
+  }
+
+  .app .topbar .top-actions > .ghost-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 6px !important;
+    font-size: 10px !important;
+  }
+
+  .app .typing-card {
+    min-height: 0 !important;
+    padding: 14px 10px !important;
+  }
+
+  .typing-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .typing-card-meta {
+    flex-wrap: nowrap;
+    gap: 8px !important;
+    white-space: nowrap;
+  }
+
+  .focus-hint-pill {
+    max-width: 100%;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+
+  .app .typing-text {
+    min-height: 120px !important;
+    max-height: 36dvh !important;
+    padding: 4px 2px 8px !important;
+  }
+
+  .app.session-active .typing-card {
+    min-height: 0 !important;
+  }
+
+  .app.session-active .typing-text {
+    min-height: 120px !important;
+    max-height: min(42dvh, 270px) !important;
+    padding-bottom: 8px !important;
+    scroll-padding-bottom: 8px !important;
+  }
+
+  .typing-footer-bar {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .legend-row {
+    justify-content: center;
+    gap: 10px;
+    font-size: 11px;
+  }
+
+  .legend-row span {
+    gap: 5px;
+  }
+
+  .restart-button-minimal {
+    align-self: center;
+    justify-content: center;
+  }
+
+  .restart-button-minimal kbd {
+    display: none !important;
+  }
+
+  #tp-support-widget {
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+
+  #tp-support-widget > button {
+    gap: 5px !important;
+    padding: 7px 10px !important;
+    font-size: 11px !important;
+  }
+
+  #tp-support-widget > button img {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  #tp-support-card {
+    width: min(300px, calc(100vw - 24px)) !important;
+    box-sizing: border-box;
+  }
+}

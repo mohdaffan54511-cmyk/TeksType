@@ -411,7 +411,7 @@ export default function App() {
       onKeyDown={handleKeyDown}
     >
       <header className="topbar" style={{ marginTop: "12px", borderRadius: "20px" }}>
-        <div className="inline-flex items-center gap-2.5 bg-purple-50/90 border border-purple-200/80 px-4 py-2 rounded-full shadow-2xs">
+        <div className="golden-rule-banner inline-flex items-center gap-2.5 bg-purple-50/90 border border-purple-200/80 px-4 py-2 rounded-full shadow-2xs">
           <span className="w-2 h-2 rounded-full bg-[#6d28d9] animate-pulse shrink-0" />
           <span className="text-xs sm:text-[13px] font-bold text-[#1D0C55] tracking-tight">
             Golden Rule:{" "}
@@ -579,7 +579,7 @@ export default function App() {
                   }}
                 />
                 <div className="typing-card-header">
-                  <div>
+                  <div className="typing-card-meta">
                     <span>{duration === 300 ? "5 MIN" : `${duration}S`}</span>
                     <span>{mode === "code" ? `DEV / ${devLanguage.toUpperCase()} (${devDifficulty.toUpperCase()})` : `${language.toUpperCase()} / ${mode.toUpperCase()}`}</span>
                   </div>
@@ -657,7 +657,7 @@ export default function App() {
                         {mode === "code" && <span><kbd style={{ fontSize: "10px" }}>Enter</kbd> Next Line</span>}
                       </div>
                       <button type="button" className="restart-button-minimal" onClick={() => reset()}>
-                        ↻ Restart <kbd>Tab</kbd>
+                        ↻ Restart <kbd className="hidden sm:inline-flex">Tab</kbd>
                       </button>
                     </div>
                   </>

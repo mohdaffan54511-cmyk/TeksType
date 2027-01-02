@@ -68,7 +68,7 @@ export default function App() {
             </div>
 
             {/* Bottom Full-Width Segmented Pill on Mobile / Right on Desktop */}
-            <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 sm:gap-1.5 bg-purple-100/70 p-1 sm:p-1.5 rounded-2xl sm:rounded-full border border-purple-200/60">
+            <div className="mobile-tab-list w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 sm:gap-1.5 bg-purple-100/70 p-1 sm:p-1.5 rounded-2xl sm:rounded-full border border-purple-200/60">
               <button
                 type="button"
                 onClick={() => switchView("sky")}
