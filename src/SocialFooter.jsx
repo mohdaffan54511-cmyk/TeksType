@@ -1,5 +1,7 @@
 export default function SocialFooter({ wpm = null }) {
   const websiteUrl = "https://www.typeperfectly.com/";
+  const supportEmail = "support.typeperfectly@gmail.com";
+  const supportMailto = `mailto:${supportEmail}?subject=TypePerfectly%20Support`;
 
   const shareText = wpm
     ? `I just scored ${wpm} WPM on TypePerfectly!`
@@ -102,6 +104,31 @@ export default function SocialFooter({ wpm = null }) {
             </svg>
           </a>
 
+          <a
+            href={supportMailto}
+            aria-label="Email TypePerfectly Support"
+            title={`Email support: ${supportEmail}`}
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect
+                x="3"
+                y="5"
+                width="18"
+                height="14"
+                rx="2.5"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <path
+                d="m3 7 9 6 9-6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </a>
+
           <button
             type="button"
             onClick={handleShare}
@@ -122,7 +149,15 @@ export default function SocialFooter({ wpm = null }) {
       </div>
 
       <div className="social-footer-bottom">
-        <span>© 2026 TypePerfectly. All rights reserved.</span>
+        <span>
+          © 2026–2027 TypePerfectly. All rights reserved. ·{" "}
+          <a
+            href={supportMailto}
+            className="font-semibold text-[#5b21b6] hover:underline"
+          >
+            {supportEmail}
+          </a>
+        </span>
 
         <nav aria-label="Legal and information links">
           <a href="/about.html">About</a>
