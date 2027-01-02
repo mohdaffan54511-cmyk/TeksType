@@ -109,24 +109,13 @@ export default function SocialFooter({ wpm = null }) {
             aria-label="Email TypePerfectly Support"
             title={`Email support: ${supportEmail}`}
           >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect
-                x="3"
-                y="5"
-                width="18"
-                height="14"
-                rx="2.5"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <path
-                d="m3 7 9 6 9-6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <img
+              src="/email.png"
+              alt=""
+              width="18"
+              height="18"
+              className="w-[18px] h-[18px] object-contain select-none pointer-events-none"
+            />
           </a>
 
           <button
